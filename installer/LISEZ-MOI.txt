@@ -1,0 +1,26 @@
+FISHAO Companion - Installation Windows x64
+
+Lancez l'installateur, puis suivez les étapes en français.
+Le raccourci Bureau est proposé pendant l'installation.
+L'application inclut .NET : aucun téléchargement de .NET n'est nécessaire.
+Windows 10 version 2004 (19041) ou plus récent, architecture compatible x64.
+
+Lancez FISHAO Companion depuis le Bureau ou le menu Démarrer, puis votre jeu.
+Ctrl+Alt+F8 : afficher ou masquer l'overlay.
+Ctrl+Alt+F9 : activer ou désactiver le passage des clics vers le jeu.
+
+Chaque utilisateur possède son propre inventaire et ses propres réglages.
+Seuls le catalogue et les prix publics fournis avec l'application sont inclus.
+Les prix nécessitent des actualisations ; leur date est affichée dans l'overlay.
+Les captures visuelles dépendent de la langue et de la présentation du jeu.
+La lecture a été calibrée sur le client anglais ; consulter les guides inclus.
+
+Désinstallation : Paramètres Windows > Applications > FISHAO Companion.
+Les données personnelles sont conservées dans :
+%LOCALAPPDATA%\FishaoCompanion
+
+Assistant indépendant pour fishao.net, sans affiliation officielle revendiquée.
+
+La lecture de la page publique du marché utilise Microsoft Edge WebView2.
+Si ce runtime manque, le lecteur le signale ; les données locales restent accessibles.
+Runtime officiel : https://developer.microsoft.com/microsoft-edge/webview2/

@@ -1,0 +1,1733 @@
+{
+  "ObservedUtc": "2026-12-01T18:29:57.545443+00:00",
+  "Fish": [
+    {
+      "FishId": "1126",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1126"
+    },
+    {
+      "FishId": "410",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/410"
+    },
+    {
+      "FishId": "90",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/90"
+    },
+    {
+      "FishId": "149",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/149"
+    },
+    {
+      "FishId": "761",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/761"
+    },
+    {
+      "FishId": "814",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/814"
+    },
+    {
+      "FishId": "611",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/611"
+    },
+    {
+      "FishId": "734",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/734"
+    },
+    {
+      "FishId": "57",
+      "HoursUtc": [],
+      "SeasonsUtc": [
+        "07.01-08.31"
+      ],
+      "Source": "https://www.fishao.net/wiki/fish/57"
+    },
+    {
+      "FishId": "20",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/20"
+    },
+    {
+      "FishId": "64",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/64"
+    },
+    {
+      "FishId": "404",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/404"
+    },
+    {
+      "FishId": "58",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/58"
+    },
+    {
+      "FishId": "105",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/105"
+    },
+    {
+      "FishId": "16",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/16"
+    },
+    {
+      "FishId": "17",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/17"
+    },
+    {
+      "FishId": "28",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/28"
+    },
+    {
+      "FishId": "1121",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1121"
+    },
+    {
+      "FishId": "525",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/525"
+    },
+    {
+      "FishId": "128",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/128"
+    },
+    {
+      "FishId": "151",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/151"
+    },
+    {
+      "FishId": "302",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/302"
+    },
+    {
+      "FishId": "301",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/301"
+    },
+    {
+      "FishId": "452",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/452"
+    },
+    {
+      "FishId": "1147",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1147"
+    },
+    {
+      "FishId": "443",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/443"
+    },
+    {
+      "FishId": "449",
+      "HoursUtc": [
+        "22:00-05:00"
+      ],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/449"
+    },
+    {
+      "FishId": "600",
+      "HoursUtc": [
+        "17:00-06:00"
+      ],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/600"
+    },
+    {
+      "FishId": "757",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/757"
+    },
+    {
+      "FishId": "1014",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1014"
+    },
+    {
+      "FishId": "1195",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1195"
+    },
+    {
+      "FishId": "811",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/811"
+    },
+    {
+      "FishId": "720",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/720"
+    },
+    {
+      "FishId": "736",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/736"
+    },
+    {
+      "FishId": "742",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/742"
+    },
+    {
+      "FishId": "1011",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1011"
+    },
+    {
+      "FishId": "762",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/762"
+    },
+    {
+      "FishId": "70",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/70"
+    },
+    {
+      "FishId": "71",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/71"
+    },
+    {
+      "FishId": "92",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/92"
+    },
+    {
+      "FishId": "133",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/133"
+    },
+    {
+      "FishId": "91",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/91"
+    },
+    {
+      "FishId": "167",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/167"
+    },
+    {
+      "FishId": "37",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/37"
+    },
+    {
+      "FishId": "56",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/56"
+    },
+    {
+      "FishId": "40",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/40"
+    },
+    {
+      "FishId": "165",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/165"
+    },
+    {
+      "FishId": "1116",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1116"
+    },
+    {
+      "FishId": "86",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/86"
+    },
+    {
+      "FishId": "102",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/102"
+    },
+    {
+      "FishId": "74",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/74"
+    },
+    {
+      "FishId": "83",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/83"
+    },
+    {
+      "FishId": "174",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/174"
+    },
+    {
+      "FishId": "194",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/194"
+    },
+    {
+      "FishId": "195",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/195"
+    },
+    {
+      "FishId": "209",
+      "HoursUtc": [
+        "05:00-11:00",
+        "17:00-23:00"
+      ],
+      "SeasonsUtc": [
+        "07.01-12.31"
+      ],
+      "Source": "https://www.fishao.net/wiki/fish/209"
+    },
+    {
+      "FishId": "190",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/190"
+    },
+    {
+      "FishId": "193",
+      "HoursUtc": [
+        "08:00-22:00"
+      ],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/193"
+    },
+    {
+      "FishId": "1129",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1129"
+    },
+    {
+      "FishId": "188",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/188"
+    },
+    {
+      "FishId": "191",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/191"
+    },
+    {
+      "FishId": "1118",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1118"
+    },
+    {
+      "FishId": "1128",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1128"
+    },
+    {
+      "FishId": "198",
+      "HoursUtc": [
+        "10:00-22:00"
+      ],
+      "SeasonsUtc": [
+        "03.01-10.31"
+      ],
+      "Source": "https://www.fishao.net/wiki/fish/198"
+    },
+    {
+      "FishId": "1168",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1168"
+    },
+    {
+      "FishId": "202",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/202"
+    },
+    {
+      "FishId": "217",
+      "HoursUtc": [
+        "08:00-18:00"
+      ],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/217"
+    },
+    {
+      "FishId": "1151",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1151"
+    },
+    {
+      "FishId": "1123",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1123"
+    },
+    {
+      "FishId": "1122",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1122"
+    },
+    {
+      "FishId": "101",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/101"
+    },
+    {
+      "FishId": "97",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/97"
+    },
+    {
+      "FishId": "121",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/121"
+    },
+    {
+      "FishId": "120",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/120"
+    },
+    {
+      "FishId": "116",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/116"
+    },
+    {
+      "FishId": "113",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/113"
+    },
+    {
+      "FishId": "114",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/114"
+    },
+    {
+      "FishId": "55",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/55"
+    },
+    {
+      "FishId": "66",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/66"
+    },
+    {
+      "FishId": "1125",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/1125"
+    },
+    {
+      "FishId": "184",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/184"
+    },
+    {
+      "FishId": "126",
+      "HoursUtc": [],
+      "SeasonsUtc": [],
+      "Source": "https://www.fishao.net/wiki/fish/126"
+    }
+  ],
+  "Chances": [
+    {
+      "FishId": "1126",
+      "AreaId": "boat-on-sea-tournament",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/1126",
+      "ObservedUtc": "2026-12-01T18:27:10.874881+00:00",
+      "SpotId": "boat-on-sea-tournament",
+      "SpotName": "Boat On Sea tournament"
+    },
+    {
+      "FishId": "410",
+      "AreaId": "palm-island",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/410",
+      "ObservedUtc": "2026-12-01T18:27:12.424009+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_A",
+      "SpotName": "Palm island · Zone A"
+    },
+    {
+      "FishId": "410",
+      "AreaId": "palm-island",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/410",
+      "ObservedUtc": "2026-12-01T18:27:12.424009+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_D",
+      "SpotName": "Palm island · Zone D"
+    },
+    {
+      "FishId": "410",
+      "AreaId": "palm-island",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/410",
+      "ObservedUtc": "2026-12-01T18:27:12.424009+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_E",
+      "SpotName": "Palm island · Zone E"
+    },
+    {
+      "FishId": "410",
+      "AreaId": "palm-island",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/410",
+      "ObservedUtc": "2026-12-01T18:27:12.424009+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_F",
+      "SpotName": "Palm island · Zone F"
+    },
+    {
+      "FishId": "410",
+      "AreaId": "palm-island",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/410",
+      "ObservedUtc": "2026-12-01T18:27:12.424009+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_H",
+      "SpotName": "Palm island · Zone H"
+    },
+    {
+      "FishId": "90",
+      "AreaId": "pinheira-beach",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/90",
+      "ObservedUtc": "2026-12-01T18:27:13.982219+00:00",
+      "SpotId": "pinheira-beach",
+      "SpotName": "Pinheira Beach"
+    },
+    {
+      "FishId": "149",
+      "AreaId": "boat-on-sea-tournament",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/149",
+      "ObservedUtc": "2026-12-01T18:27:15.739997+00:00",
+      "SpotId": "boat-on-sea-tournament",
+      "SpotName": "Boat On Sea tournament"
+    },
+    {
+      "FishId": "761",
+      "AreaId": "club-area",
+      "Probability": 0.06,
+      "Source": "https://www.fishao.net/wiki/fish/761",
+      "ObservedUtc": "2026-12-01T18:27:17.323324+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_SALT",
+      "SpotName": "Club area · Salt water pond"
+    },
+    {
+      "FishId": "814",
+      "AreaId": "club-area",
+      "Probability": 0.06,
+      "Source": "https://www.fishao.net/wiki/fish/814",
+      "ObservedUtc": "2026-12-01T18:27:18.893964+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_SALT",
+      "SpotName": "Club area · Salt water pond"
+    },
+    {
+      "FishId": "611",
+      "AreaId": "home-backyard",
+      "Probability": 0.039,
+      "Source": "https://www.fishao.net/wiki/fish/611",
+      "ObservedUtc": "2026-12-01T18:27:20.474101+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "734",
+      "AreaId": "club-area",
+      "Probability": 0.06,
+      "Source": "https://www.fishao.net/wiki/fish/734",
+      "ObservedUtc": "2026-12-01T18:27:22.060763+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_SALT",
+      "SpotName": "Club area · Salt water pond"
+    },
+    {
+      "FishId": "57",
+      "AreaId": "pinheira-beach",
+      "Probability": 0.19,
+      "Source": "https://www.fishao.net/wiki/fish/57",
+      "ObservedUtc": "2026-12-01T18:27:23.633425+00:00",
+      "SpotId": "pinheira-beach/EFPT_PANHEIRA_BEACH_JETTY",
+      "SpotName": "Pinheira Beach · Pier"
+    },
+    {
+      "FishId": "20",
+      "AreaId": "laketown",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/20",
+      "ObservedUtc": "2026-12-01T18:25:37.202452+00:00",
+      "SpotId": "laketown",
+      "SpotName": "Laketown"
+    },
+    {
+      "FishId": "20",
+      "AreaId": "thombani-town",
+      "Probability": 0.58,
+      "Source": "https://www.fishao.net/wiki/fish/20",
+      "ObservedUtc": "2026-12-01T18:25:37.202452+00:00",
+      "SpotId": "thombani-town",
+      "SpotName": "Thombani Town"
+    },
+    {
+      "FishId": "20",
+      "AreaId": "marshville",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/20",
+      "ObservedUtc": "2026-12-01T18:25:37.202452+00:00",
+      "SpotId": "marshville",
+      "SpotName": "Marshville"
+    },
+    {
+      "FishId": "64",
+      "AreaId": "laketown",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/64",
+      "ObservedUtc": "2026-12-01T18:27:25.200300+00:00",
+      "SpotId": "laketown",
+      "SpotName": "Laketown"
+    },
+    {
+      "FishId": "404",
+      "AreaId": "palm-island",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/404",
+      "ObservedUtc": "2026-12-01T18:27:26.766001+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_A",
+      "SpotName": "Palm island · Zone A"
+    },
+    {
+      "FishId": "404",
+      "AreaId": "palm-island",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/404",
+      "ObservedUtc": "2026-12-01T18:27:26.766001+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_B",
+      "SpotName": "Palm island · Zone B"
+    },
+    {
+      "FishId": "404",
+      "AreaId": "palm-island",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/404",
+      "ObservedUtc": "2026-12-01T18:27:26.766001+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_D",
+      "SpotName": "Palm island · Zone D"
+    },
+    {
+      "FishId": "404",
+      "AreaId": "palm-island",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/404",
+      "ObservedUtc": "2026-12-01T18:27:26.766001+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_F",
+      "SpotName": "Palm island · Zone F"
+    },
+    {
+      "FishId": "58",
+      "AreaId": "trout-farm",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/58",
+      "ObservedUtc": "2026-12-01T18:27:28.334937+00:00",
+      "SpotId": "trout-farm",
+      "SpotName": "Trout Farm"
+    },
+    {
+      "FishId": "58",
+      "AreaId": "cool-mountain",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/58",
+      "ObservedUtc": "2026-12-01T18:27:28.334937+00:00",
+      "SpotId": "cool-mountain",
+      "SpotName": "Cool Mountain"
+    },
+    {
+      "FishId": "105",
+      "AreaId": "cool-mountain",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/105",
+      "ObservedUtc": "2026-12-01T18:27:29.890726+00:00",
+      "SpotId": "cool-mountain",
+      "SpotName": "Cool Mountain"
+    },
+    {
+      "FishId": "16",
+      "AreaId": "laketown",
+      "Probability": 0.056,
+      "Source": "https://www.fishao.net/wiki/fish/16",
+      "ObservedUtc": "2026-12-01T18:25:35.588535+00:00",
+      "SpotId": "laketown",
+      "SpotName": "Laketown"
+    },
+    {
+      "FishId": "16",
+      "AreaId": "thombani-town",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/16",
+      "ObservedUtc": "2026-12-01T18:25:35.588535+00:00",
+      "SpotId": "thombani-town",
+      "SpotName": "Thombani Town"
+    },
+    {
+      "FishId": "17",
+      "AreaId": "laketown",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/17",
+      "ObservedUtc": "2026-12-01T18:24:39.716955+00:00",
+      "SpotId": "laketown",
+      "SpotName": "Laketown"
+    },
+    {
+      "FishId": "28",
+      "AreaId": "laketown",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/28",
+      "ObservedUtc": "2026-12-01T18:27:31.466340+00:00",
+      "SpotId": "laketown",
+      "SpotName": "Laketown"
+    },
+    {
+      "FishId": "28",
+      "AreaId": "rio-tropical",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/28",
+      "ObservedUtc": "2026-12-01T18:27:31.466340+00:00",
+      "SpotId": "rio-tropical",
+      "SpotName": "Rio Tropical"
+    },
+    {
+      "FishId": "28",
+      "AreaId": "cool-mountain",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/28",
+      "ObservedUtc": "2026-12-01T18:27:31.466340+00:00",
+      "SpotId": "cool-mountain",
+      "SpotName": "Cool Mountain"
+    },
+    {
+      "FishId": "28",
+      "AreaId": "marshville",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/28",
+      "ObservedUtc": "2026-12-01T18:27:31.466340+00:00",
+      "SpotId": "marshville",
+      "SpotName": "Marshville"
+    },
+    {
+      "FishId": "1121",
+      "AreaId": "laketown",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/1121",
+      "ObservedUtc": "2026-12-01T18:25:38.823019+00:00",
+      "SpotId": "laketown",
+      "SpotName": "Laketown"
+    },
+    {
+      "FishId": "525",
+      "AreaId": "laketown",
+      "Probability": 0.011,
+      "Source": "https://www.fishao.net/wiki/fish/525",
+      "ObservedUtc": "2026-12-01T18:27:33.028433+00:00",
+      "SpotId": "laketown",
+      "SpotName": "Laketown"
+    },
+    {
+      "FishId": "525",
+      "AreaId": "marshville",
+      "Probability": 0.013,
+      "Source": "https://www.fishao.net/wiki/fish/525",
+      "ObservedUtc": "2026-12-01T18:27:33.028433+00:00",
+      "SpotId": "marshville",
+      "SpotName": "Marshville"
+    },
+    {
+      "FishId": "128",
+      "AreaId": "trout-farm",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/128",
+      "ObservedUtc": "2026-12-01T18:27:34.737254+00:00",
+      "SpotId": "trout-farm",
+      "SpotName": "Trout Farm"
+    },
+    {
+      "FishId": "128",
+      "AreaId": "marshville",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/128",
+      "ObservedUtc": "2026-12-01T18:27:34.737254+00:00",
+      "SpotId": "marshville",
+      "SpotName": "Marshville"
+    },
+    {
+      "FishId": "151",
+      "AreaId": "trout-farm",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/151",
+      "ObservedUtc": "2026-12-01T18:27:36.314800+00:00",
+      "SpotId": "trout-farm",
+      "SpotName": "Trout Farm"
+    },
+    {
+      "FishId": "151",
+      "AreaId": "lake-run-tournament",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/151",
+      "ObservedUtc": "2026-12-01T18:27:36.314800+00:00",
+      "SpotId": "lake-run-tournament",
+      "SpotName": "Lake Run tournament"
+    },
+    {
+      "FishId": "302",
+      "AreaId": "lost-valley",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/302",
+      "ObservedUtc": "2026-12-01T18:27:37.862189+00:00",
+      "SpotId": "lost-valley/EFPT_LOST_VALLEY_POND_1",
+      "SpotName": "Lost Valley · Pond 1"
+    },
+    {
+      "FishId": "301",
+      "AreaId": "lost-valley",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/301",
+      "ObservedUtc": "2026-12-01T18:27:39.412836+00:00",
+      "SpotId": "lost-valley/EFPT_LOST_VALLEY_POND_1",
+      "SpotName": "Lost Valley · Pond 1"
+    },
+    {
+      "FishId": "452",
+      "AreaId": "palm-island",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/452",
+      "ObservedUtc": "2026-12-01T18:27:40.978891+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_C",
+      "SpotName": "Palm island · Zone C"
+    },
+    {
+      "FishId": "1147",
+      "AreaId": "palm-island",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1147",
+      "ObservedUtc": "2026-12-01T18:27:42.530570+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_A",
+      "SpotName": "Palm island · Zone A"
+    },
+    {
+      "FishId": "1147",
+      "AreaId": "palm-island",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1147",
+      "ObservedUtc": "2026-12-01T18:27:42.530570+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_B",
+      "SpotName": "Palm island · Zone B"
+    },
+    {
+      "FishId": "1147",
+      "AreaId": "palm-island",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1147",
+      "ObservedUtc": "2026-12-01T18:27:42.530570+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_C",
+      "SpotName": "Palm island · Zone C"
+    },
+    {
+      "FishId": "1147",
+      "AreaId": "palm-island",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1147",
+      "ObservedUtc": "2026-12-01T18:27:42.530570+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_D",
+      "SpotName": "Palm island · Zone D"
+    },
+    {
+      "FishId": "1147",
+      "AreaId": "palm-island",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1147",
+      "ObservedUtc": "2026-12-01T18:27:42.530570+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_E",
+      "SpotName": "Palm island · Zone E"
+    },
+    {
+      "FishId": "1147",
+      "AreaId": "palm-island",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1147",
+      "ObservedUtc": "2026-12-01T18:27:42.530570+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_F",
+      "SpotName": "Palm island · Zone F"
+    },
+    {
+      "FishId": "1147",
+      "AreaId": "palm-island",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1147",
+      "ObservedUtc": "2026-12-01T18:27:42.530570+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_G",
+      "SpotName": "Palm island · Zone G"
+    },
+    {
+      "FishId": "1147",
+      "AreaId": "palm-island",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1147",
+      "ObservedUtc": "2026-12-01T18:27:42.530570+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_H",
+      "SpotName": "Palm island · Zone H"
+    },
+    {
+      "FishId": "443",
+      "AreaId": "palm-island",
+      "Probability": 0.022,
+      "Source": "https://www.fishao.net/wiki/fish/443",
+      "ObservedUtc": "2026-12-01T18:27:44.084233+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_D",
+      "SpotName": "Palm island · Zone D"
+    },
+    {
+      "FishId": "443",
+      "AreaId": "palm-island",
+      "Probability": 0.022,
+      "Source": "https://www.fishao.net/wiki/fish/443",
+      "ObservedUtc": "2026-12-01T18:27:44.084233+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_E",
+      "SpotName": "Palm island · Zone E"
+    },
+    {
+      "FishId": "443",
+      "AreaId": "palm-island",
+      "Probability": 0.022,
+      "Source": "https://www.fishao.net/wiki/fish/443",
+      "ObservedUtc": "2026-12-01T18:27:44.084233+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_H",
+      "SpotName": "Palm island · Zone H"
+    },
+    {
+      "FishId": "449",
+      "AreaId": "palm-island",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/449",
+      "ObservedUtc": "2026-12-01T18:27:45.652853+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_A",
+      "SpotName": "Palm island · Zone A"
+    },
+    {
+      "FishId": "449",
+      "AreaId": "palm-island",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/449",
+      "ObservedUtc": "2026-12-01T18:27:45.652853+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_B",
+      "SpotName": "Palm island · Zone B"
+    },
+    {
+      "FishId": "449",
+      "AreaId": "palm-island",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/449",
+      "ObservedUtc": "2026-12-01T18:27:45.652853+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_C",
+      "SpotName": "Palm island · Zone C"
+    },
+    {
+      "FishId": "449",
+      "AreaId": "palm-island",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/449",
+      "ObservedUtc": "2026-12-01T18:27:45.652853+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_D",
+      "SpotName": "Palm island · Zone D"
+    },
+    {
+      "FishId": "449",
+      "AreaId": "palm-island",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/449",
+      "ObservedUtc": "2026-12-01T18:27:45.652853+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_E",
+      "SpotName": "Palm island · Zone E"
+    },
+    {
+      "FishId": "449",
+      "AreaId": "palm-island",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/449",
+      "ObservedUtc": "2026-12-01T18:27:45.652853+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_F",
+      "SpotName": "Palm island · Zone F"
+    },
+    {
+      "FishId": "449",
+      "AreaId": "palm-island",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/449",
+      "ObservedUtc": "2026-12-01T18:27:45.652853+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_G",
+      "SpotName": "Palm island · Zone G"
+    },
+    {
+      "FishId": "449",
+      "AreaId": "palm-island",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/449",
+      "ObservedUtc": "2026-12-01T18:27:45.652853+00:00",
+      "SpotId": "palm-island/EFPT_PALM_ISLAND_ZONE_H",
+      "SpotName": "Palm island · Zone H"
+    },
+    {
+      "FishId": "600",
+      "AreaId": "little-rio",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/600",
+      "ObservedUtc": "2026-12-01T18:27:47.207481+00:00",
+      "SpotId": "little-rio",
+      "SpotName": "Little Rio"
+    },
+    {
+      "FishId": "757",
+      "AreaId": "club-area",
+      "Probability": 0.06,
+      "Source": "https://www.fishao.net/wiki/fish/757",
+      "ObservedUtc": "2026-12-01T18:27:48.773471+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_SALT",
+      "SpotName": "Club area · Salt water pond"
+    },
+    {
+      "FishId": "1014",
+      "AreaId": "club-area",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/1014",
+      "ObservedUtc": "2026-12-01T18:27:50.337419+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_FRESH",
+      "SpotName": "Club area · Fresh water pond"
+    },
+    {
+      "FishId": "1195",
+      "AreaId": "club-area",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/1195",
+      "ObservedUtc": "2026-12-01T18:27:51.909369+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_SALT",
+      "SpotName": "Club area · Salt water pond"
+    },
+    {
+      "FishId": "811",
+      "AreaId": "club-area",
+      "Probability": 0.19,
+      "Source": "https://www.fishao.net/wiki/fish/811",
+      "ObservedUtc": "2026-12-01T18:27:53.466638+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_FRESH",
+      "SpotName": "Club area · Fresh water pond"
+    },
+    {
+      "FishId": "720",
+      "AreaId": "club-area",
+      "Probability": 0.19,
+      "Source": "https://www.fishao.net/wiki/fish/720",
+      "ObservedUtc": "2026-12-01T18:27:55.029435+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_FRESH",
+      "SpotName": "Club area · Fresh water pond"
+    },
+    {
+      "FishId": "736",
+      "AreaId": "club-area",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/736",
+      "ObservedUtc": "2026-12-01T18:27:56.585871+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_SALT",
+      "SpotName": "Club area · Salt water pond"
+    },
+    {
+      "FishId": "742",
+      "AreaId": "club-area",
+      "Probability": 0.19,
+      "Source": "https://www.fishao.net/wiki/fish/742",
+      "ObservedUtc": "2026-12-01T18:27:58.150434+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_FRESH",
+      "SpotName": "Club area · Fresh water pond"
+    },
+    {
+      "FishId": "1011",
+      "AreaId": "club-area",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/1011",
+      "ObservedUtc": "2026-12-01T18:27:59.704343+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_FRESH",
+      "SpotName": "Club area · Fresh water pond"
+    },
+    {
+      "FishId": "762",
+      "AreaId": "club-area",
+      "Probability": 0.58,
+      "Source": "https://www.fishao.net/wiki/fish/762",
+      "ObservedUtc": "2026-12-01T18:28:01.270610+00:00",
+      "SpotId": "club-area/EFPT_CLUB_AREA_SALT",
+      "SpotName": "Club area · Salt water pond"
+    },
+    {
+      "FishId": "70",
+      "AreaId": "rio-tropical",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/70",
+      "ObservedUtc": "2026-12-01T18:28:02.852442+00:00",
+      "SpotId": "rio-tropical",
+      "SpotName": "Rio Tropical"
+    },
+    {
+      "FishId": "71",
+      "AreaId": "rio-tropical",
+      "Probability": 0.58,
+      "Source": "https://www.fishao.net/wiki/fish/71",
+      "ObservedUtc": "2026-12-01T18:28:04.407145+00:00",
+      "SpotId": "rio-tropical",
+      "SpotName": "Rio Tropical"
+    },
+    {
+      "FishId": "92",
+      "AreaId": "boat-on-sea-tournament",
+      "Probability": 0.58,
+      "Source": "https://www.fishao.net/wiki/fish/92",
+      "ObservedUtc": "2026-12-01T18:28:05.972367+00:00",
+      "SpotId": "boat-on-sea-tournament",
+      "SpotName": "Boat On Sea tournament"
+    },
+    {
+      "FishId": "133",
+      "AreaId": "boat-on-sea-tournament",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/133",
+      "ObservedUtc": "2026-12-01T18:28:07.540156+00:00",
+      "SpotId": "boat-on-sea-tournament",
+      "SpotName": "Boat On Sea tournament"
+    },
+    {
+      "FishId": "91",
+      "AreaId": "boat-on-sea-tournament",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/91",
+      "ObservedUtc": "2026-12-01T18:28:09.111976+00:00",
+      "SpotId": "boat-on-sea-tournament",
+      "SpotName": "Boat On Sea tournament"
+    },
+    {
+      "FishId": "167",
+      "AreaId": "lake-run-tournament",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/167",
+      "ObservedUtc": "2026-12-01T18:28:10.670293+00:00",
+      "SpotId": "lake-run-tournament",
+      "SpotName": "Lake Run tournament"
+    },
+    {
+      "FishId": "37",
+      "AreaId": "lake-run-tournament",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/37",
+      "ObservedUtc": "2026-12-01T18:28:12.223225+00:00",
+      "SpotId": "lake-run-tournament",
+      "SpotName": "Lake Run tournament"
+    },
+    {
+      "FishId": "56",
+      "AreaId": "lake-run-tournament",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/56",
+      "ObservedUtc": "2026-12-01T18:28:13.781497+00:00",
+      "SpotId": "lake-run-tournament",
+      "SpotName": "Lake Run tournament"
+    },
+    {
+      "FishId": "40",
+      "AreaId": "race-tournament",
+      "Probability": 0.58,
+      "Source": "https://www.fishao.net/wiki/fish/40",
+      "ObservedUtc": "2026-12-01T18:28:15.340760+00:00",
+      "SpotId": "race-tournament",
+      "SpotName": "Race tournament"
+    },
+    {
+      "FishId": "165",
+      "AreaId": "race-tournament",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/165",
+      "ObservedUtc": "2026-12-01T18:28:16.899256+00:00",
+      "SpotId": "race-tournament",
+      "SpotName": "Race tournament"
+    },
+    {
+      "FishId": "1116",
+      "AreaId": "pinheira-beach",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/1116",
+      "ObservedUtc": "2026-12-01T18:28:18.474333+00:00",
+      "SpotId": "pinheira-beach",
+      "SpotName": "Pinheira Beach"
+    },
+    {
+      "FishId": "86",
+      "AreaId": "pinheira-beach",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/86",
+      "ObservedUtc": "2026-12-01T18:28:20.024469+00:00",
+      "SpotId": "pinheira-beach",
+      "SpotName": "Pinheira Beach"
+    },
+    {
+      "FishId": "102",
+      "AreaId": "pinheira-beach",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/102",
+      "ObservedUtc": "2026-12-01T18:28:21.685633+00:00",
+      "SpotId": "pinheira-beach",
+      "SpotName": "Pinheira Beach"
+    },
+    {
+      "FishId": "74",
+      "AreaId": "pinheira-beach",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/74",
+      "ObservedUtc": "2026-12-01T18:28:23.433178+00:00",
+      "SpotId": "pinheira-beach",
+      "SpotName": "Pinheira Beach"
+    },
+    {
+      "FishId": "83",
+      "AreaId": "pinheira-beach",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/83",
+      "ObservedUtc": "2026-12-01T18:28:24.992084+00:00",
+      "SpotId": "pinheira-beach",
+      "SpotName": "Pinheira Beach"
+    },
+    {
+      "FishId": "174",
+      "AreaId": "pinheira-beach",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/174",
+      "ObservedUtc": "2026-12-01T18:28:26.575453+00:00",
+      "SpotId": "pinheira-beach",
+      "SpotName": "Pinheira Beach"
+    },
+    {
+      "FishId": "194",
+      "AreaId": "home-backyard",
+      "Probability": 0.039,
+      "Source": "https://www.fishao.net/wiki/fish/194",
+      "ObservedUtc": "2026-12-01T18:28:28.143889+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "195",
+      "AreaId": "home-backyard",
+      "Probability": 0.039,
+      "Source": "https://www.fishao.net/wiki/fish/195",
+      "ObservedUtc": "2026-12-01T18:28:29.715710+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "209",
+      "AreaId": "home-backyard",
+      "Probability": 0.011,
+      "Source": "https://www.fishao.net/wiki/fish/209",
+      "ObservedUtc": "2026-12-01T18:28:31.274515+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "190",
+      "AreaId": "home-backyard",
+      "Probability": 0.19,
+      "Source": "https://www.fishao.net/wiki/fish/190",
+      "ObservedUtc": "2026-12-01T18:28:32.834238+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "193",
+      "AreaId": "home-backyard",
+      "Probability": 0.0077,
+      "Source": "https://www.fishao.net/wiki/fish/193",
+      "ObservedUtc": "2026-12-01T18:28:34.445414+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "1129",
+      "AreaId": "home-backyard",
+      "Probability": 0.011,
+      "Source": "https://www.fishao.net/wiki/fish/1129",
+      "ObservedUtc": "2026-12-01T18:28:35.999409+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "188",
+      "AreaId": "home-backyard",
+      "Probability": 0.19,
+      "Source": "https://www.fishao.net/wiki/fish/188",
+      "ObservedUtc": "2026-12-01T18:28:37.550516+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "191",
+      "AreaId": "home-backyard",
+      "Probability": 0.19,
+      "Source": "https://www.fishao.net/wiki/fish/191",
+      "ObservedUtc": "2026-12-01T18:28:39.127065+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "1118",
+      "AreaId": "home-backyard",
+      "Probability": 0.011,
+      "Source": "https://www.fishao.net/wiki/fish/1118",
+      "ObservedUtc": "2026-12-01T18:28:40.683187+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "1128",
+      "AreaId": "home-backyard",
+      "Probability": 0.011,
+      "Source": "https://www.fishao.net/wiki/fish/1128",
+      "ObservedUtc": "2026-12-01T18:28:42.251834+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "198",
+      "AreaId": "home-backyard",
+      "Probability": 0.039,
+      "Source": "https://www.fishao.net/wiki/fish/198",
+      "ObservedUtc": "2026-12-01T18:28:43.798748+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "1168",
+      "AreaId": "home-backyard",
+      "Probability": 0.011,
+      "Source": "https://www.fishao.net/wiki/fish/1168",
+      "ObservedUtc": "2026-12-01T18:28:45.373241+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "202",
+      "AreaId": "home-backyard",
+      "Probability": 0.011,
+      "Source": "https://www.fishao.net/wiki/fish/202",
+      "ObservedUtc": "2026-12-01T18:28:46.947089+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "217",
+      "AreaId": "home-backyard",
+      "Probability": 0.039,
+      "Source": "https://www.fishao.net/wiki/fish/217",
+      "ObservedUtc": "2026-12-01T18:28:48.509510+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "1151",
+      "AreaId": "home-backyard",
+      "Probability": 0.039,
+      "Source": "https://www.fishao.net/wiki/fish/1151",
+      "ObservedUtc": "2026-12-01T18:28:50.050739+00:00",
+      "SpotId": "home-backyard",
+      "SpotName": "Home backyard"
+    },
+    {
+      "FishId": "1123",
+      "AreaId": "cool-mountain",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/1123",
+      "ObservedUtc": "2026-12-01T18:28:51.617311+00:00",
+      "SpotId": "cool-mountain",
+      "SpotName": "Cool Mountain"
+    },
+    {
+      "FishId": "1122",
+      "AreaId": "cool-mountain",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/1122",
+      "ObservedUtc": "2026-12-01T18:28:53.176709+00:00",
+      "SpotId": "cool-mountain",
+      "SpotName": "Cool Mountain"
+    },
+    {
+      "FishId": "101",
+      "AreaId": "mystic-desert",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/101",
+      "ObservedUtc": "2026-12-01T18:28:54.750801+00:00",
+      "SpotId": "mystic-desert",
+      "SpotName": "Mystic Desert"
+    },
+    {
+      "FishId": "101",
+      "AreaId": "thombani-town",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/101",
+      "ObservedUtc": "2026-12-01T18:28:54.750801+00:00",
+      "SpotId": "thombani-town",
+      "SpotName": "Thombani Town"
+    },
+    {
+      "FishId": "97",
+      "AreaId": "mystic-desert",
+      "Probability": 0.067,
+      "Source": "https://www.fishao.net/wiki/fish/97",
+      "ObservedUtc": "2026-12-01T18:28:56.435341+00:00",
+      "SpotId": "mystic-desert",
+      "SpotName": "Mystic Desert"
+    },
+    {
+      "FishId": "97",
+      "AreaId": "thombani-town",
+      "Probability": 0.034,
+      "Source": "https://www.fishao.net/wiki/fish/97",
+      "ObservedUtc": "2026-12-01T18:28:56.435341+00:00",
+      "SpotId": "thombani-town",
+      "SpotName": "Thombani Town"
+    },
+    {
+      "FishId": "121",
+      "AreaId": "sibiri-city",
+      "Probability": 0.58,
+      "Source": "https://www.fishao.net/wiki/fish/121",
+      "ObservedUtc": "2026-12-01T18:28:58.001727+00:00",
+      "SpotId": "sibiri-city",
+      "SpotName": "Sibiri City"
+    },
+    {
+      "FishId": "120",
+      "AreaId": "sibiri-city",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/120",
+      "ObservedUtc": "2026-12-01T18:28:59.575058+00:00",
+      "SpotId": "sibiri-city",
+      "SpotName": "Sibiri City"
+    },
+    {
+      "FishId": "116",
+      "AreaId": "aquayama",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/116",
+      "ObservedUtc": "2026-12-01T18:29:01.125460+00:00",
+      "SpotId": "aquayama",
+      "SpotName": "Aquayama"
+    },
+    {
+      "FishId": "113",
+      "AreaId": "aquayama",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/113",
+      "ObservedUtc": "2026-12-01T18:29:02.706655+00:00",
+      "SpotId": "aquayama",
+      "SpotName": "Aquayama"
+    },
+    {
+      "FishId": "114",
+      "AreaId": "aquayama",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/114",
+      "ObservedUtc": "2026-12-01T18:29:04.279150+00:00",
+      "SpotId": "aquayama",
+      "SpotName": "Aquayama"
+    },
+    {
+      "FishId": "55",
+      "AreaId": "aquayama",
+      "Probability": 0.29,
+      "Source": "https://www.fishao.net/wiki/fish/55",
+      "ObservedUtc": "2026-12-01T18:29:05.832535+00:00",
+      "SpotId": "aquayama",
+      "SpotName": "Aquayama"
+    },
+    {
+      "FishId": "66",
+      "AreaId": "aquayama",
+      "Probability": 0.08,
+      "Source": "https://www.fishao.net/wiki/fish/66",
+      "ObservedUtc": "2026-12-01T18:29:07.390602+00:00",
+      "SpotId": "aquayama",
+      "SpotName": "Aquayama"
+    },
+    {
+      "FishId": "1125",
+      "AreaId": "seagull-harbor",
+      "Probability": 0.58,
+      "Source": "https://www.fishao.net/wiki/fish/1125",
+      "ObservedUtc": "2026-12-01T18:29:08.952930+00:00",
+      "SpotId": "seagull-harbor",
+      "SpotName": "Seagull Harbor"
+    },
+    {
+      "FishId": "184",
+      "AreaId": "seagull-harbor",
+      "Probability": 0.24,
+      "Source": "https://www.fishao.net/wiki/fish/184",
+      "ObservedUtc": "2026-12-01T18:29:10.508203+00:00",
+      "SpotId": "seagull-harbor",
+      "SpotName": "Seagull Harbor"
+    },
+    {
+      "FishId": "126",
+      "AreaId": "thombani-town",
+      "Probability": 0.12,
+      "Source": "https://www.fishao.net/wiki/fish/126",
+      "ObservedUtc": "2026-12-01T18:29:12.061658+00:00",
+      "SpotId": "thombani-town/EFPT_THOMBANI_TOWN_AFRICAN_LAKE",
+      "SpotName": "Thombani Town · African lake"
+    }
+  ],
+  "Rods": [
+    {
+      "Name": "Bamboo rod",
+      "Power": 40,
+      "Uses": -1,
+      "Level": 1,
+      "Fishcoins": 0,
+      "Fishbucks": 0,
+      "InShop": false,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Simple rod",
+      "Power": 60,
+      "Uses": 100,
+      "Level": 1,
+      "Fishcoins": 1,
+      "Fishbucks": 99,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Big rod",
+      "Power": 100,
+      "Uses": 100,
+      "Level": 2,
+      "Fishcoins": 5,
+      "Fishbucks": 500,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Power rod",
+      "Power": 200,
+      "Uses": 150,
+      "Level": 10,
+      "Fishcoins": 12,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Quality rod",
+      "Power": 150,
+      "Uses": 200,
+      "Level": 8,
+      "Fishcoins": 12,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Bronze rod",
+      "Power": 250,
+      "Uses": 125,
+      "Level": 25,
+      "Fishcoins": 15,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Silver rod",
+      "Power": 350,
+      "Uses": 250,
+      "Level": 50,
+      "Fishcoins": 30,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Golden rod",
+      "Power": 450,
+      "Uses": 375,
+      "Level": 75,
+      "Fishcoins": 45,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Glowing rod",
+      "Power": 650,
+      "Uses": 1000,
+      "Level": 7,
+      "Fishcoins": 199,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "FISHAO rod",
+      "Power": 1000.0,
+      "Uses": -1,
+      "Level": 15,
+      "Fishcoins": 1500,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Pink neon rod",
+      "Power": 300,
+      "Uses": 150,
+      "Level": 4,
+      "Fishcoins": 18,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Rainbow rod",
+      "Power": 450,
+      "Uses": 500,
+      "Level": 1,
+      "Fishcoins": 75,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Steel rod",
+      "Power": 400,
+      "Uses": 50,
+      "Level": 1,
+      "Fishcoins": 10,
+      "Fishbucks": 0,
+      "InShop": false,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Oar Rod",
+      "Power": 1200,
+      "Uses": 10000,
+      "Level": 22,
+      "Fishcoins": 999,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Banana Rod",
+      "Power": 175,
+      "Uses": 1000,
+      "Level": 13,
+      "Fishcoins": 79,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    },
+    {
+      "Name": "Expert Rod",
+      "Power": 1250,
+      "Uses": 20000,
+      "Level": 200,
+      "Fishcoins": 1400,
+      "Fishbucks": 0,
+      "InShop": true,
+      "Source": "https://www.fishao.net/wiki/gear"
+    }
+  ]
+}

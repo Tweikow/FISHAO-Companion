@@ -1,0 +1,4 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)scripts/ProtectCode.targets"
+          Condition="'$(ProtectCode)' == 'true' and '$(MSBuildProjectName)' == 'FishaoCompanion.App'" />
+</Project>

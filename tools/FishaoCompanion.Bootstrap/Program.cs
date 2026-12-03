@@ -1,0 +1,10 @@
+using FishaoCompanion.Infrastructure;
+using System.Text.Json;
+var root=Path.GetFullPath(args.Length>0?args[0]:".");
+var observed=new DateTimeOffset(File.GetLastWriteTimeUtc(Path.Combine(root,".tools/market.html")));
+var areaDirectory=Path.Combine(root,".tools/fish-areas");
+var catalogue=Directory.Exists(areaDirectory)?Directory.GetFiles(areaDirectory,"*.html").SelectMany(file=>WikiParser.Fish(File.ReadAllText(file))).GroupBy(f=>f.Id).Select(g=>g.First() with{Areas=g.SelectMany(f=>f.Areas).Distinct().ToArray(),Baits=g.SelectMany(f=>f.Baits).Distinct().ToArray()}).ToArray():WikiParser.Fish(File.ReadAllText(Path.Combine(root,".tools/fish.html")));
+var bundle=WikiParser.Combine(catalogue,WikiParser.Market(File.ReadAllText(Path.Combine(root,".tools/market.html")),observed),WikiParser.Areas(File.ReadAllText(Path.Combine(root,".tools/areas.html"))),WikiParser.Gear(File.ReadAllText(Path.Combine(root,".tools/gear.html"))));
+var validationStore=new Store(Path.Combine(root,".tools","seed-validation"));validationStore.Import(bundle);
+File.WriteAllText(Path.Combine(root,"assets/seed.json"),JsonSerializer.Serialize(bundle,Store.Json));
+Console.WriteLine($"Fish={bundle.Fish.Length}, detailed={bundle.Fish.Count(f=>f.MaxCm!=null)}, areas={bundle.Areas.Length}, gear={bundle.Gear.Length}, prices={bundle.Prices.Length}, observed={observed:O}");

@@ -1,0 +1,67 @@
+# SDK et packages restaurables ; sorties locales existantes
+/.tools/
+**/bin/
+**/obj/
+/dist/
+/TestResults/
+
+# Réglages des IDE, caches et fichiers temporaires
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.log
+*.tmp
+*.temp
+*.cache
+*.stackdump
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Données SQLite privées (le référentiel distribué est assets/seed.json).
+# Une future base de référence doit être examinée et explicitement autorisée.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.db-journal
+*.sqlite-journal
+*.sqlite3-journal
+
+# Profil d'exécution, captures et sauvegardes privés si copiés à la racine
+/FishaoCompanion/
+/backups/
+/capture-pending/
+/fish-portraits/
+/http-cache/
+/public-browser/
+/ocr-captures/
+/screenshots/
+*.bak
+
+# Secrets et paramètres machine : ne pas ajouter de valeurs réelles aux exemples
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pfx
+*.p12
+*.key
+*.pem
+*.snk
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+appsettings.Local.json
+
+# Les sources tools/, assets/, installer/, scripts/ et tests/ restent suivables.
+# Aucun filtre global sur PNG/JPG, EXE, DLL ou ZIP : ressources examinées par chemin.

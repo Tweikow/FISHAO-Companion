@@ -1,0 +1,12 @@
+<UserControl x:Class="FishaoCompanion.App.ToolsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Foreground="#EDF3FA" FontFamily="Segoe UI" FontSize="13">
+<DockPanel>
+<StackPanel DockPanel.Dock="Top">
+<TextBlock Text="Consulter" FontSize="11" Foreground="{StaticResource Muted}"/>
+<ComboBox x:Name="Modules"/>
+<TextBlock x:Name="PageTitle" FontSize="23" FontWeight="SemiBold" Margin="0,2,0,6"/>
+<Border Background="#173139" CornerRadius="7" Padding="10" Margin="0,0,0,12"><TextBlock x:Name="Freshness" FontSize="11" Foreground="{StaticResource Cyan}"/></Border>
+
+</StackPanel>
+<ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"><StackPanel x:Name="PageContent"/></ScrollViewer>
+</DockPanel>
+</UserControl>

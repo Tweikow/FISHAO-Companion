@@ -1,0 +1,23 @@
+<Project>
+  <!-- Run before bundling; keep the normal build assemblies untouched. -->
+  <Target Name="ProtectCompanionAssemblies" AfterTargets="PrepareForBundle" BeforeTargets="GenerateSingleFileBundle"
+          Condition="'$(PublishSingleFile)' == 'true'">
+    <PropertyGroup>
+      <ProtectionWorkDir>$(MSBuildProjectDirectory)\obj\protected\$(Configuration)\$(RuntimeIdentifier)</ProtectionWorkDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_CompanionAssembly Include="@(FilesToBundle)"
+        Condition="'%(FilesToBundle.Filename)' == 'FishaoCompanion' or '%(FilesToBundle.Filename)' == 'FishaoCompanion.Core' or '%(FilesToBundle.Filename)' == 'FishaoCompanion.Infrastructure'" />
+    </ItemGroup>
+    <MakeDir Directories="$(ProtectionWorkDir)" />
+    <WriteLinesToFile File="$(ProtectionWorkDir)\assemblies.txt" Lines="@(_CompanionAssembly->'%(FullPath)')" Overwrite="true" />
+    <WriteLinesToFile File="$(ProtectionWorkDir)\dependencies.txt" Lines="@(FilesToBundle->'%(FullPath)')" Overwrite="true" />
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)protect-assemblies.ps1&quot; -WorkDirectory &quot;$(ProtectionWorkDir)&quot;" />
+    <ItemGroup>
+      <FilesToBundle Remove="@(_CompanionAssembly)" />
+      <FilesToBundle Include="@(_CompanionAssembly->'$(ProtectionWorkDir)\output\%(Filename)%(Extension)')">
+        <RelativePath>%(Filename)%(Extension)</RelativePath>
+      </FilesToBundle>
+    </ItemGroup>
+  </Target>
+</Project>
