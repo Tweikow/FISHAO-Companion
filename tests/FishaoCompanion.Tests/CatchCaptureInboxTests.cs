@@ -4,6 +4,7 @@ using Xunit;
 namespace FishaoCompanion.Tests;
 public class CatchCaptureInboxTests
 {
+    [Fact]public void UncompressedFirstImageUsesTheSameRecoverableFormat(){var inbox=Inbox();var batch=Batch();inbox.Save(batch,true);Assert.Equal(batch.Frames[0].Bgra,inbox.Load(batch.Id).Frames[0].Bgra);}
     private static CatchCaptureInbox Inbox()=>new(Path.Combine(Path.GetTempPath(),"FishaoInboxTest-"+Guid.NewGuid().ToString("N")));
     private static CatchCaptureBatch Batch(int value=1){var bytes=Enumerable.Repeat((byte)value,8*6*4).ToArray();return new(Guid.NewGuid().ToString("N"),DateTimeOffset.UtcNow,[new(bytes,8,6,12,15,1920,1080,120)]);}
     [Fact]public void SnapshotKeepsPixelsCoordinatesAndObservedTimeAcrossReopen(){var inbox=Inbox();var batch=Batch();inbox.Save(batch);var loaded=new CatchCaptureInbox(inbox.Root).Load(batch.Id);Assert.Equal(batch.ObservedUtc,loaded.ObservedUtc);Assert.Equal(batch.Frames[0].Bgra,loaded.Frames[0].Bgra);Assert.Equal(120,loaded.Frames[0].Dpi);Assert.Equal(1920,loaded.Frames[0].ClientWidth);}

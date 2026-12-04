@@ -23,7 +23,8 @@ public partial class OverlayWindow
         ThemeChoice.SelectedIndex=Math.Clamp(model.Store.Get("overlay-theme",0),0,3);
         LayoutChoice.SelectedIndex=Math.Clamp(model.Store.Get("overlay-layout-v4",model.Store.Get("overlay-banner",false)?1:0),0,2);
         MotionCheck.IsChecked=model.Store.Get("overlay-motion",true);
-        CloseDelaySlider.Value=Math.Clamp(model.Store.Get("catch-close-delay",.3d),.1,5);
+        CloseDelaySlider.Value=Math.Clamp(model.Store.Get("catch-close-delay",.3d),0,5);
+        CatchCloseMethod.SelectedIndex=model.Store.Get("catch-close-escape",true)?0:1;
     }
     private void AppearanceChanged(object sender,SelectionChangedEventArgs e){if(ready)ApplyAppearance(true);}
     private void AppearanceSliderChanged(object sender,RoutedPropertyChangedEventArgs<double> e){if(ready)ApplyAppearance(true);}
@@ -35,9 +36,15 @@ public partial class OverlayWindow
     private void ApplyCloseDelay()
     {
         monitor.SetCloseDelay(CloseDelaySlider.Value);
+        monitor.SetUseEscape(CatchCloseMethod.SelectedIndex!=1);
         CloseDelayLabel.Text=$"{CloseDelaySlider.Value:N1} s";
-        CloseCatchCheck.ToolTip=$"L’image est conservée et la fiche fermée après {CloseDelaySlider.Value:N1} seconde(s), sans attendre la reconnaissance.";
+        CloseCatchCheck.ToolTip=$"La fiche se ferme après sauvegarde de l’image, au plus tôt après {CloseDelaySlider.Value:N1} seconde(s), sans attendre la reconnaissance.";
         RefreshCatchCalibrationHint();
+    }
+    private void CatchCloseMethodChanged(object sender,SelectionChangedEventArgs e)
+    {
+        if(!ready)return;
+        monitor.SuppressCurrentPopupClose();model.Store.Set("catch-close-escape",CatchCloseMethod.SelectedIndex!=1);ApplyCloseDelay();
     }
     private void ApplyAppearance(bool persist)
     {

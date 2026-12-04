@@ -1,4 +1,4 @@
-﻿# FISHAO Companion
+# FISHAO Companion
 
 Application Windows personnelle en français pour **fishao.net uniquement**. Le cahier des charges est conservé dans `docs/SPECIFICATION.md`. Lire `AI_INDEX.md` avant toute modification.
 
@@ -8,7 +8,7 @@ Application Windows personnelle en français pour **fishao.net uniquement**. Le 
 - Données utilisateur : `%LOCALAPPDATA%/FishaoCompanion`, horodatages UTC, prix entiers, provenance obligatoire, aucun historique inventé.
 
 ## Contraintes permanentes
-- Aucun gameplay automatisé, accès mémoire, injection, interception réseau, identifiant ou télémétrie.
+- Aucun gameplay automatisé hors exceptions explicites ci-dessous, accès mémoire, injection, interception réseau, identifiant ou télémétrie.
 - L'utilisateur a rapporté le 30/11/2026 l'accord complet des responsables pour son projet d'overlay indépendant ; lecture visuelle en direct explicitement demandée et calibrée sur son client anglais. Exception explicitement autorisée le même jour : clics de consultation uniquement sur les fiches Fish et les flèches de pagination, à la demande du bouton de synchronisation. Exception supplémentaire demandée le 02/12/2026 : fermeture du résultat de capture au point mémorisé après le délai configuré (0,3 s par défaut) d’apparition, indépendamment de l’OCR/enregistrement ; point initialisé automatiquement une fois ou calibré par le clic utilisateur. Aucun contrôle du titre/nom/taille/XP avant le clic ; routage limité au jeu au premier plan et au point non masqué. Option désactivée par défaut sur les nouveaux profils. Aucune vente, utilisation, équipement ni pêche automatisée. Arrêter la navigation si le jeu perd le premier plan ou si le panneau n'est plus reconnu. Ne pas annoncer une fiabilité universelle sur d'autres langues/résolutions.
 - Fonctionnement demandé : captures/inventaire/dernier poisson automatiques, aucun bouton de démarrage ou d'arrêt de session. Les regroupements quotidiens restent internes à la base.
 - Interface principale demandée : overlay simple, sans bordure, dernier poisson et valeur observée, inventaire et total, transparence/taille configurables. Outils détaillés secondaires.
@@ -57,10 +57,61 @@ Les scripts `scripts/build.ps1`, `scripts/test.ps1`, `scripts/publish.ps1` sont 
 - Préserver code, fonctionnalités, données, paramètres et documentation existants ; changements ciblés uniquement.
 - Lire AI_INDEX.md puis les seuls documents utiles ; code actuel = source de vérité.
 - Vérifier une sauvegarde cohérente des données importantes avant modification significative.
-- Après modification importante : scripts/build.ps1 et scripts/test.ps1 ; documenter les preuves et limites, sans annoncer un test non exécuté.
+- Après modification importante : scripts/build.ps1 et scripts/test.ps1 -Filter '<composants concernés>' ; documenter les preuves et limites, sans annoncer un test non exécuté. Sans filtre, la suite complète reste disponible pour un risque transversal justifié.
 - Ne jamais ajouter de secret, profil local, base personnelle, capture OCR privée ou sauvegarde à Git, même privé. Contrôler aussi les fichiers déjà suivis.
 - Les ressources publiques assets/, tests/ et le code tools/ doivent rester reconstructibles ; .tools/ contient les dépendances restaurables.
 - Aucun commit automatique ni push sans autorisation explicite. Aucun dépôt distant, publication, déplacement, suppression, réécriture historique ou opération destructive sans autorisation explicite.
 - Ne pas réinitialiser Git, toucher aux références internes Codex ou activer Git LFS sans accord.
 - Documenter les décisions importantes dans les documents concernés, TASKS.md, TEST_REPORT.md et AI_INDEX.md.
 - Procédure et stratégie de versions : [docs/GITHUB_DESKTOP.md](docs/GITHUB_DESKTOP.md).
+
+## Vérifications proportionnées — 03/12/2026
+- Modification locale d’interface : vérifier la vue, les interactions et les parcours directement affectés uniquement ; aucun parcours systématique de toutes les interfaces.
+- Composant partagé : tester les usages réellement affectés, avec des cas représentatifs et les tests automatisés pertinents.
+- Réserver les vérifications globales aux changements transversaux ou aux risques identifiés ; en expliquer brièvement la nécessité.
+- Ne pas répéter un contrôle réussi sans nouvelle modification ni raison concrète. Indiquer contrôles exécutés et limites dans le compte rendu.
+- Ventes PNJ : observer uniquement les clics manuels, lire la quantité finale sur l’image avant Ok, exiger une preuve visuelle cohérente après Ok. Aucun clic Sell/Ok généré. Prix unitaires confirmés par l’utilisateur le 03/12/2026. Si identité/variante/quantité/réussite ambiguë : stock conservé ; montant inconnu explicitement si prix illisible. Perte de focus/contexte/redémarrage : abandon de l’attente. Enregistrement SQLite atomique et idempotent, correction intégrée dans l’inventaire.
+
+- Ventes 1.0.35 : réutiliser InventoryVisualReader.Engine (en-US puis moteur du profil Windows) ; supprimer seulement les composantes isolées très fines/hautes du curseur dans le masque numérique, conserver chiffres et signes ; valider le contexte complet sans substitution I/l -> 1. Les boutons au survol sont jaunes et leur contour fait partie de la zone cliquable. Les diagnostics privés restent désactivés par défaut.
+
+- Ventes 1.0.36 : ManualSaleInputGate lit le jeu déjà actif à l’appui ; pour le clic qui le réactive depuis l’overlay, image fraîche au relâchement seulement après premier plan. Jamais de reprise d’ancienne attente ni de capture inactive ; garder un seul échantillon par geste et invalider toute vraie perte de focus. Tester l’inventaire visible mais inactif via le même callback d’enregistrement.
+
+
+## Captures et Auto-QTE — 03/12/2026
+- Autorisation utilisateur du 04/12/2026 : exécuter les vérifications nécessaires de l’Auto-QTE, y compris les essais réels des directions sur lancers manuels, puis installer la mise à jour locale après vérification, sans redemander de confirmation. Cette autorisation remplace les anciennes demandes d’accord préalable pour ces tests et cette installation. Préserver les données/réglages, conserver les échecs et limites dans les résultats. Les lancers, ventes et équipements restent manuels ; aucun commit, push ni publication distante autorisé.
+- Exception expressément demandée : directions gauche/droite du seul QTE « YOU HAVE A BITE! », sur option désactivée par défaut. Aucune extension aux lancers, ventes, équipement ou autres actions. Les anciennes interdictions de pêche automatisée restent applicables à ces autres actions.
+- Mécanique vérifiée dans le bytecode du client installé (lecture de fichier uniquement) : gauche/A diminue la position, droite/D l’augmente, dérive aléatoire ajoutée ; progression favorable au centre. Ne pas redistribuer ce code propriétaire ni ses ressources.
+- Réutiliser GameVisualCapture et l’identification FishaoGame. Plusieurs repères visuels concordants, images fraîches, deux lectures stables ; arrêter sur disparition, incertitude, changement de géométrie/premier plan, désactivation, erreur ou fermeture. Relâcher vers le jeu d’origine uniquement ; jamais d’entrée globale vers une autre application. Arrêt Ctrl+Alt+F9 et bouton intégré ; refuser l’activation si le raccourci est indisponible.
+- Tests avec émetteur simulé d’abord ; aucun lancer réel de test sans accord. Distinguer vérifications du code, images statiques, tests simulés et validation réelle du transport clavier en jeu.
+- Capture : continuité de la bande d’eau + bandeau et coins crème ; des portes bleues isolées ne suffisent pas. Revalider aussi les anciennes images en attente avant reconnaissance/confirmation. Calendrier prouvé par plusieurs libellés cohérents : quarantaine privée rejected-panels, sans effacement ; panneau inconnu conservé sans créer de prise ni demander un nom. Une fiche réelle à identité incertaine garde sa confirmation.
+- Fermeture : absence de valeur ou valeur JSON null = désactivée. Préserver les booléens explicitement enregistrés. Aucun lien avec le réglage fishing-auto-qte.
+
+- QTE, précision utilisateur du 03/12 : difficulté et largeur verte variables selon le poisson ; mesurer les bornes vertes et viser leur milieu, resserrer la zone neutre si elles rétrécissent. Maintenir les directions au besoin, relâcher systématiquement. Essai réel autorisé pour les directions seules sur lancer manuel ; succès initial documenté sans généraliser aux poissons rares/gros.
+
+- Objectif QTE de 80 % demandé le 03/12 : distinguer taux observé, échantillon et limites ; inconnus/interrompus restent visibles dans les mesures. Ne jamais présenter les tests synthétiques comme un taux réel ni garantir ce taux pour tous les poissons. Appuis toujours limités à un jeu unique actif ; relâchement autorisé vers le jeu d’origine encore identifié même si une seconde fenêtre rend la sélection ambiguë.
+
+- QTE 1.0.38 : les entrées manuelles ordinaires ne doivent pas désactiver le choix. Resynchroniser les slots gauche/droite/A/D du jeu à chaque lecture valide, sans bloquer les autres entrées ni modifier le clavier global. Perte de contexte pendant l’envoi = suspension récupérable, pas désactivation persistée ; aucun envoi si jeu hors premier plan ou QTE non lisible. Garder les arrêts volontaires explicites.
+
+- QTE 1.0.39, installée le 04/12 : lire docs/QTE_RELIABILITY.md et TEST_REPORT.md pour les mesures et limites. Captures synchrones sans file, ROI avec origines paires pour conserver la phase du balayage, instants d’acquisition distincts de la fin d’analyse. Garder les échéances de relâchement, le garde indépendant et les contrôles de contexte avant appui ; aucun appui nouveau depuis un minuteur. La simulation comparative reste distincte d’une validation réelle, objectif de réussite universelle non démontré. Tests Auto-QTE et installation locale autorisés sans nouvelle confirmation ; lancers, ventes et équipements restent manuels.
+
+## Acquisition 1.0.41 — demande du 04/12/2026
+- Lire docs/CAPTURE_READINESS.md pour cette évolution. Première image strictement qualifiée : copie bornée, fichier FCP compatible sauvegardé, scellement sans attente systématique ; compression finale/OCR indépendants et secours conditionnel de même génération. Ne pas remplacer le fichier par une simple promesse RAM ni enlever les gardes de routage/fraîcheur.
+- Ne pas activer le seuil adaptatif précoce : taille perdue au rejeu. 60 Hz retenus ; confirmations d'étude sur images RGB distinctes, pas sur l'alpha GDI. Pas de garantie de lisibilité universelle par la seule métrique de titre.
+- Dix-sept admis enregistrés, une taille inconnue ; petit pilote sans vérité terrain indépendante. Quasi-fond estimé ≠ disparition complète ≠ nouveau lancer disponible. Ne pas présenter le gain d'envoi comme un gain équivalent de visibilité.
+- Cette demande interdit toute modification de l'installation personnelle sans autorisation : 1.0.41 préparée, 1.0.39 installée conservée et relancée. Ne pas supprimer l'identité de test existante. Les quatre blocs réels et le maintien de l'Auto-QTE habituel ont été expressément autorisés ; aucun lancer automatisé.
+
+
+## Capture rapide 1.0.40 — 04/12/2026
+- Précisions utilisateur de cette session : adapter la fermeture existante et autoriser Échap ciblé après sauvegarde. Aucun spam ni Échap pendant le QTE. PostMessage down/up au jeu unique actif, image positive fraîche <100 ms, géométrie conservée ; une tentative par apparition. Ancien clic calibré sélectionnable, fermeture manuelle conservée, booléens/délai/point existants préservés. Délai zéro autorisé.
+- BufferedCatchInbox : clones indépendants, 8 lots / 64 Mio réservés, seuil durable 256 fichiers / 512 Mio sans éviction. Persistance hors acquisition, lots scellés avant OCR, notification bornée. Aucun consommateur avant sauvegarde finale ni réécriture après consommation. Attendre la vidange à la fermeture normale. Lire docs/CAPTURE_PERFORMANCE.md pour mesures et limites.
+
+
+- Mesures finales : 14 lots détectés/admis enregistrés ; second essai envoi Échap moyen 20,2 ms, première absence visuelle moyenne 323 ms. Le client local prévoit attente 250 ms puis fondu 250 ms. Objectif de visibilité −50/−67 % non démontré ; ne jamais confondre commande, absence détectée et rendu physique. Installation 1.0.40 non faite après interruption, garde d’installateur isolé déjà enregistré à respecter.
+
+- Grandes images : adapter à 1–4 copies dans les 64 Mio au lieu de refuser toutes les images compatibles au-delà de 16 Mio ; limite du format 64 000 000 octets par image. La confirmation résout le jeu unique au moment du retour utilisateur, pas pendant l’analyse hors écran.
+
+
+## Inventaire / historique Marché — 1.0.42
+- Prix communs à Workspace ; PriceHistory centralise 7/30/90 jours/tout et la sélection quotidienne. Ne pas confondre PublishedChange (% marché) et la variation des extrémités de la période. Aucun jour manquant rempli, un seul relevé ≠ stabilité.
+- Navigation InventoryView → MarketView.OpenFish par FishId/Variant, filtre bloquant neutralisé, fiche dans le même overlay. Garder les sélections et les autres actions de l’inventaire.
+- Sparklines légères, lignes/colonnes virtualisées, recyclage, largeurs minimales avec défilement horizontal. Rapport et banc isolé : docs/INVENTORY_MARKET.md ; diagnostic --inventory-market-checks --report avec services désactivés.

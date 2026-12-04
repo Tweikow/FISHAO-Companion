@@ -16,6 +16,16 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException+=OnUnhandled;
         try {
             string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FishaoCompanion");
+            if(e.Args.Contains("--capture-transition-analyze")){await CaptureTransitionAnalyze(e.Args);return;}
+            if(e.Args.Contains("--capture-transition-study")){await CaptureTransitionStudy(e.Args);return;}
+            if(e.Args.Contains("--capture-live-check")){await CaptureLiveCheck(e.Args);return;}
+            if(e.Args.Contains("--capture-performance")){await CapturePerformance(e.Args);return;}
+            if(e.Args.Contains("--capture-qte-checks")){await CaptureQteChecks(e.Args);return;}
+            if(e.Args.Contains("--qte-pipeline-checks")){await QtePipelineChecks(e.Args);return;}
+            if(e.Args.Contains("--qte-live-check")){await QteLiveCheck(e.Args);return;}
+            if(e.Args.Contains("--qte-series")){await QteSeries(e.Args);return;}
+            if(e.Args.Contains("--inventory-market-checks")){await InventoryMarketChecks(e.Args);return;}
+            if(e.Args.Contains("--manual-sale-checks")){await ManualSaleChecks(e.Args);return;}
             if(e.Args.Contains("--smoke-test")){SmokeTest(e.Args);Shutdown();return;}
             if(e.Args.Contains("--farm-evaluate")){
                 int output=Array.IndexOf(e.Args,"--report");var seed=Exchange.ReadJson(Path.Combine(AppContext.BaseDirectory,"assets","seed.json"));

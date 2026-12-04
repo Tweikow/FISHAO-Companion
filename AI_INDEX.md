@@ -1,4 +1,84 @@
-﻿# Point d'entrée — FISHAO Companion
+# Point d'entrée — FISHAO Companion
+
+## Inventaire enrichi — 1.0.42 préparée, non installée (04/12/2026)
+
+[Audit, architecture, navigation, mesures et limites](docs/INVENTORY_MARKET.md). Sparklines sur observations réelles, périodes globales 7/30/90 jours/tout, infobulle détaillée et tri de variation ; distinction avec le pourcentage publié. Bouton Marché par FishId/variante et filtres débloqués, même overlay. Historiques indexés par lot, virtualisation/recyclage, aucune migration ni requête réseau par ligne. Installation personnelle, capture et Auto-QTE préservés. Compilation réussie, 2 461 tests complets et 1 944 ciblés réussis ; 657 assertions WPF et captures de quatre thèmes. Banc 600 lots : construction 108,15 → 20,96 ms, défilement moyen 24,52 → 22,12 ms. DPI 96, défilement horizontal en petite fenêtre ; NU1900, audit NuGet indisponible. Preuves finales dans TEST_REPORT.md.
+
+
+## Acquisition immédiate — 1.0.41 préparée, non installée (04/12/2026)
+
+[Rapport détaillé : acquisition, comparaison des fermetures et limites](docs/CAPTURE_READINESS.md). Première image strictement qualifiée scellée et sauvegardée sans compression coûteuse ; réveil immédiat, relecture fraîche puis fermeture, OCR indépendant et secours borné facultatif. Cadence 60 Hz conservée après essais 30/60/120/144/240 ; seuil précoce écarté après taille manquante au rejeu.
+
+Référence instrumentée : cinq prises ; quatre blocs comparatifs : douze prises. Les 17 identifiants sont présents une seule fois en base, aucun fichier restant ; une taille inconnue dans le bloc à confirmation supplémentaire. Admission → commande moyenne 36,52 → 8,88 ms, mais visibilité estimée jusqu'au quasi-fond seulement 639,80 → 631,12 ms (5 puis 2 fins mesurables). Disparition complète et prochain lancer non mesurés directement ; objectif de réduction de 50–67 % non démontré. 2 446 tests complets réussis, paquet autonome et huit contrôles capture réussis. Installation personnelle 1.0.39 conservée et overlay relancé, identité de test préservée. Preuves finales dans TEST_REPORT.md ; aucun commit/push/publication distante.
+
+## Capture rapide — 1.0.40 préparée, non installée par Codex (04/12/2026)
+[Audit, architecture, mesures et limites](docs/CAPTURE_PERFORMANCE.md). Surface GDI/ROI réutilisée, acquisition indépendante cadencée à 16 ms, mémoire bornée et persistance séparée, lots scellés avant OCR et notification bornée. Échap ciblé après sauvegarde, délai réglable jusqu’à zéro ; clic calibré et options existantes conservés.
+
+Deux cohortes réelles : 14 lots admis/reconnus/enregistrés, 14 envois suivis de disparitions, aucun doublon identifié ni fichier restant ; les 14 identifiants sont vérifiés en base, anciennes lignes métier préservées. Seconde cohorte : détection → envoi 20,2 ms en moyenne, mais première absence VISUELLE vers 323 ms. Le client local prévoit attente 250 ms puis fondu 250 ms : objectif de réduction de 50–67 % de la visibilité non démontré. Ne pas présenter le temps d’envoi comme celui de disparition. 2 426 tests réussis après reconstruction complète, puis 121 ciblés réussis après compatibilité des grandes images et retour de confirmation ; paquet autonome contrôlé. Installateur construit ; cycle isolé refusé pour préserver une identité de test existante, installation personnelle non exécutée après interruption du contrôle Windows. Preuves finales dans TEST_REPORT.md.
+
+## État courant — 1.0.39 installée et relancée (04/12/2026)
+
+Auto-QTE : capture ciblée réutilisée, grille stable, cadence précise, prédiction tenant compte de la dérive et des commandes, échéances de relâchement. 68 tests ciblés et 17 contrôles d’images du paquet réussis ; installation/mise à niveau/désinstallation isolées validées, document QTE inclus. Mise à jour personnelle effectuée : EXE installé 1.0.39.0 identique au paquet par SHA-256 ; sauvegarde cohérente fraîche, 14 tables et 67 réglages identiques avant/après installation et relance, Auto-QTE=true. Le choix temporairement suspendu pour le diagnostic a été rétabli sans modifier les autres réglages.
+
+Essai réel autorisé et observation activée pendant 351,7 s, avec ancien pilote suspendu et capture/inventaire habituels conservés : aucun QTE observé, aucune direction envoyée, aucun taux réel mesuré. Les résultats synthétiques et leurs échecs restent dans [le bilan](docs/QTE_RELIABILITY.md) ; l’objectif de réussir tous les QTE reste non démontré. AGENTS.md conserve l’autorisation des tests Auto-QTE et de l’installation locale sans nouvelle confirmation. Aucun lancer, vente, équipement, commit, push ni publication distante automatisé. Dernière section TEST_REPORT.md pour les preuves et limites.
+
+## Évolution locale Auto-QTE — 04/12/2026, validation réelle en attente
+
+[Diagnostic, mesures, échecs et limites](docs/QTE_RELIABILITY.md). Capture du panneau avec surface GDI réutilisée, grille de pixels stable, cadence Windows précise, vitesse par instants d’acquisition et prédiction tenant compte des commandes déjà émises. Arrêts, option explicite et resynchronisation manuelle conservés. 68 tests ciblés réussis ; 96 images et 40 décisions rejouées, 5 600 essais de simulation comparative, contrôle natif isolé avec émetteur factice. La dernière cohorte de stress passe de 174/560 à 213/560 avec l’ensemble des changements ; régression à cadence lente et échecs persistants, notamment 0/80 sur le scénario étroit. Aucun taux réel nouveau ni objectif « tous les QTE » validé. Application installée 1.0.38 conservée ; aucune pêche réelle, installation, publication ou opération Git d’écriture effectuée pour cette évolution.
+
+Composants concernés : Core/FishingQte + FishingQteRegion ; App/LiveFishingQteMonitor, GameVisualCapture.Qte, QteFrameWaiter et diagnostic App.QtePipelineChecks. Comparaisons : tests/QteBaselineController, QteDecisionReplayTests, QteClosedLoopTests et tools/analyze-qte-results.py. Preuves finales dans TEST_REPORT.md.
+
+## État courant — 1.0.38 installée et relancée (03/12/2026)
+
+Un relâchement manuel pouvait effacer la direction côté jeu sans changer l’état interne du contrôleur. Resynchronisation des directions et alias A/D à chaque lecture valide ; courses de premier plan suspendues/reprises sans décocher le choix, boutons appuyés/survolés reconnus. 40 tests ciblés et 17 contrôles d’images du paquet réussis. Installateur isolé validé puis correctif personnel installé après sauvegarde cohérente fraîche ; EXE 1.0.38.0 identique au paquet. Les 14 tables et 65 réglages sont inchangés avant/après relance, Auto-QTE toujours activé. Aucun lancer déclenché. Setup local : dist/FishaoCompanion-Setup-1.0.38-Windows-x64.exe. Voir docs/CAPTURE_QTE.md et dernière section TEST_REPORT.md.
+
+
+## État courant — 1.0.37 installée et relancée (03/12/2026)
+
+Auto-QTE : objectif observé de 80 % dépassé, 19 captures confirmées sur 20 QTE détectés (95 % conservateur, 1 inconnue comptée comme non-victoire). Aucune garantie universelle ; largeurs vertes réelles 25,4–33,3 %, difficultés plus étroites testées synthétiquement. 169 tests ciblés et 37 contrôles images/WPF réussis, avec le panneau THE FISH ESCAPED fourni par l’utilisateur. Perte réelle de premier plan et relâchement du jeu d’origine vérifiés. Paquet autonome et installateur isolé validés. Mise à jour personnelle effectuée : EXE installé 1.0.37.0 identique par SHA-256 au paquet ; sauvegarde cohérente fraîche, 14 tables et 64 réglages identiques avant relance. Après relance, données métier inchangées ; seule la nouvelle option fishing-auto-qte a été activée dans les paramètres pour le test demandé. Fermeture, géométrie et apparence préservées. Aucun lancer déclenché. Setup local : dist/FishaoCompanion-Setup-1.0.37-Windows-x64.exe. Voir [détails](docs/CAPTURE_QTE.md) et dernière section de TEST_REPORT.md.
+
+
+## Évolution locale — calendrier, fermeture et Auto-QTE (03/12/2026)
+
+[Composants, mécanique vérifiée et limites](docs/CAPTURE_QTE.md). Détection de capture renforcée et contrôle de l’ancienne file ; calendriers prouvés mis à l’écart sans effacement, panneaux inconnus conservés sans confirmation de poisson. Défaut de fermeture false/null et choix explicites conservés. Auto-QTE optionnel, désactivé par défaut, directions seules, arrêt Ctrl+Alt+F9 ; logique du client examinée avant codage. Essai réel QTE réussi le 03/12 : directions maintenues et relâchées, fiche de capture observée. Zone verte désormais mesurée pour adapter les corrections. Version personnelle installée 1.0.36 inchangée ; aucun installateur ou publication demandé. Compilation réussie, 137 tests ciblés et 32 contrôles WPF/images réussis. Aucun service de jeu activé pendant ces contrôles ; validation initiale réelle effectuée ensuite avec accord (voir dernière section TEST_REPORT.md). Résultats finaux en fin de TEST_REPORT.md.
+
+
+## État courant — 1.0.36 installée et relancée (03/12/2026)
+
+**Vente avec Inventaire ouvert corrigée.** Le premier clic sur un prix peut réactiver le jeu depuis l’overlay : ManualSaleInputGate lit une image fraîche au relâchement, après acquisition du premier plan, sans générer d’entrée ni reprendre une ancienne attente. Dans le jeu déjà actif, lecture à l’appui une seule fois. La liste visible mais inactive est actualisée via le même ApplyObservedManualSale que le service.
+
+Validation ciblée : 61 tests métier, 20 contrôles UI sur le paquet final et essai manuel réel Sardinella ×1 à 4 FB ; stock de test 10 -> 9 sans réactiver l’overlay. Installateur isolé validé puis mise à jour personnelle réalisée ; EXE 1.0.36.0 identique au paquet. Dernière sauvegarde cohérente effectuée sur l’état courant, toutes les tables préservées avant relance ; données/historique et 33 réglages d’apparence conservés après relance. Aucun profil ancien ou de test restauré.
+
+Setup local : [FishaoCompanion-Setup-1.0.36-Windows-x64.exe](dist/FishaoCompanion-Setup-1.0.36-Windows-x64.exe). Preuves et limites en fin de TEST_REPORT.md ; [fonctionnement](docs/MANUAL_SALES.md). NU1900 : index d’audit NuGet inaccessible, audit non validé. Aucun commit, push, tag ni publication distante. Les sections antérieures de préparation ci-dessous sont historiques.
+
+## 1.0.36 — correctif validé, mise à jour en préparation (03/12/2026)
+
+Signalement : vente manquée quand Inventaire reste ouvert. Cause isolée : premier appui sur le prix rejeté tant que le jeu n’avait pas encore récupéré le premier plan depuis l’overlay. ManualSaleInputGate sélectionne désormais l’image au relâchement de ce clic activant, après retour au jeu ; aucune capture du jeu inactif, aucun clic généré, une seule lecture par geste. Notifications de premier plan dédupliquées, véritables pertes de premier plan toujours invalidantes. Le rafraîchissement de la liste inactive passe par le même ApplyObservedManualSale que le service.
+
+61 tests ciblés, 20 contrôles UI et essai réel réussi : Sardinella ×1 à 4 FB, liste maintenue ouverte, stock 10 -> 9 et total 169 -> 165 FB sur la copie privée. Détails et preuves dans la dernière section de TEST_REPORT.md. Sources 1.0.36 après validation ; paquet et installation encore à vérifier. Version personnelle installée 1.0.35 à ce stade.
+
+## État courant — 1.0.35 installée et relancée (03/12/2026)
+
+**Ventes manuelles chez John validées.** 2 317 tests métier, 17 contrôles UI ciblés sur le paquet autonome, huit essais numériques Windows OCR et trois références réussis. Une vente manuelle réelle Blue Striped Grunt ×1 à 6 FB enregistrée une seule fois après preuve native ; aucun clic Sell/Ok généré. Corrections : moteur OCR disponible partagé avec l’inventaire, chiffre 1 étroit, curseur de saisie isolé et boutons jaunes au survol. [Fonctionnement et limites](docs/MANUAL_SALES.md).
+
+Installateur isolé validé puis mise à jour personnelle réalisée après sauvegarde cohérente. EXE installé 1.0.35.0 identique au paquet ; toutes les tables préservées avant relance, données personnelles et 33 réglages d’apparence conservés après relance. Diagnostics privés désactivés, aucune vente rétroactive au démarrage. **Stock personnel à resynchroniser avec le jeu pour les poissons vendus pendant les essais** ; aucune imputation rétroactive inventée.
+
+Setup local : [FishaoCompanion-Setup-1.0.35-Windows-x64.exe](dist/FishaoCompanion-Setup-1.0.35-Windows-x64.exe). Aucun commit, push, tag ni publication distante. NU1900 : index d’audit NuGet inaccessible, audit non validé ; contrôles fonctionnels réussis. Preuves détaillées et limites en fin de TEST_REPORT.md. Les sections antérieures de préparation/essais ci-dessous sont historiques.
+
+## 1.0.35 — validation fonctionnelle réussie, paquet en préparation (03/12/2026)
+
+2 317 tests métier, 17 contrôles UI ciblés, huit essais numériques Windows OCR et trois références réussis. Vente manuelle réelle Blue Striped Grunt ×1 à 6 FB enregistrée une seule fois après deux lectures de réussite. Identifiants, historique et autres poissons conservés sur la copie privée ; aucun clic Sell/Ok généré. Corrections natives : moteur OCR disponible fr-FR partagé avec l’inventaire, chiffre 1 étroit, curseur isolé et boutons jaunes au survol. Sources versionnées localement en 1.0.35 après validation ; installateur/mise à jour encore à vérifier. Application personnelle installée 1.0.34 conservée à ce stade.
+
+Preuves : fin de TEST_REPORT.md et TestResults/john-sale-live-validated.json. [Fonctionnement et limites](docs/MANUAL_SALES.md). Les essais antérieurs ratés sont conservés comme historique de diagnostic ; ils ne décrivent pas l’état de validation final. Les ventes faites dans le jeu pendant les essais n’ont pas été appliquées rétroactivement au profil personnel : resynchroniser son stock avec la fonction existante.
+
+## Évolution locale — ventes manuelles PNJ, 03/12/2026
+
+Sources modifiées, version installée 1.0.34 inchangée ; aucun installateur, commit ou publication produit pour cette évolution. [Fonctionnement et limites](docs/MANUAL_SALES.md).
+Observation passive des clics réels chez John, lecture locale de la ligne/du prix unitaire et de la quantité finale avant Ok, puis deux lectures cohérentes de réussite (message avec espèce/variante ou baisse exacte du stock visible). Prix unitaires confirmés par l’utilisateur. Écriture transactionnelle/idempotente avec sauvegarde ; aucune commande de vente envoyée au jeu. Perte de premier plan/contexte/incertitude : attente abandonnée. Correction de la dernière vente détectée dans Inventaire ; captures historiques conservées.
+
+Composants : Core/ManualSaleObservation.cs (lecture structurée, boutons visuels et suivi), App/ManualSaleVisualReader.cs, ManualSaleClickObserver.cs, LiveManualSaleMonitor.cs ; Infrastructure/Store.ManualSales.cs. Statistiques : montants inconnus explicites et actualisation des totaux visibles. Tests ciblés : ManualSaleTests, StoreTests, InventorySyncTests ; diagnostics isolés App --manual-sale-checks. Validation finale : compilation sans avertissement, 86 tests ciblés, 17 contrôles UI isolés et lecture des trois images réussis (TestResults/john-sale-final.json). Preuves et limites dans la dernière section de TEST_REPORT.md. Essais natifs repris : échecs initiaux relevés et corrigés (moteur OCR disponible, chiffre 1, bouton au survol) ; 84 tests ciblés passent. Contrôle manuel sans vente après ces corrections encore en attente, aucun enregistrement réel réussi annoncé. Voir la dernière section de TEST_REPORT.md.
+
+AGENTS.md impose désormais des vérifications proportionnées à la modification. scripts/test.ps1 accepte -Filter et -LogFileName ; pas de parcours UI global pour une modification locale.
 
 **État courant : 1.0.34 installée et relancée le 02/12/2026.** Menu compact limité à Accueil/Inventaire/Marché/Farm, style sombre commun et page active accentuée. Le changement d’écran transporte désormais la présentation active au lieu de recharger une ancienne géométrie de destination ; réduction proportionnelle si nécessaire, y compris accueil mémorisé pendant le déplacement d’une grande page. 51 tests ciblés et 244 contrôles UI du paquet réussis sur deux moniteurs, installateur isolé validé ; 382 poissons et tous les réglages conservés avant relance. Code : OverlayWindow.Header/Custom/Navigation/MonitorChecks et OverlayPresentation.FitHome.
 
@@ -438,3 +518,7 @@ Vérification de la préparation : solution et Bootstrap compilés en Release av
 avertissement ; 2 267 tests réussis (TRX github-preparation-20261203). Application utilisateur
 restée ouverte : données métier évolutives, aucun profil restauré. Ressources et code préservés.
 
+
+
+### Essai réel et corrections — 03/12/2026
+Ventes manuelles réellement observées, mais essais initiaux non enregistrés : ne pas considérer la détection native validée. Corrections : repli OCR existant (fr-FR présent, en-US absent), chiffre 1 validé par contexte complet, bouton jaune au survol et son contour inclus. Service natif démarré avec OCR fr-FR et 84 tests ciblés réussis. Reprise sans vente demandée, validation réelle finale encore en attente. Diagnostics facultatifs uniquement activés sur le profil privé de test ; détails en fin de TEST_REPORT.md. Version personnelle installée inchangée.

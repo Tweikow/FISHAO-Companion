@@ -2208,3 +2208,6 @@ Ne t'arrête pas à une simple proposition d'architecture.
 Mon objectif final est de disposer d'une application Windows personnelle, ergonomique, performante et intelligente, centralisant un maximum d'informations fiables sur FISHAO.net et m'aidant à progresser efficacement, sans automatiser le gameplay.
 
 Le livrable attendu est un véritable fichier FishaoCompanion.exe utilisable sur mon ordinateur Windows, accompagné de tous les éléments nécessaires à son fonctionnement.
+
+## Évolution explicitement demandée le 03/12/2026
+Exception à l’interdiction initiale de jouer au mini-jeu : Auto-QTE optionnel, désactivé par défaut, limité aux directions pendant un QTE visuellement reconnu au premier plan. Aucun lancer ou enchaînement automatique, vente ou équipement. Mécanique à vérifier avant implémentation, arrêts et relâchement systématiques, commande d’arrêt rapide ; tests avec émetteur simulé avant tout essai réel autorisé. Voir CAPTURE_QTE.md. Le cahier initial est conservé comme historique.

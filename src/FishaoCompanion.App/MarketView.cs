@@ -117,6 +117,13 @@ internal sealed class MarketView:UserControl
         while(element!=null&&element is not DataGridRow){if(element is System.Windows.Controls.Primitives.ScrollBar||element is System.Windows.Controls.Primitives.DataGridColumnHeader)return;element=VisualTreeHelper.GetParent(element);}
         if(element is DataGridRow {Item:MarketEntry entry})Open(entry);
     }
+    internal bool OpenFish(string id,Variant selectedVariant)
+    {
+        if(selectedVariant is not (Variant.Normal or Variant.Shiny))return false;
+        var fish=model.Fish.SingleOrDefault(f=>f.Id==id);if(fish==null)return false;
+        search.Clear();zones.SelectedIndex=0;baits.SelectedIndex=0;variant.SelectedIndex=selectedVariant==Variant.Shiny?1:0;Reload();
+        var entry=entries.Single(e=>e.Fish.Id==id);table.SelectedItem=entry;table.ScrollIntoView(entry);Open(entry);return true;
+    }
     private void Open(MarketEntry entry)=>owner.OpenPage(entry.Name,new MarketFishView(owner,model,entry.Fish,entry.Variant),true,900,900);
     private async Task Synchronize()
     {

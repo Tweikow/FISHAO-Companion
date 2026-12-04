@@ -1,4 +1,61 @@
-﻿# Journal
+# Journal
+
+## 1.0.42 — Historique des prix dans l’inventaire — 04 décembre 2026
+- Sparklines légères, périodes globales 7/30/90 jours/tout, infobulles et tri par variation de période ; prix et pourcentage publiés conservés.
+- Accès direct à la fiche Marché par identifiant et variante ; filtres bloquants neutralisés, navigation dans le même overlay.
+- Indexation groupée des historiques, virtualisation/recyclage, aucune migration ni requête réseau par ligne.
+- Rapport : docs/INVENTORY_MARKET.md ; preuves et limites : TEST_REPORT.md. Version préparée localement, installation personnelle conservée.
+
+## 1.0.41 — Première image sauvegardée et fermeture — 04 décembre 2026
+- Validation visuelle légère, première image qualifiée scellée et écriture initiale rapide compatible ; fermeture après sauvegarde sans attendre OCR, compression finale ou images supplémentaires systématiques.
+- Secours conditionnel de même génération, budget mémoire partagé et confirmations RGB distinctes pour le diagnostic ; cadence 60 Hz conservée.
+- Comparaisons réelles Échap/clic/manuel et rapport docs/CAPTURE_READINESS.md : 17 admis enregistrés, une taille inconnue ; animation du client toujours dominante, disparition complète non mesurée directement.
+- 2 446 tests complets réussis ; version locale préparée, installation personnelle conservée.
+
+## 1.0.40 — Capture rapide et fermeture Échap — 04 décembre 2026
+- Acquisition GDI réutilisée et cadencée précisément ; images copiées en mémoire bornée puis sauvegardées sur un worker indépendant.
+- Fermeture Échap ciblée après sauvegarde, sans attendre la reconnaissance ; ancien clic calibré sélectionnable et délai réglable jusqu’à 0 s.
+- Lots scellés, notifications bornées et garde contre réécriture après traitement ; paramètres et schéma de données conservés.
+- Audit, mesures réelles, tests et limites : docs/CAPTURE_PERFORMANCE.md et dernière section TEST_REPORT.md.
+
+## 1.0.39 — Suivi et pilotage Auto-QTE — 04 décembre 2026
+
+- Capture limitée au panneau après découverte, surface GDI réutilisée et grille stable pour éviter le faux déplacement d’un pixel.
+- Cadence Windows précise ; mesure séparée de la capture, de l’analyse et de l’émission, images traitées sans file d’attente.
+- Estimation du mouvement et anticipation des effets de la dérive et des commandes ; corrections et relâchements bornés, reprise après perte de suivi, arrêts et saisie manuelle préservés.
+- 68 tests ciblés, 17 contrôles d’images et installateur isolé validés ; mise à jour personnelle installée après sauvegarde. Aucun nouveau taux réel : aucun QTE rencontré durant l’observation autorisée. Échecs et limites dans docs/QTE_RELIABILITY.md et TEST_REPORT.md.
+
+## 1.0.38 — Auto-QTE et entrées manuelles — 03 décembre 2026
+
+- Resynchronisation des directions à chaque lecture valide : un appui/relâchement manuel ne laisse plus le contrôleur désynchronisé du client.
+- Événements de premier plan redondants ignorés ; courses de focus suspendues puis reprises sans désactiver le choix.
+- Détection des boutons au survol/enfoncés ; arrêts volontaires et hors QTE/premier plan conservés.
+- 40 tests ciblés réussis ; validations et limites détaillées dans TEST_REPORT.md.
+
+
+## 1.0.37 — Auto-QTE, calendrier et fermeture — 03 décembre 2026
+
+- Auto-QTE optionnel, désactivé sur les nouveaux profils : largeur verte mesurée, corrections vers son milieu, directions maintenues au besoin. Arrêt sur incertitude/premier plan, touche Ctrl+Alt+F9 et bouton intégré ; aucun lancer, équipement ou vente automatique.
+- Calendrier de l’Avent exclu par indices cohérents et bande d’eau continue exigée pour les captures. Anciennes fausses détections mises à l’écart sans effacement, panneaux inconnus conservés sans confirmation de poisson.
+- Fermeture : absence de valeur ou null = false, choix explicites et réglage indépendant préservés.
+- Validation et taux de réussite observé : dernière section de TEST_REPORT.md. L’objectif de 80 % est mesuré sur une série déclarée, sans garantie universelle sur chaque poisson/matériel.
+
+
+## 1.0.36 — Vente avec inventaire ouvert — 03 décembre 2026
+
+- Le premier clic sur un prix peut désormais réactiver le jeu depuis l’inventaire du Companion : une image fraîche est lue au relâchement, uniquement après acquisition du premier plan, sans générer d’entrée.
+- Un clic dans le jeu déjà actif reste lu à l’appui, une seule fois ; changements de contexte, glissements, entrées injectées et anciennes ventes interrompues restent refusés.
+- Le même chemin d’enregistrement met immédiatement à jour l’inventaire visible quand l’overlay est inactif.
+- Validation ciblée : 61 tests métier, 20 contrôles UI et essai réel d’une Sardinella ×1 à 4 FB avec inventaire ouvert (stock 10 -> 9), historique et autres poissons conservés.
+
+## 1.0.35 — Ventes manuelles chez John — 03 décembre 2026
+
+- Observation passive des clics du joueur, lecture de la quantité finale avant Ok et confirmation visuelle de réussite avant retrait exact par espèce/variante. Aucun clic de vente généré.
+- Prix unitaires confirmés par l’utilisateur, montants inconnus explicites, écriture transactionnelle et protection contre les doublons après relance. Captures historiques conservées.
+- Correction intégrée de la dernière vente détectée ; inventaire, accueil et statistiques visibles actualisés immédiatement.
+- Lecteur OCR Windows partagé avec l’inventaire (repli fr-FR testé), chiffre 1 étroit, curseur de saisie isolé et boutons jaunes au survol pris en compte.
+- Vérifications proportionnées à la modification dans AGENTS.md ; scripts/test.ps1 accepte un filtre.
+- Validation fonctionnelle avant incrément : 2 317 tests métier, 17 contrôles UI ciblés, huit essais numériques avec Windows OCR et trois images de référence. Une vente manuelle réelle de Blue Striped Grunt ×1 à 6 FB enregistrée une seule fois après confirmation native ; profil de test uniquement, historique et autres poissons conservés. Limites et preuves dans TEST_REPORT.md.
 
 ## Overlay unifié — 30 novembre 2026
 

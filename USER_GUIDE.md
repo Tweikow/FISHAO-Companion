@@ -1,4 +1,12 @@
-﻿# Guide utilisateur
+# Guide utilisateur
+
+## Ventes manuelles chez John — 1.0.35, 03/12/2026
+
+Le Companion peut observer vos ventes dans le client anglais : cliquez vous-même sur le prix, modifiez si besoin la quantité puis confirmez. La quantité finale est lue lors de votre clic sur Ok. Le stock est retiré seulement après lecture cohérente de la confirmation de vente ou de la baisse de quantité. Le montant utilise le prix unitaire visible, dont le sens a été confirmé par l’utilisateur.
+
+Gardez le jeu au premier plan et les messages lisibles. Une détection ambiguë ou interrompue conserve le stock ; vérifiez ou utilisez la synchronisation d’inventaire. Dans Inventaire, « Corriger la dernière vente détectée » restaure les poissons dans le Companion après confirmation, sans intervenir dans le jeu. Une resynchronisation ultérieure du stock bloque cette correction pour éviter les doublons.
+
+Le prix illisible reste inconnu et rend les revenus statistiques partiels. L’historique des captures est conservé. [Détails et limites](docs/MANUAL_SALES.md). Fonction disponible à partir de la version 1.0.35. Une vente manuelle réelle a été validée sur le poste actuel après les contrôles automatisés. Les ventes effectuées avant cette version nécessitent une synchronisation du stock ; elles ne sont pas reconstituées automatiquement.
 
 ## Une seule interface overlay
 
@@ -227,3 +235,33 @@ Le menu de l’en-tête contient uniquement Accueil, Inventaire, Marché et Farm
 
 ### Changement d’écran — 1.0.34
 Le déplacement vers un autre moniteur conserve la présentation active : mode, blocs, positions normalisées, styles et taille logique. Une ancienne géométrie enregistrée pour l’écran d’arrivée ne remplace plus cette présentation. Si la fenêtre ne tient pas dans la zone de travail, sa taille est réduite proportionnellement et sa position ramenée dans l’écran. La taille obtenue est conservée ; les presets permettent de retrouver une autre taille explicitement. Les géométries enregistrées restent utilisées au démarrage ou lors d’un choix de mode. Un déplacement pendant qu’Inventaire/Marché/Farm est ouvert transporte aussi la géométrie d’accueil, pour la retrouver au retour.
+
+
+### Vente en gardant l’inventaire ouvert — 1.0.36
+
+La page Inventaire peut rester affichée pendant vos ventes. Le clic sur un prix est également observé lorsqu’il réactive le jeu depuis le Companion ; la liste et ses totaux se mettent à jour après confirmation visuelle, sans devoir fermer ou réactiver l’overlay. Les pertes de premier plan pendant une vente déjà engagée l’annulent toujours par sécurité.
+
+
+## Auto-QTE de pêche (évolution locale)
+Paramètres → Pendant la pêche → Auto-QTE de pêche, décoché par défaut. Assistance limitée aux directions du mini-jeu reconnu, dans le jeu au premier plan. Arrêter avec le bouton des paramètres ou Ctrl+Alt+F9 ; cet arrêt décoche et mémorise le réglage. L’option est indisponible si le raccourci d’arrêt est déjà utilisé. Les lancers et autres actions restent manuels. La fermeture de fiche garde son réglage indépendant et ses choix existants. Premier essai réel réussi sur le client actuel ; la largeur verte est mesurée et les touches sont maintenues au besoin. Les poissons rares/gros très difficiles restent à valider séparément. Voir docs/CAPTURE_QTE.md.
+
+
+### Version 1.0.37 et objectif de réussite
+Auto-QTE reste décoché sur un nouveau profil. Il vise le centre de la zone verte mesurée et maintient les directions au besoin. Validation réelle : 19 captures confirmées sur 20 QTE détectés, soit 95 % en comptage conservateur (une issue non confirmée comptée comme non-victoire). Ce résultat dépasse l’objectif observé de 80 % dans les conditions testées, sans garantie pour tous les poissons, cannes ou lignes. Les zones très étroites ont aussi des tests synthétiques distincts. « THE FISH ESCAPED! » avec son texte cohérent confirme un échec ; aucun clic Go to shop/Upgrade line n’est automatisé.
+
+
+### Continuité des commandes — 1.0.38
+Les appuis et relâchements manuels ordinaires ne désactivent plus le pilotage. Pendant le QTE reconnu au premier plan, le Companion rétablit sa direction à chaque lecture valide, y compris si une touche manuelle a modifié l’état du jeu. Les relâchements calculés au centre restent normaux. Le bouton Arrêter et Ctrl+Alt+F9 restent des arrêts volontaires ; hors jeu au premier plan ou sans QTE lisible, aucune direction n’est envoyée.
+
+
+## Fermer la fiche au plus tôt — 1.0.40
+Dans Paramètres → Pendant la pêche, activer « Fermer la fiche après détection », choisir « Touche Échap · rapide » puis un délai de 0 s. L’application sauvegarde d’abord une image indépendante ; l’identification et l’enregistrement continuent après fermeture. Échap est adressé seulement au jeu actif. Aucun lancer ni spam de touches. Le clic calibré reste sélectionnable et la fermeture manuelle reste possible. Les anciens délais explicites sont conservés : les réduire à zéro pour utiliser le mode le plus rapide. En cas de file saturée, garder la fiche ouverte comme indiqué ; ne pas supposer qu’une image non admise a été conservée.
+
+
+Le délai de 0 s n’annule pas l’animation du jeu : les essais ont envoyé Échap vers 20 ms après détection, alors que les repères de la fiche ont disparu vers 323 ms en moyenne. Ne pas confondre envoi de la commande et disparition visuelle.
+
+
+## Historique dans l’inventaire (1.0.42)
+Choisissez une période commune sous la recherche : 7, 30, 90 jours ou tout l’historique. La colonne Évolution montre les relevés disponibles et la variation entre les extrémités de cette période ; son en-tête permet de trier. Le `% marché` demeure le pourcentage publié par Fishao.net. Survolez la miniature pour les statistiques, dates et limites. Un seul relevé ou aucun relevé n’est jamais présenté comme une stabilité. Les interruptions correspondent aux journées absentes.
+
+Le bouton ▥ à droite ouvre la fiche Marché du poisson et de sa variante. Retour ramène à la liste Marché sélectionnée puis à l’inventaire. Les prix sont ceux du même historique local ; actualisez-les depuis Marché. Dans une fenêtre étroite, faites défiler le tableau horizontalement pour atteindre les colonnes de droite.

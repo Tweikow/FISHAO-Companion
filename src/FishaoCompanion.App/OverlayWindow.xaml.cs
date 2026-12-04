@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -13,12 +13,15 @@ public partial class OverlayWindow : Window
     private NativeOverlayHost? native;
     private ToolsView? tools;
     private bool ready;
+    private bool finishingClose;
     private bool settingsVisible;
     private volatile bool calibratingCatch;
     private volatile bool autoCloseCatch=false;
     private CancellationTokenSource? catchCalibrationCancellation;
     private readonly LiveCatchMonitor monitor=new();
     private readonly LiveLevelMonitor levelMonitor=new();
+    private readonly LiveManualSaleMonitor saleMonitor=new();
+    private readonly LiveFishingQteMonitor qteMonitor=new();
     private string recognitionStatus="Connexion automatique au jeu…";
     private readonly CancellationTokenSource lifetime=new();
     public OverlayWindow(Workspace workspace,bool startServices=true)
@@ -31,10 +34,13 @@ public partial class OverlayWindow : Window
         if(geometry.Length==4)SetDisplayBounds(geometry[0],geometry[1],geometry[2],geometry[3]);
         OpacitySlider.Value=Math.Clamp(model.Store.Get("overlay-opacity",96d),35,100);
         TopmostCheck.IsChecked=model.Store.Get("overlay-topmost",true)&&Compliance.GameOverlayAuthorized;
-        CloseCatchCheck.IsChecked=model.Store.Get("catch-auto-close",false);autoCloseCatch=CloseCatchCheck.IsChecked==true;
+        CloseCatchCheck.IsChecked=model.Store.Get<bool?>("catch-auto-close",false)==true;autoCloseCatch=CloseCatchCheck.IsChecked==true;
+        AutoQteCheck.IsChecked=model.Store.Get<bool?>("fishing-auto-qte",false)==true;
         HistoryCheck.IsChecked=model.Store.Get("overlay-history",true);SessionCheck.IsChecked=model.Store.Get("overlay-session",true);
         SourceInitialized+=(_,_)=>{
             native=new(this){RecoveryAnchor=PinButton};native.ExitThrough=()=>Safe(()=>SetThrough(false));
+            native.StopQte=StopAutoQte;
+            if(!native.QteStopShortcut){AutoQteCheck.IsEnabled=false;AutoQteCheck.IsChecked=false;QteHint.Text="Auto-QTE indisponible : raccourci d’arrêt Ctrl + Alt + F9 déjà utilisé.";}
             var anchor=model.Store.Get("overlay-position-pixels",Array.Empty<double>());
             if(anchor.Length==2&&anchor.All(double.IsFinite)){
                 fittingDisplay=true;try{OverlayDisplay.MoveToPixels(new System.Windows.Interop.WindowInteropHelper(this).Handle,anchor[0],anchor[1]);}finally{fittingDisplay=false;}
@@ -48,19 +54,49 @@ public partial class OverlayWindow : Window
         Loaded+=(_,_)=>{
             CheckDisplayProfile();ConstrainToDisplay();QueueHomeFit();
             if(!startServices)return;
+            if(native?.QteStopShortcut==true)try{
+                qteMonitor.Start(message=>Dispatcher.BeginInvoke(()=>{if(ready){StopAutoQte();QteHint.Text=message;}}));
+                qteMonitor.SetEnabled(AutoQteCheck.IsChecked==true);
+            }catch(Exception ex){StopAutoQte();AutoQteCheck.IsEnabled=false;QteHint.Text="Auto-QTE indisponible : "+ex.Message;}
             if(Compliance.LiveOcrAuthorized)monitor.Start(()=>model.Fish,model.Store.Get<string?>("ocr-last-panel",null),item=>Dispatcher.Invoke(()=>{if(!ready)return false;model.RecordAutomatic(item);return true;}),message=>Dispatcher.BeginInvoke(()=>{if(!ready)return;recognitionStatus=message;if(native?.IsClickThrough!=true)OverlayStatus.Text=message;SessionBadge.Text=message.StartsWith("En ")?"EN VEILLE":"AUTO ACTIF";}),()=>!calibratingCatch&&autoCloseCatch,model.Store,ConfirmCatchName);
             levelMonitor.Start(value=>Dispatcher.Invoke(()=>{if(ready)model.RecordObservedLevel(value);}),message=>model.Store.Log("level-visual-error",message));
+            try{saleMonitor.Start(()=>model.Fish,(sale,valid)=>{Dispatcher.Invoke(()=>ApplyObservedManualSale(sale,valid));},message=>Dispatcher.BeginInvoke(()=>{if(ready){model.Status=message;OverlayStatus.Text=message;}}),model.Store.Get("manual-sale-diagnostics",false)?(kind,data)=>model.Store.Log("sale-"+kind,System.Text.Json.JsonSerializer.Serialize(data)):null);}
+            catch(Exception ex){model.Status="Observation des ventes indisponible : "+ex.Message;}
             _=MaintainPrices();
         };
-        Closing+=(_,_)=>{
+        Closing+=async(_,e)=>{
+            if(finishingClose)return;
             ending=true;while(dialogs.Count>0)dialogs[^1].Close();
             var bounds=SaveOverlayGeometry();
-            ready=false;lifetime.Cancel();portraitCancellation?.Cancel();portraits.Dispose();monitor.Dispose();levelMonitor.Dispose();tools?.Dispose();
+            ready=false;qteMonitor.Dispose();lifetime.Cancel();portraitCancellation?.Cancel();portraits.Dispose();monitor.Dispose();levelMonitor.Dispose();saleMonitor.Dispose();tools?.Dispose();
             native?.Dispose();native=null;
             double scale=OverlayDisplay.Scale(new System.Windows.Interop.WindowInteropHelper(this).Handle);model.Store.Set("overlay-position-pixels",new[]{bounds[2]*scale,bounds[3]*scale});
+            if(!monitor.Completion.IsCompleted){
+                e.Cancel=true;finishingClose=true;
+                try{await monitor.Completion;}catch(Exception ex){model.Store.Log("capture-shutdown-error",ex.Message);}
+                _=Dispatcher.BeginInvoke(()=>Close());
+            }
         };
         Closed+=(_,_)=>{model.PropertyChanged-=ModelChanged;model.Dispose();};
         model.PropertyChanged+=ModelChanged;InitializeAppearance();ready=true;ApplyAppearance(false);ApplyOptions();RefreshState();UpdateActionBar();
+    }
+    private void QteOptionChanged(object sender,RoutedEventArgs e)
+    {
+        if(!ready)return;
+        bool value=AutoQteCheck.IsChecked==true&&AutoQteCheck.IsEnabled;
+        qteMonitor.SetEnabled(value);model.Store.Set("fishing-auto-qte",value);
+    }
+    private void StopAutoQte()
+    {
+        qteMonitor.SetEnabled(false);
+        if(!ready)return;
+        AutoQteCheck.IsChecked=false;model.Store.Set("fishing-auto-qte",false);
+    }
+    private void StopQteClick(object sender,RoutedEventArgs e)=>StopAutoQte();
+    private bool ApplyObservedManualSale(ObservedManualSale sale,Func<bool> valid)
+    {
+        if(!ready||!valid()||!model.Store.RecordObservedSale(sale))return false;
+        model.Reload();model.Status=$"Vente observée : {sale.Quantity} × {model.Name(sale.FishId)} · "+(sale.UnitPrice is long price?$"{checked(price*sale.Quantity):N0} FB":"montant inconnu");OverlayStatus.Text=model.Status;return true;
     }
     private async Task<FishNameChoice?> ConfirmCatchName(CatchNameQuestion question,CancellationToken token)
     {
@@ -75,12 +111,15 @@ public partial class OverlayWindow : Window
             var pixels=new byte[width*height*4];for(int row=0;row<height;row++)Buffer.BlockCopy(frame.Bgra,((y+row)*frame.Width+x)*4,pixels,row*width*4,width*4);
             var image=System.Windows.Media.Imaging.BitmapSource.Create(width,height,96,96,System.Windows.Media.PixelFormats.Bgra32,null,pixels,width*4);
             var choice=FishNameConfirmation.Show(this,model,image,"Confirmer un poisson pêché","Le nom n’a pas été reconnu. Choisissez le poisson présent sur la capture.","Une seule prise sera ajoutée à votre inventaire.","La taille et l’XP ne sont pas utilisées pour reconnaître le poisson.",question.Text.Split(Environment.NewLine),[],token,true,question.Variant);
-            if(choice!=null&&IsActive)GameVisualCapture.ReturnToGame(frame.Window);
+            if(choice!=null&&IsActive)GameVisualCapture.ReturnToGame(GameVisualCapture.FindGame());
             return choice;
         });
     }
     private void RefreshCatchCalibrationHint()
     {
+        bool escape=CatchCloseMethod.SelectedIndex!=1;
+        CatchCalibrationButton.Visibility=escape?Visibility.Collapsed:Visibility.Visible;
+        if(escape){CatchCalibrationHint.Text="Échap après sauvegarde de l’image · 0 s pour fermer au plus tôt. La reconnaissance continue ensuite.";return;}
         var point=model.Store.Get<CatchClickCalibration?>("catch-close-calibration-v1",null);
         CatchCalibrationHint.Text=point?.IsValid==true?$"{CloseDelaySlider.Value:N1} s · point mémorisé" : $"{CloseDelaySlider.Value:N1} s · point automatique ou calibrage en un clic";
     }

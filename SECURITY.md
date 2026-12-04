@@ -18,3 +18,7 @@ Cette mise à jour remplace les mentions initiales ci-dessous relatives à un OC
 Les dépendances initialement signalées par NuGet ont été remplacées par AngleSharp 1.11.0, Microsoft.Data.Sqlite 10.0.15 et SQLitePCLRaw.bundle_e_sqlite3 3.0.5. Voir le rapport de tests pour l'état de l'audit exécuté, qui dépend de l'accès réseau.
 
 Exception autorisée explicitement par l’utilisateur le 30/11/2026 : le bouton d’inventaire peut cliquer uniquement les fiches Fish et les flèches de pagination du panneau reconnu au premier plan. Contrôles avant chaque clic, arrêt si masqué/non reconnu/hors premier plan. Aucune vente, utilisation, équipement ni pêche automatisée. Les anciens paragraphes sur l’absence totale d’entrées doivent être lus avec cette exception.
+
+
+## Exception directionnelle du QTE — 03/12/2026
+L’utilisateur autorise explicitement les seules directions du mini-jeu de pêche, sur option désactivée par défaut. Cette exception s’ajoute à la navigation d’inventaire et à la fermeture de résultat déjà autorisées ; les paragraphes antérieurs ne l’interdisent pas. Aucun lancer, vente, équipement, mémoire, injection de code ou interception réseau. Messages clavier adressés au jeu identifié uniquement ; relâchement vers ce même jeu, arrêt sur incertitude/premier plan/erreur et Ctrl+Alt+F9. Les images privées de la file de captures sont durables ; une exclusion du calendrier les met en quarantaine sans supprimer de données historiques. Voir docs/CAPTURE_QTE.md.

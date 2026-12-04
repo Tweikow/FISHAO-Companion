@@ -4,8 +4,8 @@ using System.Text;
 
 namespace FishaoCompanion.App;
 
-internal record CapturedPixels(byte[] Bgra,int Width,int Height,int ClientX=0,int ClientY=0,nint Window=0,int ClientWidth=0,int ClientHeight=0,double Dpi=96);
-internal static class GameVisualCapture
+internal record CapturedPixels(byte[] Bgra,int Width,int Height,int ClientX=0,int ClientY=0,nint Window=0,int ClientWidth=0,int ClientHeight=0,double Dpi=96,long AcquiredAt=0);
+internal static partial class GameVisualCapture
 {
     public static nint FindGame()
     {
@@ -25,18 +25,30 @@ internal static class GameVisualCapture
         if(window==0||!GetClientRect(window,out var rect)||rect.Right<=0||rect.Bottom<=0)return null;
         uint dpi=GetDpiForWindow(window);return dpi==0?null:(rect.Right,rect.Bottom,dpi);
     }
+    // Releasing an already held key must still reach the original game if a
+    // second game makes FindGame ambiguous. Never use this to authorize a down.
+    public static bool IsGameWindow(nint window)
+    {
+        if(window==0)return false;var title=new StringBuilder(256);GetWindowText(window,title,title.Capacity);
+        if(!title.ToString().StartsWith("FISHAO",StringComparison.OrdinalIgnoreCase)||title.ToString().Contains("Companion",StringComparison.OrdinalIgnoreCase))return false;
+        GetWindowThreadProcessId(window,out uint id);
+        try{using var process=Process.GetProcessById((int)id);return process.ProcessName.Equals("FishaoGame",StringComparison.OrdinalIgnoreCase);}catch(ArgumentException){return false;}
+    }
     public static bool ReturnToGame(nint window)=>window!=0&&FindGame()==window&&SetForegroundWindow(window);
-    public static bool IsForegroundGame(nint window)=>window!=0&&!IsIconic(window)&&GetAncestor(GetForegroundWindow(),2)==window;
+    internal static nint ForegroundRoot=>GetAncestor(GetForegroundWindow(),2);
+    public static bool IsForegroundGame(nint window)=>window!=0&&!IsIconic(window)&&ForegroundRoot==window;
     public static CapturedPixels? CaptureResultRegion(nint window)=>CaptureRegion(window,false);
     public static CapturedPixels? CaptureHudRegion(nint window)=>CaptureRegion(window,true);
-    private static CapturedPixels? CaptureRegion(nint window,bool hud)
+    public static CapturedPixels? CaptureGameRegion(nint window)=>CaptureRegion(window,false,true);
+    private static CapturedPixels? CaptureRegion(nint window,bool hud,bool full=false)
     {
         if(!IsForegroundGame(window)||!GetClientRect(window,out var client))return null;
         double scale=Math.Max(1,GetDpiForWindow(window)/96d);
-        int width=hud?Math.Min(client.Right,4000):Math.Min(client.Right,(int)(1000*scale)),height=Math.Min(client.Bottom,(int)((hud?100:700)*scale));
+        if(full&&(client.Right>6000||client.Bottom>4000))return null;
+        int width=full?client.Right:hud?Math.Min(client.Right,4000):Math.Min(client.Right,(int)(1000*scale)),height=full?client.Bottom:Math.Min(client.Bottom,(int)((hud?100:700)*scale));
         if(width<300||height<(hud?40:200))return null;
         // Calibrated from the user's actual capture panel. The game reserves a 52px right toolbar.
-        int x=Math.Clamp((client.Right-width)/2-(int)(26*scale),0,client.Right-width),y=hud?0:Math.Max(0,(client.Bottom-height)/2);
+        int x=full?0:Math.Clamp((client.Right-width)/2-(int)(26*scale),0,client.Right-width),y=full||hud?0:Math.Max(0,(client.Bottom-height)/2);
         nint source=GetDC(window);if(source==0)throw new InvalidOperationException("La fenêtre du jeu ne fournit pas d'image.");
         nint destination=0,bitmap=0,old=0;
         try{

@@ -24,7 +24,7 @@ function Install-TestPackage([string]$logName) {
 try {
     Install-TestPackage 'installer-install.log'
     $report.Install = Test-Path -LiteralPath (Join-Path $installDir 'unins000.exe')
-    foreach ($relative in @('FishaoCompanion.exe', 'assets/seed.json', 'assets/farm-odds.json', 'assets/farm-plans.json')) {
+    foreach ($relative in @('FishaoCompanion.exe', 'assets/seed.json', 'assets/farm-odds.json', 'assets/farm-plans.json', 'docs/QTE_RELIABILITY.md', 'docs/CAPTURE_PERFORMANCE.md')) {
         $expected = (Get-FileHash -LiteralPath (Join-Path $releaseDir $relative)).Hash
         $actual = (Get-FileHash -LiteralPath (Join-Path $installDir $relative)).Hash
         if ($expected -ne $actual) { throw "Fichier installé différent : $relative" }

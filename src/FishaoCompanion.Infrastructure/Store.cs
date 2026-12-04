@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 
 namespace FishaoCompanion.Infrastructure;
 
-public sealed class Store
+public sealed partial class Store
 {
     public static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
     public string Root { get; }
@@ -109,9 +109,8 @@ public sealed class Store
             using var cmd=c.CreateCommand();cmd.Transaction=tx;cmd.CommandText="SELECT Json FROM Catches WHERE Id=$id AND Held=1";cmd.Parameters.AddWithValue("$id",ids[index]);
             if(cmd.ExecuteScalar() is not string json)throw new InvalidOperationException("Poisson déjà sorti de l'inventaire.");
             var item=JsonSerializer.Deserialize<Catch>(json,Json)! with{Held=false};
-            Execute(c,tx,"UPDATE Catches SET Held=0,Json=$j WHERE Id=$id",("$j",Serialize(item)),("$id",item.Id));
             var sale=new Sale(Guid.NewGuid().ToString(),item.Id,revenue/ids.Length+(index<revenue%ids.Length?1:0),DateTimeOffset.UtcNow,kind);
-            Execute(c,tx,"INSERT INTO Sales VALUES($id,$c,$j)",("$id",sale.Id),("$c",sale.CatchId),("$j",Serialize(sale)));
+            WriteSale(c,tx,item,sale);
         }
         tx.Commit();
     }
@@ -133,9 +132,8 @@ public sealed class Store
                 current=priceCommand.ExecuteScalar() is string priceJson?JsonSerializer.Deserialize<Price>(priceJson,Json)!:throw new InvalidOperationException("Prix wiki indisponible. Actualisez les prix.");checkedPrices[key]=current;
             }
             if(current!=row.Price)throw new InvalidOperationException("Les prix ont changé. Vérifiez le nouveau total avant de confirmer.");
-            Execute(c,tx,"UPDATE Catches SET Held=0,Json=$j WHERE Id=$id",("$j",Serialize(item with{Held=false})),("$id",item.Id));
             var sale=new Sale(Guid.NewGuid().ToString(),item.Id,row.Price.Value,DateTimeOffset.UtcNow,"Vente déclarée au prix wiki",row.Price.Source,row.Price.ObservedUtc);
-            Execute(c,tx,"INSERT INTO Sales VALUES($id,$c,$j)",("$id",sale.Id),("$c",sale.CatchId),("$j",Serialize(sale)));
+            WriteSale(c,tx,item,sale);
         }
         tx.Commit();return total;
     }

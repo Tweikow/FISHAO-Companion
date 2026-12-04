@@ -101,7 +101,7 @@ Aucun dépôt distant, publication, push, tag ou Release n'a été créé pendan
 
 ## Versions futures
 
-Conserver le numéro 1.0.34 actuel. Proposition : main stable, feature/nom pour les
+La préparation initiale conservait 1.0.34. La version 1.0.35 a ensuite été demandée après validation des ventes manuelles. Proposition : main stable, feature/nom pour les
 fonctionnalités, fix/nom pour les correctifs, revue et tests avant fusion.
 Semantic Versioning : correctif compatible -> PATCH, ajout compatible -> MINOR,
 rupture -> MAJOR. Tags futurs v1.0.34, v1.0.35… créés seulement par l'utilisateur

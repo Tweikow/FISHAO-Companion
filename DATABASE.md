@@ -1,5 +1,9 @@
 ﻿# Base locale
 
+## Ventes manuelles observées — 03/12/2026
+
+[Parcours et protection](docs/MANUAL_SALES.md). Store.ManualSales partage WriteSale avec les ventes existantes et écrit stock/Sales/marqueur Settings atomiquement après BackupDatabase. Stock insuffisant : aucun retrait. Sale ajoute les champs JSON compatibles RevenueKnown=true et ObservationId=null ; aucun changement de schéma relationnel. Prix illisible : revenu non établi (RevenueKnown=false), exclu des totaux connus. john-last-sale et john-last-sale-snapshot permettent une correction intégrée ; marqueurs john-sale-* conservés après correction, restauration du même stock seulement si aucune synchronisation ne l’a remplacé.
+
 Retrait d'inventaire : `RemoveInventory` passe Held à false en transaction pour tout le lot, sans effacer Catches/Attempts ni créer de Sales. La liste d'identifiants `inventory-last-removal` est écrite dans la même transaction. `UndoInventoryRemoval` restaure uniquement ce lot, vérifie qu'aucune vente n'existe et retire la clé d'annulation. Les identifiants invalides provoquent un rollback complet. Aucun changement de schéma requis.
 
 Mise à jour automatique : `Catch.Origin` distingue `Manual` et `Ocr`. `Attempt.CostKnown` et `EnergyKnown` empêchent de considérer les champs non observés comme des coûts/énergies nuls vérifiés. Les nouveaux champs JSON ont des valeurs par défaut compatibles avec les anciens enregistrements. La clé `ocr-last-panel` et la capture sont écrites dans une seule transaction. Les groupes `auto-AAAA-MM-JJ` sont internes ; aucune session ne doit être démarrée manuellement. Révision de seed 2 fusionnée avec sauvegarde préventive, sans suppression des données existantes.

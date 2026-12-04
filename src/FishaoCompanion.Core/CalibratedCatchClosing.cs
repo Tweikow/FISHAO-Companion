@@ -24,7 +24,7 @@ public sealed class PopupCloseSchedule
     private bool active,sent;
     public void Start(TimeSpan now,long calibrationEpoch){appeared=now;epoch=calibrationEpoch;active=true;sent=false;}
     public bool Due(TimeSpan now,bool enabled,bool foreground,bool calibrated,long calibrationEpoch,double delaySeconds=.3)
-        =>active&&!sent&&enabled&&foreground&&calibrated&&epoch==calibrationEpoch&&now-appeared>=TimeSpan.FromSeconds(double.IsFinite(delaySeconds)?Math.Clamp(delaySeconds,.1,5):.3);
+=>active&&!sent&&enabled&&foreground&&calibrated&&epoch==calibrationEpoch&&now-appeared>=TimeSpan.FromSeconds(double.IsFinite(delaySeconds)?Math.Clamp(delaySeconds,0,5):.3);
     public void Sent()=>sent=true;
     public void Disappeared()=>active=false;
     public double ElapsedMs(TimeSpan now)=>(now-appeared).TotalMilliseconds;

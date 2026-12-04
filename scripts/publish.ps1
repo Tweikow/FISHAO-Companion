@@ -5,6 +5,8 @@ $documentation = Join-Path $projectRoot 'dist/docs'
 New-Item -ItemType Directory -Force $documentation | Out-Null
 Get-ChildItem -LiteralPath $projectRoot -Filter '*.md' -File | Copy-Item -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/SPECIFICATION.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/CAPTURE_QTE.md", "$projectRoot/docs/QTE_RELIABILITY.md", "$projectRoot/docs/CAPTURE_PERFORMANCE.md", "$projectRoot/docs/CAPTURE_READINESS.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/INVENTORY_MARKET.md" -Destination $documentation -Force
 $licenseDirectory = Join-Path $projectRoot 'dist/licenses'
 New-Item -ItemType Directory -Force $licenseDirectory | Out-Null
 if (Test-Path -LiteralPath "$projectRoot/assets/licenses") { Get-ChildItem -LiteralPath "$projectRoot/assets/licenses" -File | Copy-Item -Destination $licenseDirectory -Force }

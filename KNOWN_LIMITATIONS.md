@@ -1,4 +1,18 @@
-﻿# Limites connues — version initiale
+# Limites connues — version initiale
+
+## Acquisition 1.0.41 — 04/12/2026
+
+Le filtre de qualité n'est pas une preuve OCR de chaque champ. La variante précoce perd une taille au rejeu et reste désactivée. Dix-sept prises admises sont enregistrées, une taille inconnue dans le bloc à confirmation ; pas de dénominateur indépendant de tous les poissons pêchés ni de preuve de zéro perte sur des milliers de prises. La mesure par opacité estime le quasi-retour au fond, pas la disparition complète ou le prochain lancer. Le client prévoit délai 250 ms puis fondu 250 ms ; les objectifs de visibilité totale sous 250 ms et de réduction 50–67 % ne sont pas démontrés. Fréquences élevées, DPI/espèces/charge et sessions prolongées restent à valider. Voir docs/CAPTURE_READINESS.md.
+
+## État 1.0.35 — 03/12/2026
+
+Après correction du moteur OCR disponible, du chiffre 1, du curseur de saisie et des boutons au survol, une vente manuelle réelle Blue Striped Grunt ×1 à 6 FB a été reconnue et enregistrée une seule fois sur le profil de test. 2 317 tests métier, 17 contrôles UI ciblés, huit essais numériques Windows OCR et trois références passent. Les sections antérieures ou notes « reprise en cours » ci-dessous sont historiques.
+
+La validation native porte sur le poste actuel, le client anglais et un cas représentatif ; elle ne garantit pas chaque espèce, Shiny, langue ou DPI. Les lectures ambiguës et confirmations trop brèves conservent le stock. Les ventes faites pendant les anciens essais ratés n’ont pas été appliquées rétroactivement au profil personnel ; utiliser la synchronisation d’inventaire pour remettre son stock à jour.
+
+## Ventes manuelles observées — 03/12/2026
+
+Évolution locale décrite dans [MANUAL_SALES](docs/MANUAL_SALES.md). Essais sur les trois images de référence et profil isolé ; aucune validation d’une vente réelle avec ce code. Anglais, noms exacts et boutons visibles requis ; autres langues/DPI et variantes Shiny natives non validés. Confirmation fermée trop vite, transition illisible ou perte de premier plan : vente éventuellement manquée, stock conservé. Aucune attente rejouée au redémarrage. Correction du dernier lot seulement, refusée après resynchronisation du stock. Aucun changement de la version installée.
 
 Mise à jour de l'interface : tous les écrans produit et confirmations sont intégrés à la fenêtre overlay. Les fenêtres natives de choix de fichiers et les erreurs de démarrage avant création du panneau restent système. L'interface unifiée a été vérifiée sur ce PC (20 scénarios WPF, contrôle visuel inventaire/retour) ; DPI variés et autres configurations d'écran restent à valider.
 
@@ -33,3 +47,29 @@ Farm 1.0.17 : classement limité aux 1–3 étoiles Dough et aux lieux explicite
 
 ## Farm 1.0.30
 Le classement est une projection nette sur les poissons 1–3 étoiles, aux probabilités publiques arrondies. Taux de réussite déclaré, aucune performance par minute promise. Stock de matériel existant non déduit (lots neufs). Les poissons de taille maximale au-dessus de la moyenne canne/ligne ne sont pas valorisés : choix prudent, pas impossibilité du jeu. Déblocages individuels de poissons non confirmés exclus. Nombre de voyages et énergie disponibles déclarés, pas observés. Pass Palm actif déclaré par date ; accès spéciaux confirmés dans Options. Bonus de chance/puissance, variation de temps et stock de matériel restant non modélisés. Les tarifs d’accès/énergie sont ceux vérifiés le 02/12/2026 et ne sont pas resynchronisés automatiquement.
+
+
+### Essai natif du 03/12/2026
+Les essais initiaux réels n’ont pas retiré de stock : échecs de moteur OCR anglais indisponible, validation du rectangle du 1, masque du bouton éclairci. Ces défauts sont corrigés dans les sources, avec 84 tests ciblés réussis ; la validation d’un enregistrement réel après correction reste en attente. Le client observé reste anglais, moteur Windows en-US prioritaire avec repli du profil fr-FR désormais partagé avec l’inventaire. Les ventes réalisées pendant les essais ne sont pas automatiquement rattrapées dans le profil personnel installé ; resynchroniser son stock par la fonction existante.
+
+
+## Calendrier et Auto-QTE — évolution locale 03/12/2026
+
+Version 1.0.39 installée le 04/12 : [mesures et limites du nouveau pilotage](docs/QTE_RELIABILITY.md). Les simulations ne prouvent pas les victoires en jeu. Le modèle nominal d’impulsion/dérive et le masque vert restent approximatifs ; le cas étroit de stress échoue encore et une régression existe à cadence lente. La cadence précise et les délais de capture sont vérifiés dans une fenêtre synthétique, avec émetteur factice ; consommation du clavier et retard de présentation du client non mesurés. Objectif « tous les QTE » non validé. L’accord des tests est acquis ; aucun QTE observé pendant les 351,7 s de diagnostic réel autorisé, donc aucun nouveau taux réel mesuré.
+
+Repères calibrés sur les images et le client anglais fournis ; aucune fiabilité universelle annoncée. Le détecteur de QTE refuse les images ambiguës, périmées, jauges incomplètes ou panels multiples ; domaine de largeur de jauge 110–599 pixels. Une capture cliente supérieure à 6000×4000 est refusée pour borner les ressources. Aucun service QTE actif sur les profils de test. Transport WM_KEYDOWN/UP adressé au jeu : fonctionnement réel sous AIR à vérifier avec accord. Aucune pêche automatique de test effectuée. Les panneaux inconnus de l’ancienne file sont conservés sans confirmation ; calendriers prouvés déplacés vers rejected-panels sans destruction.
+
+
+### Actualisation après essai réel du 03/12/2026
+Transport directionnel AIR validé sur une phase réelle autorisée, avec capture réussie et tous les relâchements observés. Zone verte mesurée et corrections adaptatives, maintien de touche confirmé jusqu’à 563 ms. Les limites antérieures « transport encore à valider » sont levées pour ce client/cas uniquement ; aucun test réel identifié sur poisson rare/gros à zone très étroite.
+
+
+### Entrées manuelles — correctif 1.0.38
+Un key-up physique pouvait effacer le maintien dans AIR alors que le contrôleur le croyait actif. Resynchronisation des quatre directions locales à chaque lecture valide ; les autres entrées ne sont pas bloquées. Boutons appuyés/survolés acceptés. Tests de continuité simulés et relecture d’images réussis ; aucun nouveau taux de victoire réel annoncé pour ce correctif. Les actions qui ferment/masquent le QTE et l’arrêt volontaire restent naturellement hors phase pilotable.
+
+
+## Capture rapide 1.0.40
+Voir docs/CAPTURE_PERFORMANCE.md. Les tests de conservation à 50–500 ms commencent après acquisition ; aucune garantie universelle de détection d’une fiche visible 50 ms. Trois absences arment la prochaine génération ; un intervalle jamais observé ne peut être reconstruit. File finie sans éviction, message en saturation ; une fermeture manuelle malgré refus ou une panne disque persistante suivie d’un arrêt forcé peut perdre une image non sauvegardée. GPU et session de plusieurs heures non mesurés. Les percentiles de quelques prises ne sont pas des garanties de queue.
+
+
+La cohorte précise donne un envoi Échap vers 20 ms mais une première absence visuelle vers 323 ms. Le client local prévoit 250 ms d’attente et 250 ms de fondu. L’objectif de baisse de 50–67 % de la visibilité n’est pas prouvé. Les 14 lots admis conservés ne prouvent pas qu’aucune popup n’a échappé à la détection.

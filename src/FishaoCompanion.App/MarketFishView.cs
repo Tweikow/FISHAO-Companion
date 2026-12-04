@@ -13,6 +13,8 @@ internal sealed class MarketFishView:UserControl
     private readonly Workspace model;
     private readonly Fish fish;
     private Variant variant;
+    internal string FishId=>fish.Id;
+    internal Variant SelectedVariant=>variant;
     internal FishPortraitView Portrait {get;private set;}=null!;
     internal MarketFishView(OverlayWindow owner,Workspace model,Fish fish,Variant variant){this.owner=owner;this.model=model;this.fish=fish;this.variant=variant;Draw();Loaded+=(_,_)=>{model.PropertyChanged+=Changed;Draw();};Unloaded+=(_,_)=>model.PropertyChanged-=Changed;}
     private void Changed(object? sender,System.ComponentModel.PropertyChangedEventArgs e){if(e.PropertyName==nameof(Workspace.CurrentSession))Draw();}
@@ -49,7 +51,7 @@ internal sealed class PriceHistoryChart:Grid
     private readonly Price[] history;
     private readonly Canvas plot=new(){Height=250,Background=Color("#14202C"),ClipToBounds=true};
     private readonly TextBlock caption=Text("",12,"#A8B9CA");
-    private readonly ComboBox period=Select(["7 jours","30 jours","90 jours","Tout l’historique"],"Tout l’historique");
+    private readonly ComboBox period=Select(PriceHistory.PeriodLabels,"Tout l’historique");
     internal PriceHistoryChart(Price[] history)
     {
         this.history=history;RowDefinitions.Add(new(){Height=GridLength.Auto});RowDefinitions.Add(new(){Height=GridLength.Auto});RowDefinitions.Add(new(){Height=GridLength.Auto});
@@ -58,8 +60,8 @@ internal sealed class PriceHistoryChart:Grid
     }
     private void Draw()
     {
-        plot.Children.Clear();DateOnly today=DateOnly.FromDateTime(DateTime.UtcNow);int days=period.SelectedIndex switch{0=>7,1=>30,2=>90,_=>int.MaxValue};
-        var rows=history.Where(p=>days==int.MaxValue||p.Day>=today.AddDays(1-days)).OrderBy(p=>p.Day).ToArray();
+        plot.Children.Clear();DateOnly today=DateOnly.FromDateTime(DateTime.UtcNow);
+        var rows=PriceHistory.Window(history,period.SelectedIndex,today);
         if(rows.Length==0){caption.Text="Aucun relevé pour cette période.";return;}
         caption.Text=rows.Length==1?"Une seule journée disponible : un point réel, sans courbe inventée. Les prochains relevés enrichiront le graphique.":$"{rows.Length} journées relevées · survolez un point pour voir son prix. Les jours absents interrompent la courbe.";
         double left=82,right=Math.Max(left+30,plot.ActualWidth-24),top=22,bottom=207,min=rows.Min(p=>(double)p.Value),max=rows.Max(p=>(double)p.Value);

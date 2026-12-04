@@ -8,12 +8,12 @@ public sealed class CatchCaptureInbox
     public string Root {get;}
     public CatchCaptureInbox(string root){Root=Path.GetFullPath(root);Directory.CreateDirectory(Root);}
     private string FileFor(string id){if(!Guid.TryParseExact(id,"N",out _))throw new ArgumentException("Identifiant de capture invalide.");return Path.Combine(Root,id+".fcp");}
-    public void Save(CatchCaptureBatch batch)
+    public void Save(CatchCaptureBatch batch,bool uncompressed=false)
     {
         if(batch.Frames.Length is <1 or >4)throw new ArgumentException("Une à quatre images attendues.");
         var path=FileFor(batch.Id);var temp=path+".tmp";
         using(var file=new FileStream(temp,FileMode.Create,FileAccess.Write,FileShare.None))
-        using(var zipped=new DeflateStream(file,CompressionLevel.Fastest))
+        using(var zipped=new DeflateStream(file,uncompressed?CompressionLevel.NoCompression:CompressionLevel.Fastest))
         using(var writer=new BinaryWriter(zipped)){
             writer.Write("FISHAO-CAPTURE-1");writer.Write(batch.ObservedUtc.UtcTicks);writer.Write(batch.ResumeSignature??"");writer.Write(batch.Frames.Length);
             foreach(var frame in batch.Frames){
@@ -39,4 +39,11 @@ public sealed class CatchCaptureInbox
     }
     public string[] Pending()=>Directory.EnumerateFiles(Root,"*.fcp").OrderBy(File.GetCreationTimeUtc).Select(Path.GetFileNameWithoutExtension).Where(id=>Guid.TryParseExact(id,"N",out _)).Select(id=>id!).ToArray();
     public void Complete(string id)=>File.Delete(FileFor(id));
+    // Quarantine a proven false positive without deleting its pixels or touching other work.
+    public void RejectPanel(string id)
+    {
+        string source=FileFor(id),destination=Path.Combine(Root,"rejected-panels",id+".fcp");
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        File.Move(source,destination); // Never overwrite an earlier observation.
+    }
 }

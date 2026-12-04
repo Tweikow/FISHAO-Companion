@@ -1,4 +1,5 @@
 using System.IO;
+using System.ComponentModel;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,7 +16,9 @@ public partial class ToolsView : UserControl, IDisposable
     private readonly Workspace model;
     private string page="Tableau de bord";
     internal Window HostWindow { get; }
-    public void Dispose()=>syncCancellation?.Cancel();
+    public void Dispose(){syncCancellation?.Cancel();model.PropertyChanged-=RefreshObservedSales;}
+    private Action? refreshStatistics;
+    private void RefreshObservedSales(object? sender,PropertyChangedEventArgs e){if(e.PropertyName==nameof(Workspace.CurrentSession))refreshStatistics?.Invoke();}
     private CancellationTokenSource? syncCancellation;
     private static readonly string[] Pages=["Tableau de bord","Marché","FishDex","Optimiseur","Zones","Appâts","Équipements","Inventaire","Progression","Calendrier","Statistiques","Assistant","Alertes","Paramètres"];
     public ToolsView(Workspace workspace, OverlayWindow host)
@@ -23,12 +26,14 @@ public partial class ToolsView : UserControl, IDisposable
         InitializeComponent();model=workspace;DataContext=model;
         HostWindow=host; Modules.ItemsSource=Pages; Modules.SelectionChanged+=(_,_)=>{if(Modules.SelectedItem is string target && target!=page)Navigate(target);};
         Navigate(page);
+        Loaded+=(_,_)=>{model.PropertyChanged-=RefreshObservedSales;model.PropertyChanged+=RefreshObservedSales;};
+        Unloaded+=(_,_)=>model.PropertyChanged-=RefreshObservedSales;
     }
     private void Safe(Action action){try{action();}catch(Exception ex){model.Status=ex.Message;Ui.Message(this,ex.Message,"Opération non aboutie",MessageBoxButton.OK,MessageBoxImage.Warning);}}
     internal void Navigate(string target)
     {
         if(target=="Marché"){Modules.SelectedItem=page;((OverlayWindow)HostWindow).OpenMarketPanel();return;}
-        page=target;PageTitle.Text=target;PageContent.Children.Clear();PageScroll.ScrollToTop();Modules.SelectedItem=target;
+        refreshStatistics=null;page=target;PageTitle.Text=target;PageContent.Children.Clear();PageScroll.ScrollToTop();Modules.SelectedItem=target;
         var last=model.Prices.OrderByDescending(p=>p.ObservedUtc).FirstOrDefault();
         Freshness.Text=last==null?"Aucun prix importé · import manuel et synchronisation disponibles dans Paramètres":$"Prix observés le {last.ObservedUtc.ToLocalTime():dd/MM/yyyy HH:mm} · {model.Fish.Length} espèces locales · données initiales partielles · date serveur non vérifiée";
         switch(target){case "Tableau de bord":Dashboard();break;case "Marché":Market();break;case "FishDex":Dex();break;case "Optimiseur":Optimization();break;case "Zones":Zones();break;case "Appâts":Equipment(true);break;case "Équipements":Equipment(false);break;case "Inventaire":Inventory();break;case "Progression":Progression();break;case "Calendrier":Calendar();break;case "Statistiques":Statistics();break;case "Assistant":Assistant();break;case "Alertes":Alerts();break;case "Paramètres":Settings();break;}
@@ -138,12 +143,14 @@ public partial class ToolsView : UserControl, IDisposable
     {
         var scope=Select(["Tout l'historique","Session actuelle","Aujourd'hui","7 jours","30 jours"]);Add(scope);var host=new StackPanel();Add(host);
         void Draw(){host.Children.Clear();DateTimeOffset start=scope.SelectedIndex switch{1=>model.CurrentSession?.Start??DateTimeOffset.MaxValue,2=>new DateTimeOffset(DateTime.Today),3=>DateTimeOffset.UtcNow.AddDays(-7),4=>DateTimeOffset.UtcNow.AddDays(-30),_=>DateTimeOffset.MinValue};var captures=model.Catches.Where(c=>c.Utc>=start&&(scope.SelectedIndex!=1||c.SessionId==model.CurrentSession?.Id)).ToArray();var attempts=model.Attempts.Where(a=>a.Utc>=start&&(scope.SelectedIndex!=1||a.SessionId==model.CurrentSession?.Id)).ToArray();var sales=model.Sales.Where(s=>s.Utc>=start).ToArray();
-            long costs=attempts.Sum(a=>a.Cost),value=captures.Sum(c=>c.ValueAtCatch??0),real=sales.Sum(s=>s.Revenue);
+            long costs=attempts.Sum(a=>a.Cost),value=captures.Sum(c=>c.ValueAtCatch??0),real=sales.Where(s=>s.RevenueKnown).Sum(s=>s.Revenue);
+            int unknownRevenue=sales.Count(s=>!s.RevenueKnown);
+            if(unknownRevenue>0)host.Children.Add(Text($"{unknownRevenue} poisson(s) vendu(s) avec montant inconnu : revenus et solde ci-dessous partiels.",13,"#FFD873"));
             host.Children.Add(Row(Metric("Captures",captures.Length.ToString()),Metric("Tentatives enregistrées",attempts.Length.ToString()),Metric("Réussite observée",attempts.Length==0?"—":$"{100d*attempts.Count(a=>a.Success)/attempts.Length:F1} %")));
             host.Children.Add(Card(Text("Valeurs et revenus",19,bold:true),Text($"Valeur théorique connue à la capture : {value:N0} FB · {captures.Count(c=>c.ValueAtCatch==null)} inconnue(s)",15,"#FFD873"),Text($"Revenus déclarés encaissés : {real:N0} FB\nDépenses enregistrées : {costs:N0} FB\nSolde de trésorerie sur la période : {real-costs:N0} FB\nMarge estimée sur les captures valorisées : {value-costs:N0} FB",15),Text("Le solde de trésorerie inclut les ventes d'anciennes captures et n'est pas une marge comptable par lot. La marge estimée est partielle si des prix manquent.",12,"#A8B9CA"),Text($"Shiny : {captures.Count(c=>c.Variant==Variant.Shiny)} · espèces capturées : {captures.Select(c=>c.FishId).Distinct().Count()}/{model.Fish.Length} locales · XP connue : {captures.Sum(c=>c.Xp??0):N0}",13,"#64DED4")));
             host.Children.Add(Table(captures.GroupBy(c=>c.Area).Select(g=>new{Name=g.Key,Count=g.Count(),Value=g.Sum(c=>c.ValueAtCatch??0).ToString("N0")+" FB"}).ToArray(),("Zone déclarée","Name",0),("Captures","Count",100),("Valeur connue","Value",160)));
         }
-        scope.SelectionChanged+=(_,_)=>Draw();Draw();Add(Button("Exporter l'historique personnel JSON",()=>ExportPersonal()));
+        refreshStatistics=Draw;scope.SelectionChanged+=(_,_)=>Draw();Draw();Add(Button("Exporter l'historique personnel JSON",()=>ExportPersonal()));
     }
     private void Optimization()
     {

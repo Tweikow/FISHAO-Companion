@@ -1,4 +1,44 @@
-﻿# État des travaux
+# État des travaux
+
+## Acquisition et fermeture 1.0.41 — 04/12/2026
+- [x] Instrumenter aussi l'apparition avant détection et le fondu après perte des repères.
+- [x] Comparer les cadences 30/60/120/144/240 ; garder 60 Hz, documenter saturation de la première collecte et reprise métadonnées.
+- [x] Première image qualifiée sauvegardée immédiatement, compression finale/OCR séparés, secours conditionnel borné et compatible.
+- [x] Écarter le seuil plus précoce après perte d'une taille au rejeu ; ne pas l'activer en jeu.
+- [x] Quatre blocs autorisés terminés : 3 Échap, 3 confirmation/Échap, 3 clics calibrés, 3 clics manuels ; référence instrumentée de 5 prises.
+- [x] Vérifier 17 identifiants uniques en base, file vide, anciennes données et options préservées ; documenter une taille inconnue.
+- [x] Compilation et 2 446 tests complets ; paquet 1.0.41, smoke isolé et 8 contrôles capture, rendu inspecté.
+- [x] Préparer un protocole statistique 100/1 000/3 000 prises et distinguer quasi-fond/disparition complète.
+- [ ] Mesurer directement la disparition complète et la disponibilité du prochain lancer ; gain de visibilité 50–67 % non démontré.
+- [ ] Corpus annoté indépendant, shiny, noms difficiles, longues sessions et charge/DPI variés : fiabilité universelle non validée.
+- [ ] Installation 1.0.41 non demandée dans cette étude : conserver 1.0.39 et l'identité de test existante. Rapport : docs/CAPTURE_READINESS.md.
+
+## Capture rapide 1.0.40 — 04/12/2026
+- [x] Audit et référence mesurée avant modification ; distinguer acquisition, fermeture et reconnaissance.
+- [x] Surface réutilisée, mémoire bornée, writer séparé, lots immuables pour OCR et notification bornée.
+- [x] Échap ciblé autorisé par précisions utilisateur, méthode clic conservée, délai zéro, fermeture manuelle et réglages préservés.
+- [x] Tests de reprise/saturation et premier essai réel : cinq prises conservées et fermées sans doublon.
+- [x] Seconde cohorte et paquet autonome : 14 prises mesurées au total, 2 426 tests réussis ; installateur construit.
+- [ ] Installation/mise à niveau/désinstallation isolées 1.0.40 : garde de test déjà enregistré, aucun profil supprimé. Installation personnelle non effectuée après interruption.
+- [ ] Objectif de baisse de 50–67 % de la visibilité non démontré : première absence moyenne 323 ms ; séquence d’animation propre au client identifiée.
+- [ ] Fiabilité universelle à 50 ms, charge extrême et session de plusieurs heures non démontrées.
+
+## Correctif inventaire ouvert — 1.0.36, 03/12/2026
+
+- [x] Isoler la perte du clic qui réactive le jeu depuis l’overlay ; aucun défaut de rafraîchissement de la liste confirmé.
+- [x] Échantillonner le relâchement du clic activant seulement au premier plan, conserver appui pour le jeu déjà actif et empêcher le double traitement.
+- [x] 61 tests ciblés et 20 contrôles UI, dont inventaire visible/inactif, callback du service depuis un thread de fond, rejet du contexte perdu.
+- [x] Essai réel du passage direct Mon inventaire -> prix : Sardinella ×1 à 4 FB, stock 10 -> 9 sans réactiver l’overlay.
+- [ ] Valider et installer le paquet 1.0.36 en préservant les données personnelles.
+
+## Ventes manuelles PNJ et vérifications ciblées — 03/12/2026
+
+- [x] Règle durable dans AGENTS.md : contrôles proportionnés, pas de répétition sans raison ni de parcours UI complet pour une modification locale ; filtre de tests disponible dans scripts/test.ps1.
+- [x] Observation passive des clics Sell/Ok, lecture locale de la quantité finale, message de réussite exact ou baisse cohérente, gardes de contexte/focus et refus des ambiguïtés.
+- [x] Retrait exact par espèce/variante, sauvegarde cohérente, transaction/idempotence, montants inconnus explicites, affichages concernés rafraîchis et correction intégrée.
+- [x] Tests métier ciblés et essais OCR sur références ; preuves exécutées dans la dernière section de TEST_REPORT.md.
+- [ ] Observation d’une vente manuelle sur le client réel avec ce code ; DPI/résolutions et Shiny natifs non validés. Aucune vente réelle exécutée par Codex.
+- [ ] Installation/livraison de cette évolution non demandée ; version installée 1.0.34 conservée, aucun commit/push/publication.
 
 ## Interface unifiée livrée
 
@@ -469,3 +509,89 @@ Audit local et sauvegarde vérifiée avant modification ; dépôt préexistant c
 Configuration Git et guide docs/GITHUB_DESKTOP.md préparés. Aucun code applicatif modifié.
 Premier commit local, choix de main et éventuelle publication privée restent à l'utilisateur.
 Résultats et limites de vérification : voir TEST_REPORT.md.
+
+
+### Reprise du test réel PNJ — 03/12/2026
+- [x] Essais manuels réels sur copie privée ; aucun clic Sell/Ok généré. Échecs initiaux relevés sans retrait de stock.
+- [x] Corriger repli OCR Windows, lecture du 1 étroit et masque du bouton au survol ; compilation et 84 tests ciblés réussis.
+- [ ] Contrôle manuel sans vente après ces corrections, puis validation complète d’un enregistrement réel ; reprise en attente de l’utilisateur.
+- [ ] Resynchronisation de l’inventaire personnel pour les ventes réelles réalisées dans le jeu pendant les essais ; aucune correction automatique rétroactive ni installation effectuée.
+
+
+### Validation fonctionnelle 1.0.35 — 03/12/2026
+- [x] 2 317 tests métier, 17 contrôles UI ciblés, huit essais numériques avec Windows OCR et trois références visuelles réussis.
+- [x] Vente manuelle réelle Blue Striped Grunt ×1 à 6 FB enregistrée une seule fois après preuve native ; comparaison de la base attestant retrait d’un seul Held et conservation des identifiants/historique.
+- [x] Corriger le curseur de saisie lu comme chiffre, sans substitution OCR ni altération des chiffres/signes.
+- [x] Incrémenter Directory.Build.props / CHANGELOG.md en 1.0.35 après validation fonctionnelle.
+- [ ] Valider le paquet et l’installateur isolé, puis la mise à jour ; aucune publication distante.
+
+
+### Livraison 1.0.35 terminée — 03/12/2026
+- [x] Paquet autonome 1.0.35.0 : 17 contrôles UI ciblés, huit essais numériques OCR et trois références réussis.
+- [x] Installateur isolé validé : installation/mise à niveau/démarrage/désinstallation, contenu conforme et données personnelles exclues.
+- [x] Mise à jour personnelle 1.0.35 installée et relancée après sauvegarde cohérente ; EXE identique au paquet, données/historique et 33 réglages d’apparence conservés.
+- [x] Installateur versionné local prêt, aucun commit/push/publication distante.
+- [ ] Synchroniser le stock personnel avec le jeu pour les poissons vendus manuellement pendant les essais ; pas de rattrapage automatique inventé.
+- [ ] Autres langues, DPI/résolutions et Shiny natifs : aucune validation universelle annoncée.
+
+
+### Correctif 1.0.36 livré — 03/12/2026
+- [x] Paquet autonome 1.0.36.0 : 20 contrôles UI ciblés réussis.
+- [x] Installation/mise à niveau/démarrage/désinstallation isolés validés.
+- [x] Mise à jour personnelle 1.0.36 installée et relancée après sauvegarde cohérente de l’état courant. Toutes les tables préservées avant relance ; historique/données et 33 réglages d’apparence conservés après relance. Aucun ancien stock restauré.
+- [x] Correctif de la vente avec inventaire ouvert disponible dans l’overlay personnel ; installateur versionné conservé localement, sans commit ni publication distante.
+
+
+## Demande calendrier / fermeture / Auto-QTE — 03/12/2026
+- Implémenté localement : bande d’eau continue, preuve textuelle multiple, contrôle des images en attente, quarantaine non destructive, confirmation réservée aux fiches visuellement reconnues.
+- Fermeture : défaut déjà false conservé, null accepté comme absence, booléens explicites préservés ; contrôles UI ciblés.
+- Auto-QTE : mécanique lue dans le client installé avant codage, détecteur à plusieurs repères, contrôleur simulable, transport adressé au jeu, arrêts/perte de contexte et touche rapide.
+- Reste : validation réelle du transport des directions avec accord, sans lancer automatique. Aucun déploiement personnel demandé. Voir docs/CAPTURE_QTE.md et preuves finales TEST_REPORT.md.
+
+Validation locale : compilation réussie, 137 tests ciblés et 32 contrôles WPF/images réussis ; aucun envoi réel au jeu.
+
+
+## Essai QTE autorisé — 03/12/2026
+- Largeur verte et zone neutre rendues adaptatives ; maintien des directions testé.
+- Essai réel réussi : 42 lectures en zone verte, quatre appuis/quatre relâchements, maintien 62/125/563/78 ms ; panneau de capture observé. Diagnostic arrêté, aucune entrée restante.
+- Aucune identification d’un poisson rare/gros comme cas de test : cette difficulté demeure une limite de validation réelle. Application installée conservée.
+
+
+## Livraison personnelle 1.0.37 — 03/12/2026
+- Terminé : 169 tests ciblés, 37 contrôles du paquet autonome, installation/mise à niveau/désinstallation isolées réussis.
+- Série réelle : 19 captures confirmées / 20 QTE détectés, une issue inconnue conservée au dénominateur ; 95 % observés, borne Wilson inférieure à 95 % ≈76,4 %, aucune garantie universelle. Image utilisateur d’échec reconnue, aucun clic d’achat/amélioration.
+- Installation personnelle effectuée après nouvelle sauvegarde cohérente ; EXE 1.0.37.0 identique au paquet, toutes les tables et réglages préservés avant relance.
+- Auto-QTE activé via sa case dans les paramètres pour le test demandé, retour à l’accueil ; données métier et réglage indépendant de fermeture conservés.
+- Reste comme limite : difficultés extrêmes couvertes synthétiquement, pas de garantie de taux sur tous les poissons/matériels. Aucun commit/push/publication distante.
+
+
+## Continuité Auto-QTE — 1.0.38, 03/12/2026
+- Corrigé : état directionnel du jeu rétabli après relâchement/appui manuel, neutralisation du sens opposé et des alias A/D à chaque lecture valide.
+- Courses de premier plan récupérables sans désactivation persistée ; événements redondants sur le jeu ignorés ; transport réel défaillant et arrêt volontaire restent bloquants.
+- 40 tests ciblés et 17 contrôles sur images du paquet autonome réussis ; relâchement au centre conservé. Livraison personnelle en préparation.
+
+Livraison 1.0.38 effectuée : installateur isolé validé, sauvegarde fraîche vérifiée, EXE installé conforme au paquet, données et 65 réglages conservés avant/après relance, Auto-QTE activé. Aucun nouveau benchmark réel ni lancer déclenché.
+
+## Auto-QTE : réactivité et stabilité — 04/12/2026
+
+- Fait localement : sauvegarde cohérente vérifiée avant modification ; découverte complète puis ROI GDI réutilisée, origine de balayage stable, mesure des étapes et contrôle de fraîcheur avant appui ; cadence Windows précise sur thread dédié.
+- Fait localement : estimation de mouvement adaptée aux pas physiques de 35 ms, prédicteur position/dérive avec historique des commandes, limitation des inversions et échéances de relâchement ; reprise rapide après perte temporaire de ROI, réinitialisation des mesures entre QTE.
+- Vérifié : compilation, 68 tests ciblés, 96 images, 40 décisions identiques rejouées pour les deux pilotes, 5 600 essais simulés comparatifs. Diagnostic natif uniquement dans une fenêtre synthétique avec commandes factices. Preuves et résultats contradictoires conservés dans TEST_REPORT.md et docs/QTE_RELIABILITY.md.
+- Ouvert : objectif de réussir tous les QTE non démontré. Cas étroit du modèle non résolu, pilotage nouveau moins performant à cadence lente. Transport clavier, retard de rendu et réussite réelle du nouveau pilote à mesurer après accord, sur lancers manuels et diagnostic isolé ; aucune installation personnelle réalisée ici.
+
+
+## Livraison personnelle 1.0.39 — 04/12/2026
+- Autorisation enregistrée dans AGENTS.md : tests nécessaires Auto-QTE et installation locale sans nouvelle confirmation ; directions seules sur lancers manuels, aucun commit/push/publication distante.
+- 68 tests ciblés et 17 contrôles d’images du paquet réussis ; installateur isolé final validé, documentation QTE incluse et contrôlée par empreinte.
+- Observation autorisée 351,7 s sans QTE rencontré : 0 tentative, 0 direction envoyée, aucune statistique réelle de victoire. Diagnostic arrêté proprement par Ctrl+Alt+F9 ; ancien pilote suspendu pendant cette attente, enregistrement normal des captures conservé.
+- Mise à jour personnelle terminée et relancée : 1.0.39.0 identique au paquet, sauvegarde cohérente fraîche, 14 tables et 67 réglages identiques avant/après relance, Auto-QTE activé comme initialement.
+- Limite ouverte : objectif de réussir tous les QTE non démontré ; tests simulés et leurs échecs conservés. Aucun lancer, vente ou équipement automatisé.
+
+
+## Inventaire et historique Marché — 1.0.42, 04/12/2026
+- [x] Audit ciblé Inventaire/Marché/navigation/prix/variantes et sauvegarde cohérente.
+- [x] Historique compact commun, périodes globales, états absents/unique/ancien, infobulles et tri de période.
+- [x] Navigation par identifiant et variante, filtres bloquants gérés, aucun achat/vente généré.
+- [x] Mesure avant/après sur profil isolé 600 lots, tests métier et suite complète, contrôles WPF ciblés.
+- [x] Rapport docs/INVENTORY_MARKET.md et captures de contrôle synthétiques.
+- [ ] Installation personnelle : non demandée, non effectuée.

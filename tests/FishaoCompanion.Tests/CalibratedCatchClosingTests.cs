@@ -3,6 +3,7 @@ using Xunit;
 namespace FishaoCompanion.Tests;
 public class CalibratedCatchClosingTests
 {
+    [Fact]public void ZeroDelayCanCloseOnlyAnActiveEnabledScopedAppearance(){var timer=new PopupCloseSchedule();Assert.False(timer.Due(TimeSpan.Zero,true,true,true,0,0));timer.Start(TimeSpan.Zero,0);Assert.True(timer.Due(TimeSpan.Zero,true,true,true,0,0));timer.Sent();Assert.False(timer.Due(TimeSpan.Zero,true,true,true,0,0));}
     [Fact]public void ClosingIsDueAt300MillisecondsWithoutAnyRecognitionOrSaving(){var timer=new PopupCloseSchedule();timer.Start(TimeSpan.Zero,0);Assert.False(timer.Due(TimeSpan.FromMilliseconds(299),true,true,true,0));Assert.True(timer.Due(TimeSpan.FromMilliseconds(300),true,true,true,0));}
     [Fact]public void OneClickPerAppearance(){var timer=new PopupCloseSchedule();timer.Start(TimeSpan.Zero,0);timer.Sent();Assert.False(timer.Due(TimeSpan.FromSeconds(1),true,true,true,0));timer.Disappeared();timer.Start(TimeSpan.FromSeconds(2),0);Assert.True(timer.Due(TimeSpan.FromMilliseconds(2300),true,true,true,0));}
     [Fact]public void ManuallyClosedPopupCancelsItsPendingClick(){var timer=new PopupCloseSchedule();timer.Start(TimeSpan.Zero,0);timer.Disappeared();Assert.False(timer.Due(TimeSpan.FromMilliseconds(300),true,true,true,0));}
