@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using FishaoCompanion.Core;
 using FishaoCompanion.Infrastructure;
 
@@ -62,7 +62,7 @@ internal sealed class InventoryGameSync
             }
         }
     }
-    public async Task<InventorySnapshot> Scan()
+    public async Task<InventorySnapshot> Scan(Action<InventorySnapshot>? pageVerified=null)
     {
         progress("Ouvrez Fish dans le jeu et cliquez dans sa fenêtre. Lecture en attente pendant 30 secondes…");
         var watch=System.Diagnostics.Stopwatch.StartNew();
@@ -117,6 +117,7 @@ internal sealed class InventoryGameSync
                 rows.Add(accepted);
             }
             pages.Add(new(page,total,rows.ToArray()));
+            pageVerified?.Invoke(new InventorySnapshot(Guid.NewGuid().ToString("N"),DateTimeOffset.UtcNow,pages.ToArray()));
             if(page<total){await Navigate(current.Screen,null,true);current=await Read();if(current.Screen.Page!=page+1)throw new InvalidOperationException("La page suivante n’a pas été confirmée.");}
         }
         var observed=new InventorySnapshot(Guid.NewGuid().ToString("N"),DateTimeOffset.UtcNow,pages.ToArray());

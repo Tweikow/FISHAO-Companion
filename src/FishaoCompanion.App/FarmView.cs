@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -28,6 +28,12 @@ internal sealed class FarmView:UserControl
     private readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromSeconds(1)};
     private static readonly int[] Lengths=[40,50,60,70,80,90,100,125,150,175,200,250,300,400,500,750,1000,1250,1500,1750];
     private FarmPlan[] plans=[];
+    private FarmAdvice[] advice=[];
+    internal readonly ComboBox Objective=Select(["Rentabilité / 1 000 lancers","Rentabilité horaire estimée","Rapidité de capture","Poissons rares","FishDex Normal manquant","FishDex Shiny manquant"]);
+    private readonly ComboBox discoveryPriority=Select(["Découvertes attendues","Coût minimal","Rapidité estimée"]);
+    private readonly TextBox cadence=Input();
+    private readonly TextBlock comparison=Text("",12,"#A8B9CA");
+    internal FarmAdvice[] Recommendations=>advice;
     private long refreshedMinute=-1;
     private DateTimeOffset? pendingPassExpiry;
     private readonly TextBlock breakdown=Text("",12,"#A8B9CA"),alternatives=Text("",12,"#A8B9CA");
@@ -35,11 +41,40 @@ internal sealed class FarmView:UserControl
     private bool nowOnly=true,stacked;
     private sealed record FishSort(string Member,ListSortDirection Direction);
     private FishSort? fishSort;
+    private readonly HashSet<int> rarities=[];
+    private readonly CheckBox[] rarityButtons=new CheckBox[5];
+    private readonly TextBlock targetCaption=Text("",11,"#A8B9CA");
+    private bool changingRarities;
+    private CancellationTokenSource? verification;
+    private string levelState="Dernier niveau connu";
+    private async Task VerifyLevel()
+    {
+        verification?.Cancel();
+        using var request=new CancellationTokenSource();verification=request;
+        levelState="Vérification en cours";RefreshLevelStatus();
+        try{
+            var value=await owner.VerifyFarmLevel(request.Token);
+            if(request.IsCancellationRequested||verification!=request)return;
+            bool accepted=value!=null&&model.RecordObservedLevel(value);
+            levelState=accepted?"Niveau vérifié":"Dernier niveau connu";
+        }catch(OperationCanceledException){return;}
+        catch(Exception ex){if(request.IsCancellationRequested||verification!=request)return;model.Store.Log("farm-level-error",ex.Message);levelState="Dernier niveau connu";}
+        finally{if(verification==request)verification=null;}
+        if(!request.IsCancellationRequested)RefreshLevelStatus();
+    }
+    private void RefreshLevelStatus()
+    {
+        var success=model.Store.Get<DateTimeOffset?>("market-sync-success",null);
+        bool fresh=success.HasValue&&MarketSchedule.Cycle(success.Value)==MarketSchedule.Cycle(DateTimeOffset.UtcNow);
+        status.Text=$"Niveau {model.Profile.Level} · "+(levelState=="Niveau vérifié"?"":levelState+" · ")+(fresh?"Prix à jour":"Prix à actualiser");
+        status.Foreground=Color(fresh?"#A8B9CA":"#FFD873");
+    }
 
     internal FarmView(OverlayWindow owner,Workspace model)
     {
         this.owner=owner;this.model=model;nowOnly=model.Store.Get("farm-now-only",true);fishSort=model.Store.Get<FishSort?>("farm-fish-sort",null)??new("Price.Value",ListSortDirection.Descending);
-        if(fishSort!=null&&!new[]{"Name","Fish.Stars","Price.Value","Probability"}.Contains(fishSort.Member))fishSort=new("Price.Value",ListSortDirection.Descending);
+        rarities.UnionWith(model.Store.Get("farm-rarities-v1",new[]{1,2,3}).Where(r=>r is >=1 and <=5));
+        if(fishSort!=null&&!new[]{"Name","Fish.Stars","Price.Value","Probability","Contribution"}.Contains(fishSort.Member))fishSort=new("Price.Value",ListSortDirection.Descending);
         bait=Select(new[]{"Meilleur appât"}.Concat(model.FarmPlans.Baits.Where(b=>b.CostKnown).Select(b=>b.Name).Distinct().Order()));
         bait.SelectedItem=model.Store.Get("farm-bait","Meilleur appât");if(bait.SelectedIndex<0)bait.SelectedIndex=0;
         bait.MinWidth=0;bait.Margin=new Thickness(0);bait.HorizontalAlignment=HorizontalAlignment.Stretch;
@@ -49,16 +84,19 @@ internal sealed class FarmView:UserControl
         var toolbar=new DockPanel{Margin=new Thickness(0,0,0,12)};DockPanel.SetDock(sync,Dock.Right);toolbar.Children.Add(sync);status.VerticalAlignment=VerticalAlignment.Center;status.Margin=new Thickness(0);toolbar.Children.Add(status);root.Children.Add(toolbar);
 
         var options=Button("Options",ShowOptions);options.Margin=new Thickness(10,0,0,0);options.ToolTip="Ligne, nombre de lancers et budget Fishcoins";
-        var heading=new DockPanel{Margin=new Thickness(0,0,0,12)};DockPanel.SetDock(options,Dock.Right);heading.Children.Add(options);var label=Text("Meilleure zone",13,"#A8B9CA",true);label.Margin=new Thickness(0);label.VerticalAlignment=VerticalAlignment.Center;heading.Children.Add(label);
+        var heading=new DockPanel{Margin=new Thickness(0,0,0,12)};DockPanel.SetDock(options,Dock.Right);heading.Children.Add(options);var label=Text("Stratégie selon l’objectif",13,"#A8B9CA",true);label.Margin=new Thickness(0);label.VerticalAlignment=VerticalAlignment.Center;heading.Children.Add(label);
         var stats=new Grid{Margin=new Thickness(0,14,0,18)};stats.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});stats.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});
         var valueTile=Tile(Column(netCaption,net));valueTile.Margin=new Thickness(0,0,8,0);stats.Children.Add(valueTile);
-        var fishTile=Tile(Column(Text("Poissons estimés · 1–3 ★",11,"#A8B9CA"),expected));Grid.SetColumn(fishTile,1);stats.Children.Add(fishTile);
+        var fishTile=Tile(Column(targetCaption,expected));Grid.SetColumn(fishTile,1);stats.Children.Add(fishTile);
         net.Margin=expected.Margin=new Thickness(0);
         string estimateHelp="Estimation selon les prix et les chances publiées, avec taux de réussite choisi. Appâts, cannes, énergie achetée et accès configurés sont déduits. Lots neufs : stock déjà possédé non déduit. Aucun rendement par minute garanti.";
         valueTile.ToolTip=fishTile.ToolTip=estimateHelp;
         var separator=new Border{BorderBrush=Color("#31404D"),BorderThickness=new Thickness(0,1,0,0),Margin=new Thickness(0,16,0,16)};
         var details=new Expander{Header="Détail du calcul",Content=breakdown,Foreground=Color("#A8B9CA"),Margin=new Thickness(0,0,0,10)};
-        var advice=Column(heading,zone,chosenBait,stats,Field("Canne conseillée",rod),Field("Niveau de Ligne",line),Field("Achats prévus",cost),details,alternatives,separator,Text("Appât à comparer",12,"#A8B9CA"),bait);
+        var rarityRow=new WrapPanel{Margin=new Thickness(0,0,0,8)};
+        for(int i=1;i<=5;i++){int rarity=i;var box=new CheckBox{Content=$"{i} ★",IsChecked=rarities.Contains(i),Foreground=Color(i>=4?"#FFD873":"#64DED4"),Margin=new Thickness(0,4,12,4),ToolTip="Cibler cette rareté dans le calcul du net, sans modifier sa probabilité."};rarityButtons[i-1]=box;rarityRow.Children.Add(box);box.Checked+=(_,_)=>RarityChanged(rarity,true);box.Unchecked+=(_,_)=>RarityChanged(rarity,false);}
+        Objective.SelectedIndex=Math.Clamp(model.Store.Get("farm-objective-v3",0),0,5);Objective.Margin=new Thickness(0,0,0,8);cadence.ToolTip="Facultatif : lancers/heure hypothétiques, sans enregistrement statistique";
+        var advice=Column(Text("Objectif de pêche",12,"#A8B9CA"),Objective,discoveryPriority,Text("Simulation facultative · lancers / heure",11,"#A8B9CA"),cadence,heading,Text("Raretés ciblées",12,"#A8B9CA"),rarityRow,Row(Button("Toutes",()=>SetRarities([1,2,3,4,5])),Button("Réinitialiser",()=>SetRarities([1,2,3]))),zone,chosenBait,stats,Field("Canne conseillée",rod),Field("Niveau de Ligne",line),Field("Achats prévus",cost),details,comparison,Row(Button("Fiche Marché",OpenFish),Button("Fiche FishDex",()=>{if(fish?.SelectedItem is FarmFishEntry entry){var page=new FishDexView(owner,model);owner.OpenPage("FishDex",page,false,1000,900);page.FocusFish(entry.Fish.Id,Objective.SelectedIndex==5?Variant.Shiny:Variant.Normal);}}),Button("Informations de zone",()=>Ui.Message(owner,displayed?.Zone.Area.Requirement??"Sélectionnez une stratégie.","Zone"))),alternatives,separator,Text("Appât à comparer",12,"#A8B9CA"),bait);
         adviceCard=PanelCard(new ScrollViewer{Content=advice,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
         System.Windows.Automation.AutomationProperties.SetName(adviceCard,"Conseils Farm");
         body.ColumnDefinitions.Add(new(){Width=new GridLength(.85,GridUnitType.Star)});body.ColumnDefinitions.Add(new(){Width=new GridLength(1.35,GridUnitType.Star)});
@@ -78,17 +116,19 @@ internal sealed class FarmView:UserControl
         var stars=new FrameworkElementFactory(typeof(TextBlock),"FarmStars");stars.SetBinding(TextBlock.TextProperty,new Binding(nameof(FarmFishEntry.Stars)));stars.SetValue(TextBlock.FontFamilyProperty,new FontFamily("Segoe UI Symbol"));stars.SetValue(TextBlock.FontSizeProperty,14d);stars.SetValue(TextBlock.ForegroundProperty,Color("#FFD873"));stars.SetValue(TextBlock.TextWrappingProperty,TextWrapping.NoWrap);stars.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);stars.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
         var cellStyle=new Style(typeof(DataGridCell),Application.Current.TryFindResource(typeof(DataGridCell)) as Style);cellStyle.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(4,6,4,6)));
         fish.Columns[1]=new DataGridTemplateColumn{Header="Rareté",Width=90,MinWidth=90,SortMemberPath="Fish.Stars",CellTemplate=new DataTemplate{VisualTree=stars},CellStyle=cellStyle};
-        fish.Columns[2].SortMemberPath="Price.Value";fish.Columns[3].SortMemberPath=nameof(FarmFishEntry.Probability);
+        fish.Columns[2].SortMemberPath="Price.Value";fish.Columns[3].Width=115;fish.Columns[3].MinWidth=115;fish.Columns[3].SortMemberPath=nameof(FarmFishEntry.Probability);
+        fish.Columns.Add(new DataGridTextColumn{Header="Revenu / lancer",Binding=new Binding(nameof(FarmFishEntry.ContributionLabel)),SortMemberPath=nameof(FarmFishEntry.Contribution),Width=115});
         fish.Sorting+=(_,e)=>{e.Handled=true;SortFishColumn(e.Column);};
         fish.Resources[SystemColors.HighlightBrushKey]=Color("#28515E");fish.Resources[SystemColors.InactiveSelectionHighlightBrushKey]=Color("#254652");fish.Resources[SystemColors.HighlightTextBrushKey]=Color("#EDF3FA");fish.Resources[SystemColors.InactiveSelectionHighlightTextBrushKey]=Color("#EDF3FA");
         fish.MouseDoubleClick+=(_,e)=>{if(e.OriginalSource is DependencyObject node&&ItemsControl.ContainerFromElement(fish,node) is DataGridRow)OpenFish();};
         fish.PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Enter){OpenFish();e.Handled=true;}};
-        fish.ToolTip="Double-cliquez sur un poisson pour sa fiche et son graphique.";
+        fish.ToolTip="Double-cliquez sur un poisson pour sa fiche et son graphique. Revenu / lancer : estimation après le taux de réussite configuré.";
         Grid.SetRow(fish,1);fishLayout.Children.Add(fish);fishCard=PanelCard(fishLayout);System.Windows.Automation.AutomationProperties.SetName(fishCard,"Poissons Farm");Grid.SetColumn(fishCard,1);body.Children.Add(fishCard);
         cardsViewport=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};Grid.SetRow(cardsViewport,1);root.Children.Add(cardsViewport);notice.Visibility=Visibility.Collapsed;notice.Margin=new Thickness(0,10,0,0);Grid.SetRow(notice,2);root.Children.Add(notice);
         body.SizeChanged+=(_,e)=>ArrangeCards(e.NewSize.Width);
         bait.SelectionChanged+=(_,_)=>{model.Store.Set("farm-bait",bait.SelectedItem?.ToString()??"Meilleur appât");Reload();};
-        timer.Tick+=(_,_)=>{var utc=DateTimeOffset.UtcNow;if(utc.ToUnixTimeSeconds()/60!=refreshedMinute||pendingPassExpiry is {} expiry&&expiry<=utc)Reload();};Loaded+=(_,_)=>{model.PropertyChanged+=Changed;Reload();timer.Start();};Unloaded+=(_,_)=>{timer.Stop();model.PropertyChanged-=Changed;};Reload();
+        Objective.SelectionChanged+=(_,_)=>{model.Store.Set("farm-objective-v3",Objective.SelectedIndex);Reload();};discoveryPriority.SelectionChanged+=(_,_)=>Reload();cadence.TextChanged+=(_,_)=>Reload();
+        timer.Tick+=(_,_)=>{var utc=DateTimeOffset.UtcNow;if(utc.ToUnixTimeSeconds()/60!=refreshedMinute||pendingPassExpiry is {} expiry&&expiry<=utc)Reload();};Loaded+=(_,_)=>{model.PropertyChanged+=Changed;Reload();timer.Start();_=VerifyLevel();};Unloaded+=(_,_)=>{verification?.Cancel();timer.Stop();model.PropertyChanged-=Changed;};Reload();
     }
     private static Border PanelCard(UIElement content)=>new(){Background=Color("#1C2937"),CornerRadius=new CornerRadius(12),Padding=new Thickness(16),Child=content};
     private static Border Tile(UIElement content)=>new(){Background=Color("#142430"),CornerRadius=new CornerRadius(8),Padding=new Thickness(12),Child=content};
@@ -102,34 +142,63 @@ internal sealed class FarmView:UserControl
         fishCard.Height=narrow?360:double.NaN;
         adviceCard.MaxHeight=narrow?320:double.PositiveInfinity;adviceCard.Margin=narrow?new Thickness(0,0,0,12):new Thickness(0,0,14,0);Grid.SetColumn(fishCard,narrow?0:1);Grid.SetRow(fishCard,narrow?1:0);
     }
-    private void Changed(object? sender,PropertyChangedEventArgs e){if(e.PropertyName==nameof(Workspace.CurrentSession))Reload();}
+    private void Changed(object? sender,PropertyChangedEventArgs e){if(e.PropertyName==nameof(Workspace.CurrentSession)){
+        var observed=model.Store.Get<LevelObservation?>("player-level-observation",null);
+        if(observed?.Level==model.Profile.Level&&DateTimeOffset.UtcNow-observed.Utc<TimeSpan.FromSeconds(8))levelState="Niveau vérifié";
+        else levelState="Dernier niveau connu";
+        Reload();
+    }}
     private void Reload()
     {
         var utc=DateTimeOffset.UtcNow;refreshedMinute=utc.ToUnixTimeSeconds()/60;
         var budget=model.Store.Get("farm-budget-v1",new FarmBudget(MaxFishcoins:50));pendingPassExpiry=budget.PalmPassUntil>utc?budget.PalmPassUntil:null;
-        int count=Math.Clamp(model.Store.Get("farm-casts",100),1,10000),currentLine=Math.Clamp(model.Store.Get("farm-line-level",0),0,20);
-        plans=FarmPlanner.Rank(model.Fish,model.Prices,model.Areas,model.FarmPlans,model.Profile,utc,bait.SelectedIndex>0?bait.SelectedItem?.ToString():null,model.Store.Get("farm-allow-fc",false),count,currentLine>0?Lengths[currentLine-1]:null,nowOnly,budget);
+        int count=Objective.SelectedIndex==0?1000:Math.Clamp(model.Store.Get("farm-casts",100),1,10000),currentLine=Math.Clamp(model.Store.Get("farm-line-level",0),0,20);
+        plans=FarmPlanner.Rank(model.Fish,model.Prices,model.Areas,model.FarmPlans,model.Profile,utc,bait.SelectedIndex>0?bait.SelectedItem?.ToString():null,model.Store.Get("farm-allow-fc",false),count,currentLine>0?Lengths[currentLine-1]:null,nowOnly,budget,rarities,retainCandidates:true,allowMissingPrices:Objective.SelectedIndex>=2);
+        double? rate=double.TryParse(cadence.Text.Replace(',','.'),NumberStyles.Float,CultureInfo.InvariantCulture,out double parsed)&&parsed>0&&double.IsFinite(parsed)?parsed:null;
+        advice=FarmObjectives.Rank(plans,(FarmObjective)Math.Max(0,Objective.SelectedIndex),model.FishDex,model.Statistics,(DiscoveryPriority)discoveryPriority.SelectedIndex,rate);plans=advice.Select(x=>x.Plan).ToArray();
         displayed=plans.FirstOrDefault();
         var success=model.Store.Get<DateTimeOffset?>("market-sync-success",null);bool fresh=success.HasValue&&MarketSchedule.Cycle(success.Value)==MarketSchedule.Cycle(DateTimeOffset.UtcNow);
-        status.Text=$"Niveau {model.Profile.Level} · "+(fresh?"Prix à jour":"Prix à actualiser");status.Foreground=Color(fresh?"#A8B9CA":"#FFD873");
+        RefreshLevelStatus();
         sync.ToolTip=(success.HasValue?$"Dernière vérification : {TimeZoneInfo.ConvertTime(success.Value,MarketSchedule.Paris):dd/MM HH:mm}\n":"")+"Renouvellement à 01 h, heure française.";
-        netCaption.Text=$"Net estimé · {count} lancers";
-        if(displayed is not FarmPlan plan){zone.Text="Aucune zone disponible";chosenBait.Text="Essayez un autre appât ou ajustez les options.";net.Text=expected.Text=rod.Text=line.Text=cost.Text="—";breakdown.Text=alternatives.Text="";species.Text="0 espèce";fish.ItemsSource=Array.Empty<FarmFishEntry>();return;}
+        netCaption.Text=$"Net ciblé · {count} lancers";targetCaption.Text="Poissons estimés · "+string.Join(", ",rarities.Order())+" ★";
+        if(displayed is not FarmPlan plan){zone.Text="Aucune zone disponible";chosenBait.Text=rarities.Count==0?"Sélectionnez au moins une rareté.":"Aucune stratégie chiffrable : vérifiez accès, saison, matériel, prix et probabilités documentés.";net.Text=expected.Text=rod.Text=line.Text=cost.Text="—";breakdown.Text="Une probabilité ou un prix manquant ne signifie pas une rentabilité nulle.";alternatives.Text="";comparison.Text="Aucune stratégie calculable. Pour les poissons rares, choisissez 4 ou 5 étoiles.";species.Text="0 espèce";fish.ItemsSource=Array.Empty<FarmFishEntry>();return;}
         zone.Text=plan.Name;zone.ToolTip=plan.Zone.Area.Requirement;chosenBait.Text=plan.Bait.Name;
-        net.Text=plan.NetLabel;net.Foreground=Color(plan.Net<0?"#FF7F89":"#FFD873");expected.Text=$"≈ {Math.Min(plan.Casts,plan.Casts*plan.Zone.Fish.Sum(f=>f.Probability)*plan.SuccessRate):N0}";
+        var selected=advice.First(x=>ReferenceEquals(x.Plan,plan));
+        netCaption.Text=selected.Unit;net.FontSize=selected.Score==null?20:28;net.TextWrapping=TextWrapping.NoWrap;net.TextTrimming=TextTrimming.CharacterEllipsis;net.Text=selected.Score is {} score?score.ToString("N2"):"Indisponible";
+        comparison.Text=string.Join("\n",selected.Reason,selected.CadenceSource,"Théorie et résultats personnels",
+            $"Captures / h : théorie {(selected.CastsPerHour is {} c?$"{(plan.ExpectedTargets+plan.ExpectedOthers)*c/plan.Casts:N1}":"—")} · observé {selected.Observed?.CapturesPerHour?.ToString("N1")??"—"}",
+            $"Échantillon : {selected.Observed?.Captures??0} captures · {selected.Observed?.Attempts??0} tentatives",
+            $"Coûts FB observés attribués : {(selected.Observed?.FinancialComplete==true?selected.Observed.ConfirmedCostFb.ToString("N0"):"—")}",
+            $"Variantes manquantes : {selected.Missing.Length} · P(≥1) : {selected.AtLeastOne?.ToString("P2")??"—"}",
+            $"Espérance de découvertes : {selected.ExpectedDiscoveries?.ToString("N2")??"—"} · lancers moyens première découverte : {selected.MeanCasts?.ToString("N1")??"—"}");
+        if(selected.Personal is {} personal){
+            double? theoryRate=selected.CastsPerHour is {} rateValue?(plan.ExpectedTargets+plan.ExpectedOthers)*rateValue/plan.Casts:null;
+            comparison.Text+=$"\nValeur historique connue : {(personal.Catches.Length>0?personal.KnownCaptureValue.ToString("N0")+" FB":"—")} · {personal.UnknownCaptureValues} inconnue(s)\nMarge observée valorisée : {personal.EstimatedNet?.ToString("N0")??"—"} FB\nFréquences descriptives par rareté : "+string.Join(" · ",personal.Rarity.Select(x=>x.Label+" "+(x.Value?.ToString("N1")??"—")+" %"))+"\nÉcart captures/h observé − théorique : "+(theoryRate!=null&&personal.CapturesPerHour!=null?(personal.CapturesPerHour-theoryRate).Value.ToString("+0.0;-0.0;0.0"):"—")+"\nConditions et échantillon à vérifier ; fréquences non substituées au modèle.";
+        }
+        if(Objective.SelectedIndex>=4){fish.ItemsSource=selected.Missing;}
+        net.Text=selected.Score is {} value?value.ToString("N2"):"Indisponible";net.Foreground=Color(selected.Score<0?"#FF7F89":"#FFD873");expected.Text=$"≈ {plan.ExpectedTargets:N1}";expected.ToolTip=$"Probabilité ciblée publiée : {plan.TargetProbability:P2} · réussite supposée : {plan.SuccessRate:P0}";
         rod.Text=plan.Rod.Name;rod.ToolTip=plan.EquipmentLabel+(plan.Rod.Uses<0?" · illimitée":$" · {plan.Rod.Uses} utilisations");
         line.Text=currentLine>0?$"Votre niveau {currentLine} · {plan.LineCm} cm":"Hypothèse niveau 1 · 40 cm";
         line.ToolTip="Critère prudent : taille maximale des cibles ≤ moyenne canne/ligne. Les autres espèces ne sont pas valorisées ; aucun achat de ligne supposé gratuit.";
         cost.Text=$"{plan.CostFb:N0} FB"+(plan.CostFc>0?$" + {plan.CostFc:N0} FC":"");cost.ToolTip="Lots complets neufs ; les FC sont un coût supplémentaire, sans conversion en FB.";
         breakdown.Text=$"Appâts : {plan.BaitCostFb:N0} FB + {plan.BaitCostFc} FC\nCannes : {plan.RodCostFb:N0} FB + {plan.RodCostFc} FC\nÉnergie : {plan.EnergyCostFb:N0} FB\n"+
+            $"Cibles : {plan.ExpectedTargets:N2} · chance {plan.TargetProbability:P2}\nRevenu/net ciblés : {(plan.Zone.Complete?$"{plan.Gross:N2} / {plan.Net:N2} FB":"prix incomplets")}\nAutres captures : {plan.ExpectedOthers:N2} · revenu potentiel : {(plan.OtherGross is double other?$"{other:N2} FB":"incomplet")}\nNet potentiel avec autres captures : {(plan.PotentialNet is double potential?$"{potential:N2} FB":"incomplet")}\nCoût FB / cible : {plan.CostPerTarget:N2} (FC séparés)\n"+
+            (plan.OtherFish.Length>0?"Autres espèces possibles : "+string.Join(" · ",plan.OtherFish.Select(f=>$"{f.Name} {f.Probability:P2}"))+"\n":"")+
             (plan.AccessDescription.Length>0?$"{plan.AccessDescription} : {plan.AccessCostFc} FC\n":"")+
             $"Réussite supposée : {plan.SuccessRate:P0} · seuil FB : {plan.BreakEvenRate:P0}\n"+
             (plan.OmittedSpecies>0?$"{plan.OmittedSpecies} espèce(s) trop grandes non valorisées.\n":"")+
             (budget.BuyEnergy?"Énergie manquante achetée.":"Énergie disponible/régénérée, attente non estimée.")+
             (plan.CostFc>0?"\nLes FC ne sont pas récupérés dans le net FB.":"");
-        alternatives.Text=plans.Length>1?"Autres zones · net estimé\n"+string.Join("\n",plans.Skip(1).Take(3).Select(p=>$"{p.Name} · {p.NetLabel}"+(p.CostFc>0?$" − {p.CostFc} FC":""))):"";
-        species.Text=$"{plan.Zone.Fish.Length} espèce"+(plan.Zone.Fish.Length>1?"s":"");if(!fish.ItemsSource.Cast<FarmFishEntry>().Select(f=>(f.Fish.Id,f.Price?.Value,f.Probability)).SequenceEqual(plan.Zone.Fish.Select(f=>(f.Fish.Id,f.Price?.Value,f.Probability)))){fish.ItemsSource=plan.Zone.Fish;ApplyFishSort();}
+        alternatives.Text=plans.Length>1?"Alternatives selon l’objectif\n"+string.Join("\n",advice.Skip(1).Take(3).Select(a=>$"{a.Plan.Name} · {a.Plan.Bait.Name} · {a.Score?.ToString("N2")??"—"} {a.Unit}"+(a.Plan.CostFc>0?$" − {a.Plan.CostFc} FC":""))):"";
+        var recommended=(Objective.SelectedIndex>=4?selected.Missing:plan.Zone.Fish).Select(f=>f with{RevenueScale=plan.SuccessRate,ProbabilityKnown=Objective.SelectedIndex!=5,Price=Objective.SelectedIndex==5?model.Latest(f.Fish.Id,Variant.Shiny):f.Price}).ToArray();
+        species.Text=$"{recommended.Length} espèce(s)";
+        static object Key(FarmFishEntry f)=>(f.Fish.Id,f.Price?.Value,f.Price?.Variant,f.Probability,f.RevenueScale,f.ProbabilityKnown);
+        if(!fish.ItemsSource.Cast<FarmFishEntry>().Select(Key).SequenceEqual(recommended.Select(Key))){string? selectedId=(fish.SelectedItem as FarmFishEntry)?.Fish.Id;fish.ItemsSource=recommended;ApplyFishSort();fish.SelectedItem=recommended.FirstOrDefault(x=>x.Fish.Id==selectedId);}
+
+        if(Objective.SelectedIndex==5){expected.Text="—";expected.ToolTip="Taux Shiny inconnu";targetCaption.Text="Shiny manquants accessibles";breakdown.Text=$"Préparation : {plan.CostFb:N0} FB · {plan.CostFc:N0} FC séparés.\nAucun taux, rendement ou revenu Shiny déduit des probabilités Normal.\nMatériel et appâts compatibles ; stock de matériel personnel non documenté.";}
     }
+    private void RarityChanged(int stars,bool selected){if(changingRarities)return;if(selected)rarities.Add(stars);else rarities.Remove(stars);model.Store.Set("farm-rarities-v1",rarities.Order().ToArray());Reload();}
+    internal void SetRarities(int[] values){changingRarities=true;try{rarities.Clear();rarities.UnionWith(values.Where(r=>r is >=1 and <=5));for(int i=0;i<5;i++)rarityButtons[i].IsChecked=rarities.Contains(i+1);}finally{changingRarities=false;}model.Store.Set("farm-rarities-v1",rarities.Order().ToArray());Reload();}
     private void ApplyFishSort()
     {
         if(fishSort==null)return;var view=CollectionViewSource.GetDefaultView(fish.ItemsSource);if(view==null||!view.CanSort)return;
@@ -141,7 +210,7 @@ internal sealed class FarmView:UserControl
     {
         var count=Input(model.Store.Get("farm-casts",100).ToString());
         var currentLine=Select(new[]{"Ligne inconnue"}.Concat(Lengths.Select((cm,i)=>$"Niveau {i+1} · {cm} cm")));currentLine.SelectedIndex=Math.Clamp(model.Store.Get("farm-line-level",0),0,20);
-        var coins=new CheckBox{Content="Autoriser les achats en Fishcoins",IsChecked=model.Store.Get("farm-allow-fc",false)};
+        var coins=new CheckBox{Content="Autoriser les achats en Fishcoins",ToolTip="Les achats d’appâts et de cannes privilégient toujours les Fishbucks lorsqu’un prix en billets existe. Les Fishcoins restent autorisés pour les achats sans prix en Fishbucks et les accès payants.",IsChecked=model.Store.Get("farm-allow-fc",false)};
         var available=new CheckBox{Content="Poissons disponibles maintenant",IsChecked=nowOnly};
         var saved=model.Store.Get("farm-budget-v1",new FarmBudget(MaxFishcoins:50));
         var success=Input((saved.SuccessRate*100).ToString("0",CultureInfo.InvariantCulture));
@@ -167,8 +236,9 @@ internal sealed class FarmView:UserControl
         }catch(ArgumentException ex){error.Text=ex.Message;}},true),Button("Annuler",()=>dialog.Close())));
         dialog.ShowDialog();
     }
-    private void OpenFish(){if(fish.SelectedItem is FarmFishEntry entry)owner.OpenPage(entry.Name,new MarketFishView(owner,model,entry.Fish,Variant.Normal),true,900,900);}
+    private void OpenFish(){if(fish.SelectedItem is FarmFishEntry entry)owner.OpenPage(entry.Name,new MarketFishView(owner,model,entry.Fish,Objective.SelectedIndex==5?Variant.Shiny:Variant.Normal),true,900,900);}
     private async Task Synchronize(){sync.IsEnabled=false;notice.Visibility=Visibility.Collapsed;try{await model.UpdateMarket(new System.Windows.Interop.WindowInteropHelper(owner).Handle,force:true);model.Reload();}catch(Exception ex){model.Store.Log("farm-market-error",ex.ToString());notice.Text="Actualisation indisponible. Derniers prix conservés.";notice.Visibility=Visibility.Visible;}finally{sync.IsEnabled=true;Reload();}}
+    internal string LevelStatus=>status.Text;
     internal FarmZoneScore[] Ranking=>plans.Select(p=>p.Zone).ToArray();
     internal FarmPlan[] Plans=>plans;
     internal void SortFishByHeader(string member)=>SortFishColumn(fish.Columns.Single(c=>c.SortMemberPath==member));

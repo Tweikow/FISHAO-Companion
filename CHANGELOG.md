@@ -1,10 +1,66 @@
 # Journal
 
+## 1.0.52 — protection et consolidation, préparation locale (05/12/2026)
+- Sauvegardes SQLite vérifiées avant publication : fichier temporaire unique, intégrité, FK, schéma/JSON et empreinte ; nettoyage automatique suspendu.
+- Restauration coordonnée en maintenance, sauvegarde de sécurité, remplacement contrôlé, blocage après interruption et récupération explicite ; bases incompatibles refusées avant écriture.
+- Derniers prix indexés après Reload et reconstructions redondantes de l’Inventaire évitées ; historique de retour borné à seize vues. Bannière et géométries conservées.
+- Profilage et validation sur copies uniquement ; schéma v1 conservé. Aucun changement de capture, fermeture ou contrôleur QTE, aucune installation personnelle.
+- Guide : docs/DATA_SAFETY.md ; résultats et limites : docs/PHASE0BIS_CONSOLIDATION.md et TEST_REPORT.md.
+
+## Non livré — audit phase 0 du 05/12/2026
+- Nettoyage automatique des sauvegardes suspendu dans les sources ; l’ancien nombre conservé ne constitue pas un consentement, interface explicite.
+- Audit du projet, références mesurées sur copies, tests de sauvegarde et proposition SQLite sans migration ; bannière conservée, Profil prévu séparément.
+- 2 658 tests réussis, DDL proposé contrôlé sur copie ; défaut FK de restauration reproduit et limites documentées dans docs/PHASE0_AUDIT.md. Aucun paquet ni installation personnelle.
+
+## 1.0.51 — ventes et étude QTE (04/12/2026)
+- Confirmations de vente spatialement isolées, suffixes/pluriels conservateurs, noms multilignes et lectures contrastées réutilisées ; image du clic fermant la confirmation prise en compte.
+- Ventes à vérifier : texte reconnu, images privées bornées, correction explicite espèce/variante/quantité avec le même identifiant transactionnel.
+- Étude QTE reproductible ajoutée aux tests ; candidat avec hystérésis non déployé, contrôleur actuel conservé. Fermeture des prises et schéma SQLite inchangés.
+- Paquet préparé sans installation personnelle ; preuves et limites : docs/SALES_QTE_STABILITY.md et TEST_REPORT.md.
+
+## 1.0.48 — filtres Normal et Shiny du FishDex (04/12/2026)
+- Collection Tous / Débloqués / Manquants et variante Toutes / Normal / Shiny combinables par boutons segmentés.
+- Colonnes, progression et manquants de zone adaptés à la variante ; progression globale clairement séparée, variantes indisponibles exclues.
+- Résultats actualisés après validation/capture, zones vides masquées, filtres et état développé/replié conservés ; liste observable et ancrage du défilement.
+- Aucun changement des preuves, de SQLite, de l’OCR, de la capture ou de l’Auto-QTE. Paquet préparé sans installation automatique.
+
+## 1.0.47 — bassins Club area dans le Marché (04/12/2026)
+- Deux filtres distincts : Club area (Fresh water pond) et Club area (Salt water pond), en conservant Club area pour l’ensemble.
+- Appartenance exacte aux bassins, recherche/appâts et variantes Normal/Shiny combinables ; aucun changement des prix ou quantités.
+
+## 1.0.46 — Notification FishDex sous l’overlay (04/12/2026)
+- Carte de découverte compacte sous le bord inférieur de l’overlay, avec espacement de 8 DIP ; ne masque plus les poissons ni les compteurs.
+- Fond, bordure et typographie cohérents avec l’overlay ; Normal cyan, Shiny or, nom distinct du titre et de la variante.
+- Surface native possédée, traversante et sans activation ; suit déplacement/masquage sans agrandir l’overlay ni modifier les géométries enregistrées. Masquée s’il manque de la place sous l’overlay.
+- Durée et option de notifications conservées ; aucun changement de collection, de capture ou d’Auto-QTE.
+
+## 1.0.45 — FishDex (04/12/2026, préparation sans installation)
+- Collection Normal/Shiny persistante indépendante du stock ; initialisation depuis les seules preuves personnelles fiables, sans migration SQLite.
+- Onglet FishDex par zones/sous-zones, compteurs dynamiques, recherche/filtres/tris, portraits et derniers déblocages.
+- Déclarations manuelles synchronisées avec les fiches Marché ; conservation des captures confirmées et navigation par identifiant/variante.
+- Déblocages après validation des captures existantes, notifications discrètes désactivables ; acquisition, fermeture et Auto-QTE préservés.
+- Sauvegarde/restauration SQLite et export personnel incluent la collection. Détails et limites : docs/FISHDEX.md.
+
+
+## 1.0.44 — Marché, Inventaire, ventes et Farm — 04 décembre 2026
+- Pourcentage officiel sous le prix, informations de pêche compactes et non dupliquées.
+- Inventaire : min/moy/max de période triables, portraits, dégradé de niveau historique et infobulles structurées construites au survol.
+- Ventes : tolérance aux images temporairement incertaines, limites indépendantes des lignes, désaccord de prix laissé inconnu, nombres groupés stricts et revue manuelle durable/idempotente.
+- Farm : sélection réelle 1–5 étoiles, probabilités de 615 espèces, net ciblé distinct du potentiel des autres captures et coûts de tous les lancers conservés.
+- Aucun schéma SQLite modifié. Auto-QTE/capture préservés. Paquet initialement préparé sans installation, puis installation personnelle et relance effectuées sur nouvelle demande après nouveaux contrôles, cycle isolé et sauvegarde fraîche ; fiabilité réelle des ventes encore à mesurer. Rapport : docs/MARKET_INVENTORY_FARM.md.
+
+
+## 1.0.43 — Marché compact et fiches financières — 04 décembre 2026
+- Liste cohérente avec l’Inventaire : lignes 43 DIP, sparklines, variante, variation publiée, quantité possédée et valeur estimée du stock.
+- Fiche compacte : prix principal, statistiques de période synchronisées, position factuelle, stock par variante et retour ciblé vers l’Inventaire.
+- Filtres rapides et tris supplémentaires ; lieux/appâts et relevés conservés dans les détails. Cache de présentation borné, aucun schéma SQLite modifié.
+- Rapport : docs/MARKET_ERGONOMICS.md. Version installée localement après validation du paquet et sauvegarde ; données et réglages préservés. Autorisation permanente de mise à jour locale dès qu’une version est prête et vérifiée, enregistrée dans AGENTS.md.
+
 ## 1.0.42 — Historique des prix dans l’inventaire — 04 décembre 2026
 - Sparklines légères, périodes globales 7/30/90 jours/tout, infobulles et tri par variation de période ; prix et pourcentage publiés conservés.
 - Accès direct à la fiche Marché par identifiant et variante ; filtres bloquants neutralisés, navigation dans le même overlay.
 - Indexation groupée des historiques, virtualisation/recyclage, aucune migration ni requête réseau par ligne.
-- Rapport : docs/INVENTORY_MARKET.md ; preuves et limites : TEST_REPORT.md. Version préparée localement, installation personnelle conservée.
+- Rapport : docs/INVENTORY_MARKET.md ; preuves et limites : TEST_REPORT.md. Version installée localement à la demande après validation du paquet et sauvegarde ; données et réglages préservés.
 
 ## 1.0.41 — Première image sauvegardée et fermeture — 04 décembre 2026
 - Validation visuelle légère, première image qualifiée scellée et écriture initiale rapide compatible ; fermeture après sauvegarde sans attendre OCR, compression finale ou images supplémentaires systématiques.
@@ -263,3 +319,24 @@ Composant : OverlayWindow.BackgroundOpacity.cs. Validation : 151 contrôles UI s
 - Règles .gitignore précisées, .gitattributes ajouté et procédure GitHub Desktop documentée.
 - Instructions Codex renforcées ; version 1.0.34 et comportement applicatif conservés.
 - Aucun commit, push, dépôt distant ou nouveau paquet de livraison créé.
+
+
+## 1.0.49 — Niveau du joueur vérifié à l’ouverture de Farm (04/12/2026)
+
+- Vérification asynchrone bornée du bandeau du jeu à chaque ouverture/retour de Farm, y compris quand l’overlay est actif et laisse la région visible ; lecteur OCR existant agrandi à droite.
+- Consensus frais, refus des baisses/sauts suspects et annulation des lectures obsolètes ; conservation du profil en cas d’échec et statut compact explicite.
+- Recommandations intégralement recalculées avec le niveau confirmé ; options/raretés conservées, aucune actualisation réseau supplémentaire. Détails et limites : docs/FARM_LEVEL.md.
+- Paquet préparé uniquement ; installation personnelle, Auto-QTE, capture du poisson et schéma SQLite préservés.
+
+## 1.0.50 — Farm privilégie les billets (04/12/2026)
+
+Les appâts et cannes achetables dans les deux monnaies sont chiffrés en Fishbucks, même si les achats Fishcoins sont autorisés. Les FC restent possibles pour les achats sans prix FB et les accès payants, selon les budgets existants. L’option FC précise cette priorité dans son infobulle. Calcul du net et classement cohérents avec les coûts FB retenus ; aucun achat en jeu généré.
+
+## 1.0.53 — phase 1 sur copies isolées
+Journal transactionnel et annulations compensatoires pour profils v2, migrateur explicite sur copie avec solde initial, synchronisation complète/partielle et historique. Journal intégré à l’Inventaire, suggestions OCR dans la revue des ventes, gestion et protection des sauvegardes avec aperçu de rétention sans suppression. Aucun profil existant migré automatiquement ; bannière et Auto-QTE conservés.
+
+## 1.0.54 — Statistiques, sessions et finances
+Onglet interne Statistiques avec sept sections et filtres, historique/comparaison de sessions, correction/fusion/séparation tracées. Sessions v2 démarrées sur activité de pêche validée et clôture par inactivité ; temps actif inconnu sans preuve, distinct des durées déclarées et estimées. Comptabilité FB/FC manuelle et observée, allocations et contre-écritures, sans doublage des anciennes Sales et des lots. Graphiques WPF et projections réutilisables. Aucune migration automatique, installation personnelle ou modification de la bannière.
+
+## 1.0.55 — Farm, accueil et échecs
+Six objectifs Farm avec comparaisons personnelles, complétion Normal/Shiny distincte et probabilités manquantes explicites. Nouvelle navigation par huit cartes sous la bannière personnalisée, poignée centrale et états persistés séparément. Échecs THE FISH ESCAPED observés passivement et enregistrés sans stock/revenu ; fermeture ciblée validée en simulation uniquement, non déployée sur le jeu. Aucun profil personnel migré ou installé.

@@ -2,6 +2,42 @@
 
 Application Windows personnelle en français pour **fishao.net uniquement**. Le cahier des charges est conservé dans `docs/SPECIFICATION.md`. Lire `AI_INDEX.md` avant toute modification.
 
+## Phase 3 — 1.0.55
+- Lire docs/PHASE3.md. Nouvelle référence d’accueil : bannière personnalisée conservée, poignée et huit cartes en dessous ; remplace la barre/menu principal antérieurs. Géométrie compacte, navigation et pages indépendantes. Profil/Guides restent des destinations explicites futures.
+- FarmObjectives réutilise FarmPlanner et Core.Statistics ; aucune probabilité Shiny fabriquée, aucune renormalisation, aucun taux horaire sans cadence justifiée.
+- Échecs : observateur opportuniste sur images existantes, Attempts idempotents, coûts inconnus et aucun stock/FishDex/revenu ajouté. Échap validé uniquement avec émetteur simulé ; aucun déploiement natif ou essai de jeu autorisé. Aucune installation/migration/restauration personnelle ni suppression des copies privées.
+
+## Phase 2 — 05/12/2026
+- Lire docs/PHASE2.md. Sessions/finances sur copies v2 uniquement ; aucune table/migration supplémentaire, profil personnel et installation exclus. Aucun changement de bannière, capture/fermeture, QTE, calibration ou géométrie personnelle.
+- Core.Statistics est la projection commune ; ne pas sommer Sales unitaires et lots financiers, confondre estimations et flux confirmés, ni calculer des taux sur une durée/couverture inconnue. StockEventPredicate exclut les écritures uniquement financières de InventoryRevision. Corrections de sessions par associations tracées, sans modifier les captures originales.
+
+## Consolidation 1.0.52 — phase 0 bis
+- Lire docs/PHASE0BIS_CONSOLIDATION.md et docs/DATA_SAFETY.md. Schéma v1 uniquement ; DDL v2 proposé/testé, non activé.
+- Sauvegardes vérifiées avant publication ; garde avant écriture ; restauration en maintenance, fichiers de récupération conservés et reprise explicite. Ne pas supprimer un marqueur pour forcer le démarrage.
+- Après restauration UI, fermer sans réécrire les anciennes géométries ; choix QTE conservé en maintenance sans activation. Aucun changement du contrôleur de production.
+- Paquet local seulement, aucune installation/migration/restauration personnelle ni collecte de jeu autorisée par cette demande. Nettoyage toujours suspendu. Rapports privés .tools/phase0bis-* et TestResults/phase0bis exclus des livraisons.
+
+## Phase 1 — 05/12/2026
+- Lire docs/PHASE1.md. Migrateur v2 explicite sur copies seulement ; aucun démarrage normal ne migre. Profil personnel, installation, bannière, QTE et capture/fermeture exclus des changements de cette demande.
+- Stock v2 : BeginStockTransaction, JournalChanges / ReconcileInventory / CompensateEvent ; ne jamais écrire Held sans journal dans la même transaction. Préserver les événements, les identifiants, les prix inconnus et la séparation Normal/Shiny. Aucune suppression de sauvegarde ; consentement limité aux aperçus.
+
+## Programme d’évolution — phase 0, 05/12/2026
+- Lire docs/EVOLUTION_PROGRAMME.md, docs/PHASE0_AUDIT.md et docs/PHASE0_SQLITE.md. Bannière de pêche impérativement conservée ; maquette A réservée à Profil interne. Aucun changement de géométrie personnelle.
+- Demande actuelle : aucun jeu, installation, restauration personnelle, suppression de sauvegarde, migration personnelle ou changement du contrôleur QTE. Les règles antérieures d’installation automatique ne s’appliquent pas à cette demande.
+- Nettoyage automatique suspendu dans les sources ; RetainBackups est volontairement non destructif. Le nombre de sauvegardes n’est pas un consentement. Ne pas réactiver avant aperçu, protection individuelle/âge et autorisation explicite. Installation 1.0.50 conservée : ce correctif n’y est pas déployé.
+- DDL uniquement proposé, testé sur copies, pas raccordé à Store.Migrate. Défaut FK de Backup/Restore reproduit sur copie ; phase 0 partiellement validée et réserves dans l’audit. Données et rapports privés .tools/phase0-* et TestResults/phase0* exclus des livraisons.
+
+## Ventes / étude QTE 1.0.51 — 04/12/2026
+- Lire docs/SALES_QTE_STABILITY.md. Préparer le paquet sans installation personnelle pour cette demande. Ne pas corriger rétroactivement Longhorn : quantité et cause exacte du clic Sell historique non prouvées.
+- Confirmation locale et nom canonique exact ; deux preuves fraîches, quantité finale au clic Ok et transaction idempotente conservées. Revue corrigée explicitement : même identifiant, prix inconnu si identité/variante changée.
+- Images des candidats non résolus : archive privée sale-review, 128 fichiers / 64 Mio, aucune éviction ; ne pas distribuer. Conserver le texte même après une erreur ultérieure. Aucun nouveau balayage permanent sur le chemin d’acquisition des prises.
+- QTE : référence 1.0.39 conservée en production ; candidat avec hystérésis limité aux tests (messages et inversions augmentés). Ne pas supprimer la resynchronisation manuelle sans preuve de non-régression.
+
+## Mises à jour locales — autorisation permanente du 04/12/2026
+- L’utilisateur demande de toujours mettre à jour son overlay dès qu’une version est prête et vérifiée : compiler, exécuter les contrôles requis et vérifier le paquet, puis installer et relancer localement sans redemander de confirmation.
+- Avant installation : fermeture normale, sauvegarde cohérente fraîche des données/réglages/calibrations et de la version précédente. Après installation et relance : vérifier version/empreinte, fonctionnement et conservation des données et réglages ; documenter les preuves et limites.
+- Cette autorisation remplace les anciennes demandes d’accord préalable pour l’installation personnelle. Une instruction ultérieure explicite de ne pas installer reste prioritaire. Elle n’autorise aucun commit, push ni publication distante et ne change pas les limites des actions de jeu.
+
 ## Architecture et technologies
 - C# / .NET 10 LTS, WPF, MVVM ; moteur métier indépendant dans Core, SQLite et sources publiques dans Infrastructure, interface dans App, tests xUnit.
 - SDK local : `.tools/dotnet/dotnet.exe`. Ne pas versionner `.tools`, bin, obj ni les données personnelles.
@@ -115,3 +151,20 @@ Les scripts `scripts/build.ps1`, `scripts/test.ps1`, `scripts/publish.ps1` sont 
 - Prix communs à Workspace ; PriceHistory centralise 7/30/90 jours/tout et la sélection quotidienne. Ne pas confondre PublishedChange (% marché) et la variation des extrémités de la période. Aucun jour manquant rempli, un seul relevé ≠ stabilité.
 - Navigation InventoryView → MarketView.OpenFish par FishId/Variant, filtre bloquant neutralisé, fiche dans le même overlay. Garder les sélections et les autres actions de l’inventaire.
 - Sparklines légères, lignes/colonnes virtualisées, recyclage, largeurs minimales avec défilement horizontal. Rapport et banc isolé : docs/INVENTORY_MARKET.md ; diagnostic --inventory-market-checks --report avec services désactivés.
+
+
+## Marché / fiches — 1.0.43
+- MarketCatalogue projette stock Held et PriceTrend par variante ; MarketFinance fournit statistiques de période et estimation à quantité actuelle constante, jamais un bénéfice réalisé. Captures suivies hors InventorySnapshot, filtrées par variante.
+- MarketView conserve recherche/zone/appât/tri et détails secondaires ; cache borné variante/période invalidé par snapshots Workspace et date UTC. Sélection sombre locale, sans modifier les ressources globales.
+- Retour fiche → InventoryView.FocusFish par FishId/Variant ; filtre ciblé effaçable. Rapport docs/MARKET_ERGONOMICS.md ; diagnostic isolé --inventory-market-checks --market-redesign --report.
+
+## Marché / Inventaire / Farm 1.0.44 — 04/12/2026
+- Lire docs/MARKET_INVENTORY_FARM.md pour cette évolution. La préparation initiale excluait l’installation. Nouvelle instruction utilisateur du 04/12/2026 (« Fait t’es test et met à jour ») : exécuter les contrôles puis installer et relancer personnellement la 1.0.44 après sauvegarde fraîche vérifiée ; cette instruction remplace la restriction initiale de cette évolution. 1.0.44 installée et relancée, preuves finales dans TEST_REPORT.md et TestResults/mif144-updated-delivery.json.
+- FarmPlanner : raretés choisies valorisées séparément, probabilités et coûts de tous les lancers conservés ; OtherFish/PotentialNet ne supposent aucune vente. Snapshot public 615 espèces ; déblocages individuels exclus. Ne pas arrondir les probabilités rares à zéro.
+- Ventes : JohnSaleTracker conserve l’attente sur incertitude temporaire jusqu’à échéance, sans réduire les deux preuves de réussite. Revue UnresolvedManualSale dans Settings et confirmation manuelle idempotente ; un redémarrage ne déduit rien. Ne pas présenter les trois références OCR comme un nouveau taux réel.
+
+## FishDex 1.0.45 — demande du 04/12/2026
+- Lire docs/FISHDEX.md. Preuves par référence dans Settings existante, état unique FishId/Variant, aucune migration de schéma autorisée ni nécessaire. Captures/ventes/manuels distincts ; retrait manuel ne supprime pas une preuve indépendante. Date d'importation ≠ première capture.
+- Workspace met à jour après validation métier ; ne rien ajouter à l'acquisition, l'OCR ni la fermeture. Cache invalidé après restauration ou déclaration manuelle. Ne pas modifier Auto-QTE.
+- Référentiel dynamique ; Shiny uniquement documenté ou prouvé. Décomposer les listes publiées de sous-zones sans dupliquer les compteurs globaux. Réutiliser portraits et navigation intégrée, liste virtualisée.
+- Demande explicitement limitée à préparer le paquet : ne pas installer personnellement la 1.0.45 sans nouvelle autorisation. La 1.0.44 personnelle reste conservée. Diagnostic isolé --fishdex-checks --report ; jeux/services désactivés, copie de sauvegarde seulement pour les mesures personnelles.

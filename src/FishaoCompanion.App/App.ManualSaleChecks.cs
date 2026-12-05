@@ -25,9 +25,14 @@ public partial class App
             int input=Array.IndexOf(args,"--images");
             if(input>=0)foreach(string path in args.Skip(input+1).Take(3)){
                 var bitmap=new BitmapImage();bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;bitmap.UriSource=new Uri(Path.GetFullPath(path));bitmap.EndInit();
-                var converted=new FormatConvertedBitmap(bitmap,PixelFormats.Bgra32,null,0);var pixels=new byte[converted.PixelWidth*converted.PixelHeight*4];converted.CopyPixels(pixels,converted.PixelWidth*4,0);
-                var passes=new List<object>();var screen=await ManualSaleVisualReader.Read(InventoryVisualReader.Engine(),new(pixels,converted.PixelWidth,converted.PixelHeight),fish,(pass,words)=>passes.Add(new{Pass=pass,Words=words}));
-                images.Add(new{File=Path.GetFileName(path),Screen=screen,Passes=passes});
+                BitmapSource source=bitmap;
+                int cropIndex=Array.IndexOf(args,"--image-region");if(cropIndex>=0){var c=args[cropIndex+1].Split(',').Select(int.Parse).ToArray();source=new CroppedBitmap(source,new Int32Rect(c[0],c[1],c[2],c[3]));}
+                int scaleIndex=Array.IndexOf(args,"--image-scale");if(scaleIndex>=0){double scale=double.Parse(args[scaleIndex+1],System.Globalization.CultureInfo.InvariantCulture);source=new TransformedBitmap(source,new ScaleTransform(scale,scale));}
+                var converted=new FormatConvertedBitmap(source,PixelFormats.Bgra32,null,0);var pixels=new byte[converted.PixelWidth*converted.PixelHeight*4];converted.CopyPixels(pixels,converted.PixelWidth*4,0);
+                var passes=new List<object>();var watch=System.Diagnostics.Stopwatch.StartNew();var screen=await ManualSaleVisualReader.Read(InventoryVisualReader.Engine(),new(pixels,converted.PixelWidth,converted.PixelHeight),fish,(pass,words)=>passes.Add(new{Pass=pass,Words=words}));
+                images.Add(new{File=Path.GetFileName(path),Screen=screen,Passes=passes,ProcessingMs=watch.Elapsed.TotalMilliseconds});
+                int expectedIndex=Array.IndexOf(args,"--expect-fish");
+                if(expectedIndex>=0&&(screen.Kind!=JohnScreenKind.Success||screen.SuccessFishId!=fish.Single(f=>f.Name==args[expectedIndex+1]).Id))throw new InvalidOperationException("Confirmation fournie non reconnue.");
                 screens.Add(screen);
             }
             object? reference=null;

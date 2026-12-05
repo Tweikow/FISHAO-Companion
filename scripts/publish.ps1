@@ -1,13 +1,20 @@
+﻿param([string]$OutputDirectory="")
 . "$PSScriptRoot/env.ps1"
-& $script:dotnet publish "$projectRoot/src/FishaoCompanion.App" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -m:1 -o "$projectRoot/dist"
+$publishDirectory = if ($OutputDirectory) { [System.IO.Path]::GetFullPath($OutputDirectory) } else { Join-Path $projectRoot 'dist' }
+& $script:dotnet publish "$projectRoot/src/FishaoCompanion.App" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false "-p:PathMap=$projectRoot=/_/src" -m:1 -o $publishDirectory
 if ($LASTEXITCODE -ne 0) { throw 'Publication échouée.' }
-$documentation = Join-Path $projectRoot 'dist/docs'
+$documentation = Join-Path $publishDirectory 'docs'
 New-Item -ItemType Directory -Force $documentation | Out-Null
-Get-ChildItem -LiteralPath $projectRoot -Filter '*.md' -File | Copy-Item -Destination $documentation -Force
+foreach ($name in @('README.md','USER_GUIDE.md','CHANGELOG.md')) { Copy-Item -LiteralPath (Join-Path $projectRoot $name) -Destination $documentation -Force }
 Copy-Item -LiteralPath "$projectRoot/docs/SPECIFICATION.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/DATA_SAFETY.md" -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/CAPTURE_QTE.md", "$projectRoot/docs/QTE_RELIABILITY.md", "$projectRoot/docs/CAPTURE_PERFORMANCE.md", "$projectRoot/docs/CAPTURE_READINESS.md" -Destination $documentation -Force
-Copy-Item -LiteralPath "$projectRoot/docs/INVENTORY_MARKET.md" -Destination $documentation -Force
-$licenseDirectory = Join-Path $projectRoot 'dist/licenses'
+Copy-Item -LiteralPath "$projectRoot/docs/INVENTORY_MARKET.md", "$projectRoot/docs/MARKET_ERGONOMICS.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/MARKET_INVENTORY_FARM.md", "$projectRoot/docs/MANUAL_SALES.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/FISHDEX.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/FARM_LEVEL.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/SALES_QTE_STABILITY.md" -Destination $documentation -Force
+$licenseDirectory = Join-Path $publishDirectory 'licenses'
 New-Item -ItemType Directory -Force $licenseDirectory | Out-Null
 if (Test-Path -LiteralPath "$projectRoot/assets/licenses") { Get-ChildItem -LiteralPath "$projectRoot/assets/licenses" -File | Copy-Item -Destination $licenseDirectory -Force }
 $assetsPath = Join-Path $projectRoot 'src/FishaoCompanion.App/obj/project.assets.json'
@@ -23,5 +30,5 @@ foreach ($entry in $dependencyGraph.libraries.GetEnumerator()) {
 }
 $runtimeNotices = Join-Path $projectRoot '.tools/dotnet/ThirdPartyNotices.txt'
 if (Test-Path -LiteralPath $runtimeNotices) { Copy-Item -LiteralPath $runtimeNotices -Destination "$licenseDirectory/dotnet-ThirdPartyNotices.txt" -Force }
-$files = @('FishaoCompanion.exe','assets','docs','licenses') | ForEach-Object { Join-Path "$projectRoot/dist" $_ }
-Compress-Archive -Path $files -DestinationPath "$projectRoot/dist/FishaoCompanion-Windows-x64.zip" -Force
+$files = @('FishaoCompanion.exe','assets','docs','licenses') | ForEach-Object { Join-Path $publishDirectory $_ }
+Compress-Archive -Path $files -DestinationPath (Join-Path $publishDirectory 'FishaoCompanion-Windows-x64.zip') -Force

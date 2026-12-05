@@ -16,6 +16,12 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException+=OnUnhandled;
         try {
             string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FishaoCompanion");
+            if(e.Args.Contains("--phase3-checks")){await Phase3Checks(e.Args);return;}
+            if(e.Args.Contains("--phase2-checks")){await Phase2Checks(e.Args);return;}
+            if(e.Args.Contains("--phase1-checks")){await Phase1Checks(e.Args);return;}
+            if(e.Args.Contains("--phase1-migrate-copy")){MigratePhase1Copy(e.Args);return;}
+            if(e.Args.Contains("--phase0bis-profile")){await ConsolidationProfile(e.Args);return;}
+            if(e.Args.Contains("--phase0-audit-checks")){await Phase0AuditChecks(e.Args);return;}
             if(e.Args.Contains("--capture-transition-analyze")){await CaptureTransitionAnalyze(e.Args);return;}
             if(e.Args.Contains("--capture-transition-study")){await CaptureTransitionStudy(e.Args);return;}
             if(e.Args.Contains("--capture-live-check")){await CaptureLiveCheck(e.Args);return;}
@@ -24,6 +30,8 @@ public partial class App : System.Windows.Application
             if(e.Args.Contains("--qte-pipeline-checks")){await QtePipelineChecks(e.Args);return;}
             if(e.Args.Contains("--qte-live-check")){await QteLiveCheck(e.Args);return;}
             if(e.Args.Contains("--qte-series")){await QteSeries(e.Args);return;}
+            if(e.Args.Contains("--farm-level-checks")){await FarmLevelChecks(e.Args);return;}
+            if(e.Args.Contains("--fishdex-checks")){await FishDexChecks(e.Args);return;}
             if(e.Args.Contains("--inventory-market-checks")){await InventoryMarketChecks(e.Args);return;}
             if(e.Args.Contains("--manual-sale-checks")){await ManualSaleChecks(e.Args);return;}
             if(e.Args.Contains("--smoke-test")){SmokeTest(e.Args);Shutdown();return;}
@@ -129,9 +137,10 @@ public partial class App : System.Windows.Application
                 var seed=Path.Combine(AppContext.BaseDirectory,"assets","seed.json");
                 if(File.Exists(seed)){store.Backup();store.Import(Exchange.ReadJson(seed));store.Set("seed-imported",true);store.Set("seed-revision",3);}
             }
-            store.Backup();store.RetainBackups(store.Get("backup-retention",14));
+            // Backup creation never implies permission to delete older backups.
+            store.Backup();
             var workspace=new Workspace(store);
-            var overlay=new OverlayWindow(workspace,!e.Args.Contains("--overlay-preview")&&!e.Args.Contains("--inventory-preview")&&!e.Args.Contains("--market-preview")&&!e.Args.Contains("--farm-preview")&&!e.Args.Contains("--settings-preview")&&!e.Args.Contains("--overlay-ui-test")&&!e.Args.Contains("--market-browser-test"));MainWindow=overlay;
+            var overlay=new OverlayWindow(workspace,!e.Args.Contains("--maintenance")&&!e.Args.Contains("--overlay-preview")&&!e.Args.Contains("--inventory-preview")&&!e.Args.Contains("--market-preview")&&!e.Args.Contains("--farm-preview")&&!e.Args.Contains("--settings-preview")&&!e.Args.Contains("--overlay-ui-test")&&!e.Args.Contains("--market-browser-test"));MainWindow=overlay;
             if(e.Args.Contains("--settings-preview"))overlay.Loaded+=(_,_)=>overlay.OpenPlayerSettings();
             if(e.Args.Contains("--inventory-preview"))overlay.Loaded+=(_,_)=>overlay.OpenInventoryPanel();
             if(e.Args.Contains("--farm-preview")||e.Args.Contains("--farm"))overlay.Loaded+=(_,_)=>overlay.OpenFarmPanel();

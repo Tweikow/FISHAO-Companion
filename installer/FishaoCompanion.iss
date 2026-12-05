@@ -50,10 +50,13 @@ Source: "{#ReleaseDir}\assets\*"; DestDir: "{app}\assets"; Flags: ignoreversion 
 Source: "{#ReleaseDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "LISEZ-MOI.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\USER_GUIDE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\DATA_SAFETY.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\CAPTURE_QTE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\QTE_RELIABILITY.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\CAPTURE_PERFORMANCE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\INVENTORY_MARKET.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\MARKET_ERGONOMICS.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\FISHDEX.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\OVERLAY_GUIDE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\KNOWN_LIMITATIONS.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\DATA_SOURCES.md"; DestDir: "{app}\docs"; Flags: ignoreversion

@@ -60,3 +60,6 @@ La page Inventaire peut rester ouverte : après vente validée, elle est actuali
 
 
 Correctif 1.0.36 livré et installé le 03/12/2026 après 61 tests ciblés, 20 contrôles UI du paquet, un essai réel depuis l’inventaire ouvert et validation de l’installateur isolé. Données personnelles actuelles et paramètres préservés, aucune restauration d’un ancien stock de test.
+
+## Évolution 1.0.44 — 04/12/2026
+Les règles historiques ci-dessus sont complétées par [le nouvel audit](MARKET_INVENTORY_FARM.md) : attente bornée lors d’une image temporairement incertaine, liste de transition avant la quantité, limite au titre suivant pour chaque ligne, prix contradictoire inconnu et chiffres groupés stricts. La revue durable des seuls candidats à identité/quantité lues ne rejoue jamais automatiquement une vente : elle exige une confirmation dans l’Inventaire. Les erreurs plus précoces restent signalées et invitent à synchroniser. Pas de nouvelle archive d’images ni preuve de gain de taux réel. Deux preuves de réussite, focus/géométrie et transaction idempotente restent obligatoires pour une déduction automatique.

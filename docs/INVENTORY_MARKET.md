@@ -25,7 +25,7 @@ L’actualisation réseau reste `Workspace.UpdateMarket` → `WikiSync.SyncMarke
 
 Aucun changement de schéma, migration, nouvelle table, duplication des prix ni dépendance externe. Seul un réglage de période utilise le système Settings existant. Aucune modification du code OCR, capture ou Auto-QTE ; une entrée de diagnostic isolé est ajoutée au démarrage avant les services. Le profil de contrôle crée ses données synthétiques dans `.tools` et construit l’overlay avec `startServices=false`. Aucun jeu n’est piloté.
 
-Sauvegarde des sources et copie SQLite par sauvegarde en ligne depuis une connexion personnelle en lecture seule : `.tools/inventory-history-backup-20261204-070704`, intégrité `ok`. La version 1.0.42 est préparée localement ; installation personnelle inchangée. Aucun commit, push ni publication distante.
+Sauvegarde des sources et copie SQLite par sauvegarde en ligne depuis une connexion personnelle en lecture seule : `.tools/inventory-history-backup-20261204-070704`, intégrité `ok`. La version 1.0.42 a d’abord été préparée sans installation, puis installée à la demande explicite suivante (voir bilan final ci-dessous). Aucun commit, push ni publication distante.
 
 ## Fichiers
 
@@ -78,4 +78,21 @@ Le calcul des lignes est environ 81 % plus court sur cet essai. Défilement moye
 
 ### Limites restantes
 
-Pas de validation matérielle à d’autres DPI, de parcours de toutes les interfaces, ni de mesure des FPS ou allocations. Les fenêtres étroites requièrent un défilement horizontal. Il n’existe pas de chargement asynchrone par ligne : les vues projettent le snapshot mémoire déjà chargé ; une actualisation distante conserve les derniers relevés jusqu’à Reload. Aucune valeur provisoire n’est fabriquée. Les historiques réels peuvent ne contenir qu’une journée : ce cas reste explicitement insuffisant pour une évolution. Pas d’installation ni de publication ; exécutable de compilation locale seulement.
+Pas de validation matérielle à d’autres DPI, de parcours de toutes les interfaces, ni de mesure des FPS ou allocations. Les fenêtres étroites requièrent un défilement horizontal. Il n’existe pas de chargement asynchrone par ligne : les vues projettent le snapshot mémoire déjà chargé ; une actualisation distante conserve les derniers relevés jusqu’à Reload. Aucune valeur provisoire n’est fabriquée. Les historiques réels peuvent ne contenir qu’une journée : ce cas reste explicitement insuffisant pour une évolution. Installation locale effectuée ensuite à la demande explicite ; aucune publication distante.
+
+
+## Installation locale demandée ensuite — 04/12/2026, 07 h 28 Europe/Paris
+
+L’utilisateur a explicitement demandé de mettre à jour l’overlay. Publication autonome 1.0.42 réussie ; `scripts/publish.ps1` et l’installateur incluent maintenant `docs/INVENTORY_MARKET.md`. Le paquet autonome passe les 657 assertions WPF (`TestResults/inventory-market-package-checks.json`). Son banc complémentaire mesure 23,36 ms de construction, 375,09 ms d’ouverture et 36,57 ms de défilement moyen, maximum 49,27 ms : valeurs variables selon la charge/contexte, pas de garantie FPS déduite des mesures antérieures.
+
+### Vérification de l’installateur
+
+Identité de test absente au contrôle préalable : cycle `scripts/test-installer.ps1 -TestBuild` exécuté sans toucher à l’identité personnelle. Installation, mise à niveau, charge utile identique, absence de données personnelles, démarrage/persistance/restauration, désinstallation, fichier utilisateur conservé et absence de raccourcis : tous réussis (`TestResults/inventory-market-installer-validation.json`). Aucune identité de test préexistante supprimée.
+
+### Installation et conservation
+
+Ancienne version personnelle 1.0.39 arrêtée normalement. Sauvegarde SQLite cohérente fraîche et fichiers privés vérifiés, avec copie de l’ancien dossier installé : `.tools/private-backups/inventory-market-install-20261204-072759`. Intégrité `ok`, 14 tables, 67 réglages, 366 fichiers privés sauvegardés. Mise à jour locale silencieuse 1.0.42 puis relance normale ; processus répondant et fenêtre présente.
+
+EXE installé 1.0.42.0 identique par SHA-256 au paquet : `BB72740DB7A16C13D1DF1A716E8D108D4B351B1DDA4222AAC39C6575AC7B2712`. Toutes les tables et tous les réglages sont identiques à la sauvegarde, avant et après relance ; Auto-QTE conserve `true`. Aucune restauration d’ancien profil, aucun stock réécrit pour le test, aucune entrée de jeu de test envoyée.
+
+Preuves : `TestResults/inventory-market-personal-install.json`, `inventory-market-personal-preservation.json`, `inventory-market-after-launch.json`, `inventory-market-running.json`. Setup conservé : `dist/FishaoCompanion-Setup-1.0.42-Windows-x64.exe` (SHA-256 `776EF34090F3B07379E0AE696B9ACC761F31B8D46D58ED378F4D282A7783B68D`). Les limitations NU1900 et DPI des contrôles précédents restent applicables. Aucun commit, push ni publication distante.

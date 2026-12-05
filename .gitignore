@@ -65,3 +65,8 @@ appsettings.Local.json
 
 # Les sources tools/, assets/, installer/, scripts/ et tests/ restent suivables.
 # Aucun filtre global sur PNG/JPG, EXE, DLL ou ZIP : ressources examinées par chemin.
+# Rapport local contenant des captures fournies par le joueur (non distribuable).
+/outputs/Rapport-Marche-Inventaire-Farm-1.0.44.html
+
+# Galerie FishDex locale et mesures du profil non distribuées.
+/outputs/Rapport-FishDex-1.0.45.html

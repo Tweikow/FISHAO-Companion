@@ -29,8 +29,10 @@ internal static class ManualSaleVisualReader
             return words;
         }
         string Text(SaleWord[] l)=>string.Join(" ",l.Select(w=>w.Text));
-        var raw=await Pass(0);var gold=await Pass(1);
-        var headers=raw.Concat(gold).Where(l=>JohnSaleVisual.IsHeader(Text(l))).ToArray();
+        var raw=await Pass(0);
+        SaleWord[][]? gold=null;
+        var headers=raw.Where(l=>JohnSaleVisual.IsHeader(Text(l))).ToArray();
+        if(headers.Length==0){gold=await Pass(1);headers=gold.Where(l=>JohnSaleVisual.IsHeader(Text(l))).ToArray();}
         if(headers.Length==0)return new(JohnScreenKind.Other,[]);
         var body=raw.Where(l=>!JohnSaleVisual.IsHeader(Text(l))).Append(headers[0]).ToList();
         var screen=JohnSaleVisual.Parse(body,fish);
@@ -42,6 +44,14 @@ internal static class ManualSaleVisualReader
             return screen with{Quantity=number};
         }
         var dark=await Pass(2);
+        var darkScreen=JohnSaleVisual.Parse(dark.Where(l=>!JohnSaleVisual.IsHeader(Text(l))).Append(headers[0]).ToArray(),fish);
+        // A contrast pass can recover a success/quantity popup. Do not silently
+        // convert it back to a list just because the RGB pass was inconclusive.
+        if(darkScreen.Kind==JohnScreenKind.Success)return darkScreen;
+        if(darkScreen.Kind==JohnScreenKind.Quantity&&darkScreen.Input is {} darkInput){
+            int? number=await ReadNumber(engine,frame,darkInput,false,diagnostic);
+            return darkScreen with{Quantity=darkScreen.Quantity!=null&&darkScreen.Quantity!=number?null:number};
+        }
         // Dedicated contrast for the fixed Sell label. Never borrow numeric data from another row.
         var buttons=new List<SaleVisualButton>();
         foreach(var button in JohnSaleButtons.Find(frame.Bgra,frame.Width,frame.Height)){
@@ -51,7 +61,16 @@ internal static class ManualSaleVisualReader
         }
         var normal=JohnSaleVisual.Parse(body,fish,buttons);
         var contrast=JohnSaleVisual.Parse(dark.Where(l=>!JohnSaleVisual.IsHeader(Text(l))).Append(headers[0]).ToArray(),fish,buttons);
-        var rows=normal.Rows.Concat(contrast.Rows).GroupBy(r=>r.Sell).Where(g=>g.Select(r=>(r.FishId,r.Variant,r.Owned)).Distinct().Count()==1).Select(g=>g.First()).ToArray();
+        // The gold pass used to supply only the header, discarding the names it
+        // recovered. Reuse it; acquire it lazily if a button still has no row.
+        if(gold==null&&buttons.Any(b=>!normal.Rows.Concat(contrast.Rows).Any(r=>r.Sell==b.Box)))gold=await Pass(1);
+        var goldScreen=gold==null?new JohnSaleScreen(JohnScreenKind.Uncertain,[]):JohnSaleVisual.Parse(gold.Where(l=>!JohnSaleVisual.IsHeader(Text(l))).Append(headers[0]).ToArray(),fish,buttons);
+        if(goldScreen.Kind==JohnScreenKind.Success)return goldScreen;
+        // An unresolved success popup must retain its text and must not become a background list.
+        if(screen.ConfirmationText!=null)return screen;
+        if(darkScreen.ConfirmationText!=null)return darkScreen;
+        if(goldScreen.ConfirmationText!=null)return goldScreen;
+        var rows=normal.Rows.Concat(contrast.Rows).Concat(goldScreen.Rows).GroupBy(r=>r.Sell).Where(g=>g.Select(r=>(r.FishId,r.Variant,r.Owned)).Distinct().Count()==1).Select(g=>g.First() with{UnitPrice=g.Where(r=>r.UnitPrice!=null).Select(r=>r.UnitPrice).Distinct().Count()==1?g.First(r=>r.UnitPrice!=null).UnitPrice:null}).ToArray();
         return normal with{Rows=rows,Kind=rows.Length>0?JohnScreenKind.List:JohnScreenKind.Uncertain};
     }
 

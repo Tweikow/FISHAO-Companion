@@ -25,4 +25,26 @@ public class MarketCatalogueTests
     [Fact]public void EnrichedPublicCatalogueContainsPublishedRarityMarkers(){var seed=Exchange.ReadJson(Path.Combine(AppContext.BaseDirectory,"seed.json"));Assert.Equal(47,seed.Fish.Count(f=>f.RarityMultiplier>1));}
     [Fact]public void AreaNamesNeverSplitCommaSeparatedFishingPlaces()=>Assert.Equal(new[]{"Laketown","Palm island (zone A, D, E, F, H)","Marshville"},WikiParser.FishingAreas("Laketown, Palm island (zone A, D, E, F, H), Marshville"));
     [Fact]public void EmptyOrRepeatedAreasDoNotBecomeFilters()=>Assert.Equal(new[]{"Laketown"},WikiParser.FishingAreas(" , Laketown, , Laketown, "));
+    [Fact]public void ClubPondsAreSeparateOptionsAndOtherAreasKeepTheirExistingGrouping()
+    {
+        var fish=new[]{F() with{Areas=["Club area (Fresh water pond)","Club area (Salt water pond)","Palm island (zone A, B)"]}};
+        var options=MarketCatalogue.AreaFilters(fish,[]);
+        Assert.Contains("Club area",options);Assert.Contains("Club area (Fresh water pond)",options);Assert.Contains("Club area (Salt water pond)",options);
+        Assert.Contains("Palm island",options);Assert.DoesNotContain("Palm island (zone A, B)",options);Assert.Equal(options.Length,options.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+    [Theory][InlineData(Variant.Normal)][InlineData(Variant.Shiny)]public void ClubPondFiltersDoNotMixFreshSaltOrUnspecifiedWater(Variant variant)
+    {
+        const string fresh="Club area (Fresh water pond)",salt="Club area (Salt water pond)";
+        var fish=new[]{F("fresh") with{Areas=[fresh]},F("salt") with{Areas=[salt]},F("both") with{Areas=[fresh,salt]},F("unknown") with{Areas=["Club area"]}};
+        var rows=MarketCatalogue.Build(fish,[],variant);
+        Assert.Equal(new[]{"fresh","both"},MarketCatalogue.Filter(rows,"",fresh,null).Select(r=>r.Fish.Id));Assert.Equal(new[]{"salt","both"},MarketCatalogue.Filter(rows,"",salt,null).Select(r=>r.Fish.Id));
+        Assert.Equal(4,MarketCatalogue.Filter(rows,"","Club area",null).Count());Assert.Empty(MarketCatalogue.Filter(rows,"",fresh,"Meat"));
+    }
+    [Fact]public void ShippedClubFiltersMatchExactlyThePublishedMembership()
+    {
+        var seed=Exchange.ReadJson(Path.Combine(AppContext.BaseDirectory,"seed.json"));var options=MarketCatalogue.AreaFilters(seed.Fish,seed.Areas);var rows=MarketCatalogue.Build(seed.Fish,seed.Prices,Variant.Normal);
+        foreach(string area in new[]{"Club area (Fresh water pond)","Club area (Salt water pond)"}){
+            Assert.Contains(area,options);var expected=seed.Fish.Where(f=>f.Areas.Contains(area)).Select(f=>f.Id).Order().ToArray();Assert.NotEmpty(expected);Assert.Equal(expected,MarketCatalogue.Filter(rows,"",area,null).Select(r=>r.Fish.Id).Order());
+        }
+    }
 }

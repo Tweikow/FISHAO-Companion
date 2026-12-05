@@ -1,4 +1,4 @@
-using FishaoCompanion.Core;
+﻿using FishaoCompanion.Core;
 using FishaoCompanion.Infrastructure;
 using Xunit;
 
@@ -101,5 +101,28 @@ public class ManualSaleTests:IDisposable
     [Fact]public async Task ConcurrentDuplicateObservationsCommitOnlyOnce(){var s=Fixture();var results=await Task.WhenAll(Task.Run(()=>s.RecordObservedSale(Observation())),Task.Run(()=>new Store(root).RecordObservedSale(Observation())));Assert.Single(results,r=>r);Assert.Equal(2,s.Read<Sale>("Sales").Length);}
     [Fact]public void UnknownVariantIsRejectedBeforeMutation(){var s=Fixture();Assert.Throws<InvalidDataException>(()=>s.RecordObservedSale(Observation(variant:Variant.Unknown)));Assert.All(s.Read<Catch>("Catches"),c=>Assert.True(c.Held));}
     [Fact]public void LegacySalesHaveKnownRevenueByDefault(){var sale=System.Text.Json.JsonSerializer.Deserialize<Sale>("""{"Id":"old","CatchId":"c","Revenue":12,"Utc":"2026-12-01T00:00:00Z","Kind":"Vente"}""",Store.Json)!;Assert.True(sale.RevenueKnown);Assert.Null(sale.ObservationId);}
+    [Fact]public void TransientUncertainFrameDoesNotDiscardConfirmedGesture(){var t=Begin(1);Assert.Null(t.Observe(new(JohnScreenKind.Uncertain,[]),Now));Assert.True(t.Pending);Assert.Null(t.Observe(Success(),Now));Assert.NotNull(t.Observe(Success(),Now));Assert.Null(t.TakeUnresolved());}
+    [Fact]public void UncertainFrameResetsConsecutiveEvidence(){var t=Begin(1);t.Observe(Success(),Now);t.Observe(new(JohnScreenKind.Uncertain,[]),Now);Assert.Null(t.Observe(Success(),Now));Assert.NotNull(t.Observe(Success(),Now));}
+    [Fact]public void TimeoutPreservesCandidateForExplicitReview(){var t=Begin(1);t.Observe(new(JohnScreenKind.Uncertain,[]),Now.AddSeconds(13));var pending=Assert.IsType<UnresolvedManualSale>(t.TakeUnresolved());Assert.Equal(1,pending.Sale.Quantity);Assert.False(t.Pending);Assert.Null(t.TakeUnresolved());}
+    [Fact]public void TransitionalListBeforeQuantityDoesNotLoseSelection(){var t=new ManualSaleTracker();t.Click(List(),590,200,Now);t.Observe(List(),Now);t.Click(Quantity(1),350,335,Now);t.Observe(Success(),Now);Assert.NotNull(t.Observe(Success(),Now));}
+    [Fact]public void OneAmbiguousRowDoesNotBlockIndependentKnownRow(){var screen=JohnSaleVisual.Parse([Line("JOHN'S BIDS FOR TODAY!",140,35),Line("Unknown species (3)",315,80),Line("Blackfin Dartfish (2)",315,220)],[Fish],[new(new(560,140,100,40),4),new(new(560,280,100,40),12)]);Assert.Single(screen.Rows);Assert.Equal("fish",screen.Rows[0].FishId);}
+    [Fact]public void NextUnknownNamePreventsBorrowingItsButton(){var screen=JohnSaleVisual.Parse([Line("JOHN'S BIDS FOR TODAY!",140,35),Line("Blackfin Dartfish (2)",315,80),Line("Unknown fish (3)",315,130)],[Fish],[new(new(560,160,100,40),12)]);Assert.Empty(screen.Rows);}
+    [Fact]public void ReviewSurvivesRestartAndCannotDeductTwice(){var s=Fixture();var sale=Observation(1);s.SaveUnresolvedSale(new(sale,"timeout"));Assert.Single(new Store(root).UnresolvedSales());Assert.True(s.RecordObservedSale(sale));Assert.Empty(s.UnresolvedSales());Assert.False(s.RecordObservedSale(sale));Assert.Equal(3,s.Read<Catch>("Catches").Count(c=>c.Held));}
+    [Fact]public void DismissedReviewPreservesStockAndAudit(){var s=Fixture();s.SaveUnresolvedSale(new(Observation(),"uncertain"));s.DismissUnresolvedSale("observation");Assert.Empty(s.UnresolvedSales());Assert.Equal(4,s.Read<Catch>("Catches").Count(c=>c.Held));}
+    [Fact]public void TwoIdenticalButDistinctSalesAreBothApplied(){var s=Fixture();Assert.True(s.RecordObservedSale(Observation(1)));Assert.True(s.RecordObservedSale(Observation(1) with{Id="second-event"}));Assert.Equal(2,s.Read<Sale>("Sales").Length);}
+    [Theory][InlineData("Count 1,000 fish",1000)][InlineData("Count 12 345 fish",12345)][InlineData("Count 1 2 fish",null)][InlineData("Count 1,00 fish",null)][InlineData("Count 1.000 fish",null)][InlineData("Count 1,000 000 fish",null)]
+    public void GroupedDigitsRequireExactGroupsAndOneSeparator(string text,int? expected)=>Assert.Equal(expected,JohnSaleVisual.ContextNumber(text));
+    [Fact]public void FailureAfterFirstWriteRollsBackWholeSale()
+    {
+        var store=Fixture();
+        // Install the fault on the live fixture AFTER the verified backup snapshot.
+        // Unsupported triggers must not be accepted inside a restorable v1 backup.
+        store.ProtectionFault=stage=>{if(stage!="backup-before-publish")return;using var connection=new Microsoft.Data.Sqlite.SqliteConnection("Pooling=False;Data Source="+store.DatabasePath);connection.Open();using var cmd=connection.CreateCommand();cmd.CommandText="CREATE TRIGGER reject_second BEFORE INSERT ON Sales WHEN NEW.CatchId='c1' BEGIN SELECT RAISE(ABORT,'simulated interruption'); END";cmd.ExecuteNonQuery();};
+        Assert.Throws<Microsoft.Data.Sqlite.SqliteException>(()=>store.RecordObservedSale(Observation()));
+        Assert.All(store.Read<Catch>("Catches"),c=>Assert.True(c.Held));Assert.Empty(store.Read<Sale>("Sales"));
+    }
+    [Fact]public void CandidateExistsOnlyAfterFinalOkForDurableReview(){var tracker=new ManualSaleTracker();tracker.Click(List(),590,200,Now);Assert.Null(tracker.Candidate);tracker.Click(Quantity(1),350,335,Now);Assert.Equal(1,tracker.Candidate!.Quantity);tracker.Observe(Success(),Now);var sale=tracker.Observe(Success(),Now);Assert.NotNull(sale);Assert.Null(tracker.Candidate);}
+    [Fact]public void LaterStorageIssueCannotEraseRecognizedConfirmation(){var s=Fixture();s.SaveUnresolvedSale(new(Observation(),"waiting","You've successfully sold your Blackfin Dartfish(s)!","Blackfin Dartfish"));s.SaveUnresolvedSale(new(Observation(),"stock insufficient"));var review=Assert.Single(s.UnresolvedSales());Assert.Equal("stock insufficient",review.Reason);Assert.Equal("Blackfin Dartfish",review.ExtractedName);Assert.Contains("successfully sold",review.Confirmation);}
+    [Fact]public void UnreadableNextQuantityStillBoundsThePreviousRow(){var screen=JohnSaleVisual.Parse([Line("JOHN'S BIDS FOR TODAY!",140,35),Line("Blackfin Dartfish (2)",315,80),Line("Unknown fish (I)",315,130)],[Fish],[new(new(560,160,100,40),12)]);Assert.Empty(screen.Rows);}
     public void Dispose(){if(Directory.Exists(root))Directory.Delete(root,true);}
 }

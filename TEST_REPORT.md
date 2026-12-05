@@ -934,3 +934,411 @@ Banc identique 600 lots / 900 poissons / 17 400 prix : construction moyenne 108,
 
 ### Protection et documentation
 Sauvegarde sources et SQLite cohérente vérifiée avant modification (`.tools/inventory-history-backup-20261204-070704`, integrity_check=ok). Aucun changement de schéma ni nouvelle table, un réglage de période dans Settings. Aucun changement de capture/OCR/Auto-QTE ; comparaison des sources avec la sauvegarde confirme le périmètre ciblé. Aucun commit/push/publication ni modification de l’installation personnelle. Rapport détaillé et captures : [docs/INVENTORY_MARKET.md](docs/INVENTORY_MARKET.md).
+
+
+## Installation locale demandée ensuite — 04/12/2026, 07 h 28 Europe/Paris
+
+L’utilisateur a explicitement demandé de mettre à jour l’overlay. Publication autonome 1.0.42 réussie ; `scripts/publish.ps1` et l’installateur incluent maintenant `docs/INVENTORY_MARKET.md`. Le paquet autonome passe les 657 assertions WPF (`TestResults/inventory-market-package-checks.json`). Son banc complémentaire mesure 23,36 ms de construction, 375,09 ms d’ouverture et 36,57 ms de défilement moyen, maximum 49,27 ms : valeurs variables selon la charge/contexte, pas de garantie FPS déduite des mesures antérieures.
+
+### Vérification de l’installateur
+
+Identité de test absente au contrôle préalable : cycle `scripts/test-installer.ps1 -TestBuild` exécuté sans toucher à l’identité personnelle. Installation, mise à niveau, charge utile identique, absence de données personnelles, démarrage/persistance/restauration, désinstallation, fichier utilisateur conservé et absence de raccourcis : tous réussis (`TestResults/inventory-market-installer-validation.json`). Aucune identité de test préexistante supprimée.
+
+### Installation et conservation
+
+Ancienne version personnelle 1.0.39 arrêtée normalement. Sauvegarde SQLite cohérente fraîche et fichiers privés vérifiés, avec copie de l’ancien dossier installé : `.tools/private-backups/inventory-market-install-20261204-072759`. Intégrité `ok`, 14 tables, 67 réglages, 366 fichiers privés sauvegardés. Mise à jour locale silencieuse 1.0.42 puis relance normale ; processus répondant et fenêtre présente.
+
+EXE installé 1.0.42.0 identique par SHA-256 au paquet : `BB72740DB7A16C13D1DF1A716E8D108D4B351B1DDA4222AAC39C6575AC7B2712`. Toutes les tables et tous les réglages sont identiques à la sauvegarde, avant et après relance ; Auto-QTE conserve `true`. Aucune restauration d’ancien profil, aucun stock réécrit pour le test, aucune entrée de jeu de test envoyée.
+
+Preuves : `TestResults/inventory-market-personal-install.json`, `inventory-market-personal-preservation.json`, `inventory-market-after-launch.json`, `inventory-market-running.json`. Setup conservé : `dist/FishaoCompanion-Setup-1.0.42-Windows-x64.exe` (SHA-256 `776EF34090F3B07379E0AE696B9ACC761F31B8D46D58ED378F4D282A7783B68D`). Les limitations NU1900 et DPI des contrôles précédents restent applicables. Aucun commit, push ni publication distante.
+
+
+## Ergonomie Marché — 1.0.43 préparée, 04/12/2026
+
+### Compilation
+`scripts/build.ps1` réussi : 0 erreur, 0 avertissement C#, sept NU1900 (audit NuGet inaccessible). Assembly 1.0.43.0 ; `TestResults/market-redesign-release2-build.log`. Le test de baseline initial a rencontré une classe de test ajoutée après compilation Core ; les builds suivants sont cohérents. Deux erreurs de portée/nom dans le diagnostic et le filtrage ont été corrigées avant les validations finales.
+
+### Tests de non-régression
+Suite complète explicitement demandée : 2 477 réussis, 0 échec, 0 ignoré (`market-redesign-full.trx`). Seize nouveaux cas financiers/catalogue. Après les derniers changements de présentation/filtrage App : 44 tests ciblés réussis (`market-redesign-targeted.trx`, MarketFinanceTests|MarketCatalogueTests|PriceHistoryTests) ; Core/Infrastructure inchangés depuis le run complet. Avertissement VSTEST_ARTIFACTS_DIRECTORY sans échec.
+
+### Navigation et rendu
+729 assertions WPF Marché réussies (`market-redesign-release-checks.json`) : 615 comparaisons de stock, tris/filtres, normal/Shiny, navigation inverse, états inconnus/uniques/stables/hausse/baisse, période et correction de prix synchronisées, stock/historique préservés, aucune vente créée. 657 assertions Inventaire réussies et revérifiées sur le build final (`market-redesign-inventory-final-checks.json`). Une première assertion de retour attendait le rafraîchissement avant Loaded ; attente Dispatcher corrigée, aucun rafraîchissement proclamé avant sa validation. Une sélection Windows claire a été détectée visuellement puis corrigée localement au tableau Marché, sans modifier les ressources globales.
+
+Quatre thèmes et 720/1100 DIP inspectés. DPI natif 96 ; rendus WPF hors écran 144/192 inspectés, sans prétendre à une validation du DPI matériel Windows. Portraits publics du cache existant uniquement ; repli si indisponible. Surfaces de graphique absentes masquées et relevé unique compact. Captures avant/après et détails : [docs/MARKET_ERGONOMICS.md](docs/MARKET_ERGONOMICS.md).
+
+### Performances
+Même fixture initiale : 615 espèces, 600 lots / 900 poissons, 17 400 prix. Liste 325,68 → 285,76 ms ; fiche 186,00 → 78,20 ms ; filtre avec rendu 52,93 → 75,09 ms ; déplacement de défilement moyen 23,17 → 34,58 ms, maximum 42,02 → 54,34 ms. 7 → 11 lignes réalisées sur 615 : plus de densité, virtualisation maintenue. Surcoût réel mesuré sur la liste, causes non isolées ; pas de promesse de FPS/allocations/fluidité identiques. Résultats intermédiaires et limites conservés dans le rapport. Références `market-redesign-before.json`, `market-redesign-release.json`.
+
+### Protection
+Sauvegarde sources/SQLite cohérente fraîche `.tools/market-redesign-backup-20261204-073046`, integrity_check=ok. Aucun schéma modifié, aucune donnée personnelle supprimée ni modifiée par les contrôles. Comparaison avec la sauvegarde : fichiers OCR/capture/Auto-QTE inchangés. Installation personnelle 1.0.42.0 conservée ; aucune autorisation d’installation de cette nouvelle évolution, aucun nouveau Setup/paquet autonome exécuté, aucun commit/push/publication distante.
+
+
+## Installation locale et autorisation permanente — 04/12/2026
+
+L’utilisateur a demandé la mise à jour puis confirmé de continuer. Il a également demandé de noter dans AGENTS.md de toujours mettre à jour dès qu’une version est prête. L’autorisation permanente est consignée en tête d’AGENTS.md et mémorisée pour ce projet : compilation/contrôles et paquet vérifiés, sauvegarde cohérente fraîche, installation et relance sans nouvelle confirmation, vérification des données et réglages. Elle remplace les anciennes demandes d’accord d’installation ; une instruction future explicite de ne pas installer reste prioritaire. Aucun changement de l’autorisation des actions de jeu ni du Git distant.
+
+### Vérification du paquet et de l’installateur
+
+Publication autonome 1.0.43 réussie (`TestResults/market-redesign-publish.log`). Paquet autonome : 729 assertions Marché réussies (`market-redesign-package-checks.json`). Banc complémentaire : liste 298,93 ms, fiche 122,42 ms, filtre moyen 134,71 ms, défilement moyen 51,66 ms / maximum 66,51 ms (`market-redesign-package.json`). Ces valeurs montrent la variabilité du banc et du contexte ; aucun taux FPS ni performance universelle n’en est déduit, surcoût de la liste toujours documenté.
+
+Identité de test absente au contrôle préalable : cycle `scripts/test-installer.ps1 -TestBuild` réussi sans toucher à l’identité personnelle. Installation, mise à niveau, charge utile vérifiée, absence de données personnelles, démarrage/persistance/restauration, désinstallation, fichier utilisateur conservé et absence de raccourcis : tous réussis (`TestResults/market-redesign-installer-validation.json`). Aucune identité de test préexistante supprimée.
+
+### Sauvegarde et installation
+
+Ancienne version personnelle 1.0.42 fermée normalement. Sauvegarde SQLite cohérente fraîche et fichiers privés vérifiés, avec copie du précédent dossier installé : `.tools/private-backups/market-redesign-install-20261204-111343`. Intégrité `ok`, 14 tables, 73 réglages, 366 fichiers privés sauvegardés. Il s’agit de l’état courant après les modifications utilisateur, sans restaurer la sauvegarde de la précédente livraison.
+
+Installation locale 1.0.43 effectuée puis relance normale. EXE installé 1.0.43.0 identique par SHA-256 au paquet : `4AFC676AE089A2E5766B26DABD4C4A873DD6914452ED4D4A805AD855D413FFCA`. Processus répondant et fenêtre présente. Toutes les tables et tous les réglages sont identiques à la sauvegarde, avant comme après relance ; Auto-QTE conserve `true`.
+
+Preuves : `TestResults/market-redesign-personal-install.json`, `market-redesign-personal-preservation.json`, `market-redesign-after-launch.json`, `market-redesign-running.json`. Setup conservé : `dist/FishaoCompanion-Setup-1.0.43-Windows-x64.exe` (SHA-256 `5303A1A1B5FE6DF38935394A9AD38FDB7DAD23A972197756B1CB7EEF8AC37A25`). NU1900 et limites de performance/DPI des validations antérieures restent applicables. Aucun commit, push ni publication distante.
+
+## Marché / Inventaire / Farm — 1.0.44, 04/12/2026
+
+### Résultat et périmètre
+
+Compilation Release réussie, zéro erreur ; suite **complète : 2 515 tests réussis, zéro échec/ignoré** (15 s). 38 tests supplémentaires par rapport à 1.0.43. Aucun schéma modifié, aucune installation personnelle, aucun commit/push/publication distante. La restriction explicite de la demande courante prime sur l’autorisation permanente d’installation.
+
+Rapport d’audit : docs/MARKET_INVENTORY_FARM.md. Galerie illustrée locale : outputs/Rapport-Marche-Inventaire-Farm-1.0.44.html (captures personnelles fournies + diagnostics synthétiques, exclue de Git et du paquet).
+
+### Vérification des ventes
+
+Pipeline visuel, événements, variantes, quantités, prix unitaires, gardes de contexte et transaction audités. Corrections : attente bornée lors d’une image incertaine ; liste transitoire avant la quantité ; bornes de chaque ligne même si la quantité suivante est illisible ; montant contradictoire laissé inconnu ; chiffres groupés stricts. Candidat durable dans Settings dès le traitement du Ok, avant les preuves de réussite : aucune dépendance au finally asynchrone de fermeture pour conserver un candidat déjà sauvegardé. Revue manuelle idempotente et dernier signalement durable dans l’Inventaire ; aucune reprise automatique au démarrage.
+
+68 ManualSaleTests et 11 ManualSaleInputGateTests passent. Ils couvrent quantités multiples, variantes, noms similaires refusés, ligne ambiguë indépendante, attente temporaire, séparation de deux ventes identiques, stock insuffisant, concurrence, reprise de revue et absence de double retrait. Une interruption simulée à la deuxième écriture Sales provoque le retour arrière du premier retrait : historique et stock intacts. Pas de test de coupure électrique physique annoncé.
+
+Rejeu réel ancien, avant 1.0.43 / après 1.0.44 :
+
+| Mesure | Avant | Après |
+| --- | ---: | ---: |
+| Lignes identifiées correctement, parmi 3 espèces visibles | 3/3 | 3/3 |
+| Quantités de liste exactes | 3/3 | 3/3 |
+| Quantité finale du dialogue | 1/1 | 1/1 |
+| Message de réussite / espèce exacte | 1/1 | 1/1 |
+| Vente simulée issue de la séquence, sans second retrait | 1/1 | 1/1 |
+| Essais numériques Windows, dont valeurs invalides rejetées | 8/8 | 8/8 |
+
+Le prix lu reste unitaire (12 FB × 2 = 24 FB). Windows OCR fr-FR disponible ; trois images réellement fournies le 03/12, pas de nouveau corpus Shiny réel. 25 contrôles WPF des ventes réussis sur profil isolé, inventaire inactif actualisé, correction intégrée et revenus inconnus inclus.
+
+Ces trois références étaient déjà reconnues : **aucune hausse de taux de reconnaissance réel ne peut être démontrée**. Aucun nouvel essai de vente réel exécuté. Ventes manquées, ambiguës, doublons et fausses déductions en situation réelle : taux non mesurés ; aucun chiffre inventé. Sur la séquence simulée : zéro doublon, quantité 2 correcte, aucun cas non résolu. Les chiffres synthétiques ne sont pas un taux réel. Les confirmations trop rapides, pertes de focus et noms/quantités illisibles restent des limites ; sans identité/quantité sûres, signalement et synchronisation plutôt qu’un retrait approximatif. Pas de nouvelle archive persistante des pixels.
+
+Preuves : TestResults/mif-before-sales.json, mif-after-sales.json, mif-full.trx et, pour le paquet autonome final, mif-package-sales.json. Les trois références ne changent pas le nombre de passes OCR complètes nécessaires : Raw/Gold/Dark pour la liste, Raw/Gold puis recadrage quantité, Raw/Gold pour la réussite. Le repli doré est conditionnel dans le code, mais reste nécessaire sur ce corpus.
+
+### Vérification financière, navigation et rendu
+
+16 MarketFinanceTests et 15 PriceHistoryTests réussis. Prix courant, min/moy/max, position, période et variante comparés directement aux mêmes observations ; aucune journée manquante reconstituée, pourcentage publié distinct. 657 assertions Inventaire, 729 Marché et 2 423 supplémentaires finances/Farm réussies dans les diagnostics WPF. Navigation par identifiant/variante, retour, sélections, filtres, relevé unique, prix stable/manquant, tris numériques des trois colonnes et rafraîchissement commun vérifiés.
+
+Inspection réelle des captures de fiche, Inventaire, infobulle et Farm ; quatre thèmes. DPI natif 96, exports 144/192 hors écran : pas de validation physique de tous les DPI/moniteurs. Infobulle structurée mesurée ≤340 DIP de large et <520 DIP de haut, création au survol ; contrôles natifs WPF de placement, pas de garantie universelle hors écran. Correction visuelle de l’en-tête Maximum pour conserver la flèche sur une ligne. Les PNG publics déjà en cache ont été copiés exclusivement vers le profil de test pour les illustrations, sans réseau ni redistribution.
+
+Preuves : TestResults/mif-experience*.png/json, mif-after-inventory*-checks.json et mif-after-market*-checks.json. Données financières des captures de diagnostic synthétiques, explicitement distinctes du profil personnel et des captures de référence du joueur.
+
+### Vérification du Farm
+
+20 FarmTargetTests, 13 FarmPlannerTests et 27 FarmEconomicsTests réussis. Valeurs indépendantes : probabilité cible 2 %, 1 000 lancers → 20 cibles, 80 autres captures connues, coût des 1 000 lancers conservé. Tests 1/plusieurs/toutes/5 seules, niveau, tailles, matériel, coût/prix manquants, coûts de lots et canne illimitée, classement par net ciblé et non par revenu des autres captures. Une probabilité publiée de 0,024 % ne doit pas s’afficher 0,0 %.
+
+615 espèces / 1 547 probabilités publiées ; collecte séquentielle des 312 pages manquantes, cache 1,5 s. 68 déblocages individuels exclus. Niveaux/accès spéciaux et catégories d’appâts conservés ; contraintes saison/horaire appliquées. Coûts FB/FC séparés ; taux de réussite supposé configurable, énergie disponible/régénérée par défaut, stock de matériel non déduit, aucun achat de ligne gratuit supposé. Les frais ponctuels de canne illimitée sont comptés une fois.
+
+Exemples calculés sur **relevé public en cache du 02/12/2026**, et non prix en direct du 04/12 ; niveau 33, ligne 6 / 90 cm, 1 000 lancers, réussite supposée 100 %, achats FC interdits, énergie disponible/régénérée :
+
+| Cibles | Zone | Appât | Captures ciblées attendues | Net ciblé FB |
+| --- | --- | --- | ---: | ---: |
+| 1 ★ | Laketown | Dough | 580.000 | 3480.00 |
+| 2 ★ | Mystic Desert | Dough | 240.000 | 3840.00 |
+| 3 ★ | Pinheira Beach | Dough | 68.000 | 2618.00 |
+| 4 ★ | Mystic Desert | Dough | 17.000 | 3383.00 |
+| 5 ★ | Pinheira Beach | Dough | 0.240 | 77.52 |
+
+Les alternatives détaillées (canne, coûts, probabilités, autres captures, net potentiel et coût FB/cible) figurent dans mif-package-experience.json et le rapport HTML. Exemple 5 ★ : Dough, 0,24 cible attendue et 77,52 FB nets ; Cherry, 0,48 cible attendue mais −1 819,96 FB nets. Le classement principal ne confond pas davantage de cibles et davantage de net. Les fractions sont des espérances, pas une promesse de capture. Autres captures accessibles dans le détail ; aucune vente/élimination supposée. Sans sélection ou stratégie chiffrable, explication explicite.
+
+### Performances
+
+Comparaison séquentielle des **deux EXE autonomes** 1.0.43/1.0.44, même diagnostic --baseline, 600 lots / 17 400 prix pour l’Inventaire, 615 espèces Marché. Six constructions mesurées après échauffement, vingt défilements et cinq filtrages. Une campagne sur ce poste, pas un intervalle de confiance ni un taux de rendu physique :
+
+| Mesure (ms) | Avant | Après |
+| --- | ---: | ---: |
+| Construction des lots | 23.23 | 27.37 |
+| Ouverture Inventaire | 402.26 | 422.91 |
+| Défilement Inventaire moyen | 40.10 | 49.44 |
+| Défilement Inventaire maximum | 50.55 | 63.19 |
+| Ouverture liste Marché | 368.15 | 444.29 |
+| Ouverture fiche | 125.81 | 118.43 |
+| Filtrage Marché moyen | 143.51 | 141.48 |
+| Défilement Marché moyen | 53.62 | 57.32 |
+
+Le défilement Inventaire régresse d’environ 9.34 ms ; construction/ouverture aussi plus coûteuses, portraits et nouvelles cellules inclus. L’ouverture de fiche est légèrement plus rapide ; ouverture liste Marché plus lente. Aucun gain général de performance revendiqué. Six lignes Inventaire réalisées contre sept, onze lignes Marché conservées ; virtualisation/recyclage actifs et défilement horizontal. L’infobulle n’est plus construite au chargement de toutes les cellules recyclées. Les premières mesures sur DLL avec contrôles parallèles sont conservées séparément, sans être substituées à cette comparaison d’EXE séquentiels.
+
+Recalcul de sélection Farm sur le paquet : moyenne 60.79 ms, maximum 86.79 ms, cinq raretés. Calcul local, aucune requête réseau pour modifier la sélection. Preuves : mif-perf-before/after-inventory.json et mif-perf-before/after-market.json ; mif-package-experience.json.
+
+### Intégrité et installation
+
+Sauvegarde fraîche avant intervention : .tools/market-inventory-farm-backup-20261204-114508, archive des sources et sauvegarde SQLite en ligne, intégrité ok. Comparaison en lecture seule : schéma identique, 14 tables. Aucune ligne antérieure Catches/Attempts/Sales supprimée ni modifiée ; 38 Catches et 38 Attempts supplémentaires, 114 SyncLogs, pendant la poursuite de l’activité. 73 réglages conservés, deux valeurs actives différentes : player-level-observation et overlay-home-v4-3440x1392-custom. Elles n’ont pas été restaurées pour éviter d’écraser l’état courant. Autres données de référence, ventes, historique de prix et calibrations inchangés à ce point de contrôle. Preuve : mif-integrity.json. Ce bilan n’annonce pas une égalité de toutes les données malgré l’activité en cours.
+
+EXE personnel conservé : 1.0.43.0, SHA-256 4AFC676AE089A2E5766B26DABD4C4A873DD6914452ED4D4A805AD855D413FFCA, identique à la livraison précédente. Aucun installateur personnel exécuté. Le garde scripts/test-installer.ps1 -TestBuild refuse le nouveau cycle car son identité de test est déjà enregistrée (mif-installer-guard.log) ; identité préservée, aucun contournement ni nouvelle installation de test annoncé. Smoke autonome distinct : persistance/sauvegarde/restauration sur profil neuf.
+
+Aucun fichier capture/Auto-QTE modifié par rapport à la sauvegarde des sources. Changements limités aux vues Marché/Inventaire/Farm, au lecteur/suivi/revue des ventes, FarmPlanner/FarmRanking, snapshot public, diagnostics, tests et documentation. Aucun accès mémoire, interception réseau ou client du jeu modifié. Les seules requêtes réseau nouvelles sont les fiches publiques du wiki.
+
+### Fichiers et preuves de livraison
+
+Créés : InventoryPricePresentation.cs, OverlayWindow.ExperienceChecks.cs, FarmTargetTests.cs, tools/collect-farm-probabilities.ps1, tools/build-farm-probabilities.py, docs/MARKET_INVENTORY_FARM.md. Modifiés : MarketFishView.cs, InventoryView.cs, FarmView.cs, LiveManualSaleMonitor.cs, ManualSaleVisualReader.cs, OverlayWindow.ManualSaleChecks.cs, OverlayWindow.xaml.cs (callbacks des ventes uniquement), App.InventoryMarketChecks.cs, ManualSaleObservation.cs, Store.ManualSales.cs, FarmPlanner.cs, FarmRanking.cs, tests ManualSaleTests/FarmPlannerTests, assets/farm-plans.json, Directory.Build.props, scripts/publish.ps1, .gitignore et documentation. Les autres modifications 1.0.43 déjà présentes au départ sont préservées.
+
+NU1900 persiste : index d’audit des vulnérabilités NuGet inaccessible ; compilation et tests fonctionnels réussis ne constituent pas un audit de sécurité réussi. Une nouvelle collecte réelle annotée et un nouveau cycle installateur isolé restent à valider.
+
+Revue manuelle réellement parcourue sur le profil de test : formulaire et confirmation dans le même overlay, retrait d’un seul poisson, refus du rejeu et correction restaurant le stock. Capture : TestResults/mif-after-sales-review.png. Le pilote de test attend la mise en page de la confirmation imbriquée avant de rechercher ses boutons. Contribution Farm par lancer : le taux de réussite choisi est appliqué à l’affichage sans modifier les probabilités publiées ni doubler son application dans le moteur.
+
+Dernier contrôle en lecture seule : mif-final-personal-integrity.json. Toujours zéro ligne antérieure Catches/Attempts/Sales supprimée ou modifiée, intégrité ok et schéma identique. Depuis la sauvegarde : 126 captures/tentatives et 376 journaux supplémentaires ; trois réglages actifs ont évolué (géométrie, observation de niveau et profil). Aucune restauration rétroactive. L’EXE installé est identique par SHA-256 à la copie initiale 1.0.43, conservée avant publication.
+
+### Paquet autonome final
+
+EXE 1.0.44.0 : SHA-256 CEE3DFB033F0C35F2A11E4C287696A26DF079A4F28BDAA8C093F208043808F7B. Smoke persistance/sauvegarde/restauration réussi ; 2 423 assertions finances/Farm et 25 contrôles WPF des ventes réussis sur cet EXE autonome, avec les huit cas numériques OCR et le rejeu des trois images. Preuves finales : mif-package-smoke.json, mif-package-experience.json et mif-package-sales.json. Les empreintes ZIP/Setup et le contrôle de contenu sont conservés dans mif-delivery.json et dist/FishaoCompanion-1.0.44.sha256 ; aucun installateur personnel exécuté.
+
+## Mise à jour personnelle 1.0.44 — nouvelle demande du 04/12/2026
+
+Autorisation explicite ultérieure : « Fait t’es test et met à jour ». Aucun changement de code produit ; paquet existant vérifié par SHA-256, trois empreintes identiques à mif-delivery.json et contenu ZIP sans base/capture/profil privé. Nouvelle exécution de scripts/test.ps1 : **2 515 tests réussis, zéro échec/ignoré, 10 s** (mif-install-full.trx). Smoke autonome, 2 423 assertions finances/Farm et 25 contrôles WPF ventes/huit essais numériques réussis (mif-install-package-smoke.json, mif-install-package-experience.json, mif-install-package-sales-current.json).
+
+Le premier appel avec les anciennes images a échoué avant lecture : les trois fichiers du répertoire Temp ne sont plus présents. Échec conservé dans mif-install-package-sales.json. Les contrôles numériques/UI ont été exécutés séparément ; aucune nouvelle lecture des trois références, aucun nouveau test de vente réelle ni hausse du taux réel annoncés. Les résultats historiques du rejeu précédent restent disponibles.
+
+### Cycle installateur isolé
+
+Définition et script de test clonés sous .tools avec un **GUID temporaire distinct** (4E1E56B9-032C-43B5-8CC3-469BA215E91D), chemins isolés et même EXE/ressources. L’identité de test antérieure est conservée dans sa vue de registre initiale ; aucun nettoyage forcé de l’ancien enregistrement. Installation, mise à niveau, vérification de charge utile, absence de base personnelle, smoke de persistance/restauration, désinstallation, conservation du fichier utilisateur et absence de raccourcis : tous réussis. GUID temporaire ensuite absent. Les vues de registre du bac à sable et de l’exécution élevée diffèrent ; les preuves distinguent ces vues plutôt que d’interpréter une absence dans l’une comme une suppression dans l’autre.
+
+Preuves : mif-144-installer-validation.json, mif-install-isolated-build.log, mif-install-isolated.log, mif144-test-identity-preservation.json. Le garde initial est conservé dans l’historique ; aucun contournement de son identité ni modification du script produit.
+
+### Sauvegarde, installation et relance
+
+Fermeture normale de l’ancienne application et attente de sa sortie, sans arrêt forcé. Sauvegarde fraîche : .tools/private-backups/mif144-install-20261204-170651. SQLite cohérent, intégrité ok ; 14 tables et 73 réglages ; 880 fichiers privés copiés et vérifiés par empreinte. Copie installée précédente 1.0.43.0 vérifiée par SHA-256 contre la version initiale conservée. Preuve : mif144-backup-verified.json.
+
+Installateur personnel 1.0.44 exécuté, code de sortie zéro. EXE installé 1.0.44.0, SHA-256 **CEE3DFB033F0C35F2A11E4C287696A26DF079A4F28BDAA8C093F208043808F7B**, identique au paquet. Avant relance : les 14 tables et les 73 réglages sont strictement identiques à la sauvegarde, Auto-QTE=true. Preuves : mif144-personal-install.log/json et mif144-before-relaunch.json.
+
+Relance normale : fenêtre « FISHAO Companion — Overlay » visible, processus répondant. L’égalité stricte après relance échoue parce que l’application a repris son activité : trois nouvelles captures/tentatives et neuf journaux au point de contrôle. Analyse par identifiants : **aucune ancienne ligne métier supprimée ni modifiée**, schéma identique, intégrité ok. 73 réglages conservés ; seul player-level-observation a changé pendant ce contrôle. Auto-QTE=true, apparence, calibrations et choix métier conservés. Aucun retour à une ancienne sauvegarde pour masquer l’activité. Preuves : mif144-after-relaunch.json, mif144-after-relaunch-preservation.json et mif144-running.json.
+
+Bilan actuel : **1.0.44 installée et relancée**, mif144-updated-delivery.json. Les états « non installée » plus haut décrivent la préparation initiale. NuGet NU1900 reste une limite d’audit, pas un échec des tests fonctionnels. Aucun commit, push ni publication distante ; aucun lancer, vente ou équipement automatisé pour cette intervention.
+
+## FishDex 1.0.45 — vérification finale du 04/12/2026, sans installation personnelle
+
+- Sauvegarde SQLite cohérente fraîche et sources ciblées : `.tools/fishdex-backup-20261204-173023` ; integrity_check=ok. Données personnelles utilisées seulement sur copie pour les essais. Pas de migration : 14 tables conservées, DatabaseMigrations=1 ; preuves dans Settings.
+- `scripts/build.ps1` : réussite, 0 erreur. NU1900 : audit des vulnérabilités NuGet indisponible, aucun succès d'audit annoncé.
+- `scripts/test.ps1 -Filter FishDex -LogFileName fishdex-targeted.trx` : 26 premiers cas réussis ; tests complémentaires ajoutés ensuite et inclus dans la suite complète.
+- `scripts/test.ps1 -LogFileName fishdex-full.trx` : **2 545 réussis, 0 échec, 0 ignoré**, dont **30 tests FishDex**. Preuve : TestResults/fishdex-full.trx et fishdex-full.log. Couverture : indépendance Normal/Shiny, manuels/corrections, conservation des preuves, répétitions, variante inconnue, réattribution d'une référence corrigée, historique/inventaire/ventes, doublons, multi-zones, sous-zones publiées, statistiques/filtres/accès, export, réouverture et sauvegarde/restauration.
+- `scripts/publish.ps1` : EXE autonome protégé 1.0.45.0 produit. Sur ce **paquet final**, `--fishdex-checks --report TestResults/fishdex-package-ui.json` : **28 contrôles WPF réussis**, services de jeu désactivés ; cases réelles FishDex/Market, navigation par identifiant/variante, neutralisation des filtres, notification sans interception/focus, idempotence, stock/ventes préservés, preuve automatique protégée, réouverture/restauration. Ouverture : 296.61 ms ; enregistrement validé avec UI synthétique : 132.71 ms. 837 éléments logiques, seulement 7 réalisés sur la fenêtre mesurée.
+- Copie du profil : 7 280 lignes Catches et 1 021 Sales ; **47 variantes Normal, 0 Shiny** récupérables (3,82 %). Captures : 47 variantes / 1 916 preuves ; inventaire : 38 / 5 364 ; ventes : 33 / 1 021. Chevauchements, union 47 ; apports supplémentaires après captures : inventaire 0, ventes 0. Premier import 123.37 ms ; réconciliation en cache + projection FishDex seule 6.92 ms en moyenne (6 répétitions retenues). Ce dernier banc réutilise les objets déjà chargés et n'inclut ni lecture SQLite du reste du Workspace, ni OCR, ni fermeture popup. Pas de gain de visibilité ou de prochain lancer revendiqué.
+- Rendu inspecté réellement : captures du paquet FishDex, lignes, fiche Marché et petite fenêtre ; 600/1 050 DIP, natif 96 DPI, exports hors écran 144/192 DPI. Ces exports ne prouvent pas une session native sur trois moniteurs DPI. Images publiques du cache existant, repli neutre si indisponibles. Rapport local `outputs/Rapport-FishDex-1.0.45.html` ; captures TestResults/fishdex-package-ui-*.png, données UI synthétiques.
+- Acquisition/fermeture/Auto-QTE : dix fichiers contrôlés identiques par SHA-256 à la sauvegarde initiale ; TestResults/fishdex-preservation.json. Aucun nouveau branchement dans l'acquisition, l'OCR ou la fermeture. Pas de lancer, d'action de jeu ni de validation réelle de latence exécutés pour cette évolution.
+- ZIP : 54 entrées, EXE identique au paquet SHA-256 `5d2ed995d68eb19371b8a05968a194c6357b55a4682282a074efa1704b099058` ; document FISHDEX inclus, aucun payload personnel, cache de portraits, capture, profil navigateur ou PDB. Aucun fichier privé déjà suivi détecté lors du contrôle ciblé.
+- `scripts/build-installer.ps1` : installateur normal compilé. Installateur supplémentaire à identité temporaire distincte compilé pour le test isolé ; **garde de registre déclenchée avant toute installation**, test interrompu pour préserver l'identité signalée. Ne pas annoncer installation/mise à niveau/désinstallation comme testées pour 1.0.45. Preuves : TestResults/fishdex-installer-build.log, fishdex-isolated-build.log, fishdex-installer-test.log.
+- Installation personnelle **1.0.44.0 conservée** : SHA-256 identique au début de la tâche ; aucune clé fishdex-* dans la base personnelle et toujours 14 tables lors du contrôle en lecture seule. La demande actuelle exclut expressément l'installation automatique. Aucun commit, push ni publication distante.
+
+Livraison : `dist/FishaoCompanion-Setup-1.0.45-Windows-x64.exe` et `dist/FishaoCompanion-1.0.45-Windows-x64.zip`. Rapport d'architecture complet : docs/FISHDEX.md. Les historiques personnels étant partiels, la collection initiale peut nécessiter des validations manuelles.
+
+Relecture finale FishDex : nouvelle exécution complète après suspension/réactivation d’une référence corrigée vers inconnue et invalidation des caches de disponibilité/métadonnées ; 2 545 tests réussis, dont 30 FishDex. Smoke autonome de persistance/sauvegarde également réussi (TestResults/fishdex-package-smoke.json).
+
+## Notification FishDex 1.0.46 — 04/12/2026
+
+Demande : placer la notification sous l’overlay, même direction artistique. Sauvegarde SQLite cohérente fraîche et sources ciblées : `.tools/toast-backup-20261204-181225` ; integrity_check=ok. Version personnelle observée 1.0.45.0, empreinte initiale dans TestResults/toast-installed-before.json ; aucune installation personnelle demandée/exécutée pour ce correctif dans le prolongement de la préparation FishDex.
+
+- scripts/build.ps1 : réussite, 0 erreur ; NU1900 (audit NuGet indisponible).
+- scripts/test.ps1 -Filter FishDex -LogFileName toast-fishdex.trx : 30 réussis, 0 échec. Pas de nouvelle suite globale : changement visuel limité à la notification, moteur métier inchangé.
+- Diagnostic isolé --fishdex-checks --toast-only --report TestResults/toast-ui.json : 22 contrôles réussis. Positions natives sous la bannière, pas de recouvrement, largeur compacte, géométrie de l’overlay inchangée, pas de prise de focus, WS_EX_TRANSPARENT/NOACTIVATE/TOOLWINDOW, réponses natives HTTRANSPARENT et MA_NOACTIVATE, une seule Window produit. Suivi après déplacement, Normal/Shiny, fond égal à Frame dans les quatre thèmes, mode traversant, masquage/réaffichage, expiration, option désactivée et bas d’écran sans rabattement au-dessus. Accueil compact et bannière testés.
+- Rendu WPF des deux surfaces avec leurs positions natives réellement mesurées inspecté : TestResults/toast-ui-banner-normal.png et toast-ui-compact.png. Rendus supplémentaires Shiny, 144/192 DPI hors écran ; natif 96 DPI, pas de revendication de trois DPI natifs ni de capture d’une partie de pêche réelle.
+- NativeDiscoveryToast reprend le modèle technique de l’épingle : HWND possédé non interactif, pas de nouvelle fenêtre produit. La carte ne touche pas à la taille, position, profil d’écran ou préférences de l’overlay. Bord inférieur + 8 DIP, largeur maximum 320 DIP. Si la place manque dessous, elle reste masquée ; elle ne se rabat jamais sur l’overlay.
+- Aucun changement des preuves FishDex, du stockage, de l’acquisition, de la fermeture popup ou de l’Auto-QTE.
+
+Régression ciblée de la gestion FishDex après ce changement : 28 contrôles WPF réussis (TestResults/toast-fishdex-ui.json), dont notification déclenchée par RecordAutomatic, idempotence, conservation du stock et nettoyage à la fermeture.
+
+La présentation native est différée à Dispatcher.Background pour ne pas allonger le callback d’enregistrement de capture ; aucune opération FishDex n’est ajoutée à l’acquisition ni à la fermeture. Contrôles finaux sur le paquet reconstruit ci-dessous.
+
+Notification 1.0.46 — paquet final : compilation/publication autonomes réussies ; 22 contrôles natifs/UI et 28 contrôles de gestion FishDex réussis sur l’EXE protégé, puis smoke persistance/sauvegarde réussi. Preuves : TestResults/toast-package-ui.json, toast-package-fishdex.json et toast-package-smoke.json. Aperçu du paquet inspecté dans toast-package-ui-banner-normal.png ; surfaces WPF rendues à leurs positions natives lues via GetWindowRect. Installer normal compilé et ZIP contrôlé ; pas de nouvelle installation isolée ni personnelle exécutée, restriction de préparation FishDex conservée. Les 30 tests métier ciblés restent ceux de toast-fishdex.trx ; aucune modification du moteur ni raison de relancer la suite globale. Exécutable personnel 1.0.45.0 conservé, empreinte comparée à toast-installed-before.json. NU1900 subsiste.
+
+Livrables : dist/FishaoCompanion-Setup-1.0.46-Windows-x64.exe et dist/FishaoCompanion-1.0.46-Windows-x64.zip. Détail et empreintes : TestResults/toast-package-verification.json. Aucun commit, push ni publication distante.
+
+## Marché / Club area — 1.0.47 (04/12/2026)
+
+Cause : la construction des choix utilisait Split(" (") pour toutes les zones, supprimant les deux sous-zones publiées de Club area. Correction ciblée : MarketCatalogue.AreaFilters conserve les agrégats existants et ajoute les noms complets des bassins Club area ; MarketView utilise ce générateur. Le filtrage exact existant est réutilisé sans modifier les calculs, les données, l’inventaire, la capture ou l’Auto-QTE.
+
+Sauvegarde SQLite cohérente fraîche et sources ciblées : `.tools/club-areas-backup-20261204-183334`, integrity_check=ok. Version personnelle observée 1.0.46.0 ; empreinte de départ TestResults/club-areas-installed-before.json, aucune installation exécutée pour cette préparation.
+
+- scripts/build.ps1 : réussite, 0 erreur ; NU1900 (audit NuGet indisponible).
+- scripts/test.ps1 -Filter MarketCatalogue -LogFileName club-areas.trx : 17 réussis, 0 échec. Choix distincts/dédupliqués, autres zones inchangées, séparation Fresh/Salt/lieu indéterminé, poisson dans les deux bassins et deux variantes, appartenance exacte du snapshot public.
+- Diagnostic isolé --inventory-market-checks --club-areas --report TestResults/club-areas-ui.json : 21 contrôles WPF réussis. Les deux valeurs sont présentes et sélectionnables ; liste exacte en Normal et en Shiny, appâts combinés, filtre parent agrégé et stock/ventes inchangés. Snapshot livré : 31 espèces Fresh, 49 Salt, sans prix ni prise inventés.
+- Vérification UI limitée à ces filtres et résultats, services de jeu désactivés ; pas de suite globale ni parcours des autres pages, aucun composant transversal modifié.
+
+Fichiers concernés : Core/MarketCatalogue.cs, App/MarketView.cs, App/App.InventoryMarketChecks.cs, nouveau App/OverlayWindow.ClubAreaChecks.cs, tests/MarketCatalogueTests.cs, Directory.Build.props et documents de suivi.
+
+Club area — paquet final 1.0.47 : publication autonome réussie ; 21 contrôles WPF sur l’EXE protégé et smoke réussis. Preuves TestResults/club-areas-package-ui.json et club-areas-smoke.json. ZIP sans base, captures privées ni caches ; documents synchronisés et empreintes vérifiées. Installer normal compilé ; cycle installation isolée non exécuté pour ce changement et aucune installation personnelle réalisée. Version 1.0.46 observée conservée par comparaison SHA-256 à club-areas-installed-before.json. Livrables : dist/FishaoCompanion-Setup-1.0.47-Windows-x64.exe et dist/FishaoCompanion-1.0.47-Windows-x64.zip. Preuves finales : TestResults/club-areas-package-verification.json. Aucun commit, push ni publication distante.
+
+## FishDex / filtres Normal et Shiny — 1.0.48 (04/12/2026)
+
+Demande explicite : filtres de collection (Tous/Débloqués/Manquants) indépendants des variantes (Toutes/Normal/Shiny), adaptation des colonnes et compteurs, préservation de l’état pendant l’actualisation, suite complète et paquet sans installation automatique.
+
+Sauvegarde SQLite cohérente fraîche et sources ciblées : `.tools/fishdex-filters-backup-20261204-190343`, integrity_check=ok. Version personnelle observée 1.0.47.0, empreinte initiale TestResults/fishdex-filters-installed-before.json ; données personnelles non utilisées par les fixtures UI et installation conservée.
+
+Core : FishDexCollectionFilter / FishDexVariantFilter, MatchingVariants et surcharge Matches ; Progress accepte la variante choisie. Une espèce correspond dès qu’une variante réellement collectionnable choisie possède l’état demandé. Toutes + Débloqués signifie au moins une variante débloquée, Toutes + Manquants signifie au moins une variante manquante. Les anciennes règles int restent disponibles pour compatibilité interne ; l’interface utilise les nouveaux groupes.
+
+UI : boutons segmentés, colonne non choisie non instanciée, tiret pour variante indisponible, progression de zone entière selon la variante. Synthèse Global indépendante de tous les filtres ; synthèse Sélection selon variante/recherche/rareté/zones retenues, avant le filtre de collection. Compteurs de résultats par espèces et variantes uniques, présences de zone annoncées séparément. Mise à jour différentielle d’une ObservableCollection fixe ; ancre logique conservée pendant une actualisation, prochain élément survivant si l’ancre disparaît, avec bornage naturel du ScrollViewer. Les changements manuels de filtres reviennent en tête de liste. Pas de nouvelle préférence persistée ni de migration SQLite.
+
+- scripts/build.ps1 : réussite après intégration, 0 erreur. NU1900 : audit NuGet indisponible.
+- scripts/test.ps1 -Filter FishDex -LogFileName fishdex-filters-targeted.trx : 89 réussis, 0 échec. La nouvelle classe FishDexFilterTests couvre 54 cellules de vérité (six états, dont deux sans Shiny, × trois états × trois variantes), recherche/rareté, progrès sélectionné/global, indisponibilité, multi-zones et comptage des variantes.
+- scripts/test.ps1 -LogFileName fishdex-filters-full.trx : intégralité de la suite, 2 608 réussis, 0 échec, 0 ignoré. Nouvelle exécution complète explicitement demandée ; pas de parcours UI global injustifié.
+- Diagnostic isolé --fishdex-checks --filters-only --report TestResults/fishdex-filters-ui.json : neuf combinaisons appliquées par vrais boutons sur six espèces de test, dont espèces multi-zones et deux sans Shiny. Contrôles de membership, colonnes, compteurs, Global invariant, zones vides, recherche, rareté, accès, source observable constante, preuves et quantités inchangées lors du filtrage. Validation via Market puis retour au même FishDex sans réinitialiser ; correction via FishDex et réapparition de la zone avec son état développé ; capture validée retirée des Normal manquants sans changer les Shiny. Rechargement sans perte de défilement ou de zone repliée. Contrôles finaux du paquet ajoutés ci-dessous.
+
+Rendu initial inspecté et compacté pour garder les compteurs lisibles ; synthèses globales Normal/Shiny côte à côte et filtres secondaires regroupés, sans changement de direction artistique. Captures synthétiques dédiées Missing Normal / Shiny / Toutes et petite largeur ; elles ne représentent pas la collection personnelle ni un référentiel de production. Aucun changement de sauvegarde, preuve, OCR, fermeture ou Auto-QTE. Aucun commit, push ni publication distante.
+
+Fichiers concernés : Core/FishDex.cs ; App/FishDexView.cs et App.FishDexChecks.cs ; nouveau App/OverlayWindow.FishDexFilterChecks.cs ; nouveau tests/FishDexFilterTests.cs ; Directory.Build.props et documents de suivi.
+
+Filtres FishDex — paquet final 1.0.48 : 185 contrôles WPF dédiés réussis sur l’EXE autonome protégé (TestResults/fishdex-filters-package-ui.json), 28 contrôles de régression de gestion/navigation FishDex réussis (fishdex-filters-package-regression.json), puis smoke persistance/sauvegarde réussi (fishdex-filters-smoke.json). Les contrôles incluent aussi la conservation du défilement dans une navigation ciblée déployée sur plusieurs sous-zones. Contrôle du rendu final Normal/Shiny/Toutes et largeur 600 DIP : fishdex-filters-package-ui-missing-normal.png, -missing-shiny.png, -missing-all.png et -compact.png. Images synthétiques, portraits du cache public existant ; aucune donnée personnelle utilisée ou modifiée. Les rendus 144/192 DPI hors écran du diagnostic de régression restent disponibles ; natif 96 DPI, aucune session native multi-DPI revendiquée.
+
+La construction de liste et le filtrage ne créent aucune preuve, capture, quantité ou vente. L’affichage ciblé n’est resynchronisé par défilement que lors d’une navigation/chargement explicite ; les actualisations ordinaires conservent l’ancre. Dix fichiers capture/fermeture/Auto-QTE sont contrôlés inchangés par SHA-256. L’installation personnelle 1.0.47.0 reste identique à son empreinte initiale.
+
+ZIP final et documents vérifiés, installateur normal compilé, sans nouvelle installation isolée ni personnelle. Livrables : dist/FishaoCompanion-Setup-1.0.48-Windows-x64.exe et dist/FishaoCompanion-1.0.48-Windows-x64.zip. Preuves/empreintes : TestResults/fishdex-filters-package-verification.json. NU1900 subsiste ; aucun audit de vulnérabilités réussi annoncé, aucun commit/push/publication distante.
+
+
+## Niveau automatique dans Farm — 1.0.49 (04/12/2026)
+
+### Audit
+
+Rapport complet : docs/FARM_LEVEL.md. Avant correction : boucle OCR 1 500 ms soumise au premier plan du jeu, aucune demande à l’ouverture de Farm, agrandissement central pouvant exclure le badge droit de l’image fournie. `player-level-observation` est une observation persistée dans Settings, pas une option. Le recalcul existant passe par Workspace.Reload/CurrentSession puis FarmPlanner.Rank ; aucun cache métier Farm à purger. L’incident historique n’a pas de trace d’acquisition individuelle permettant d’identifier la lecture exacte fautive.
+
+La sauvegarde personnelle initiale contient déjà Profile.Level=40 et une observation niveau 40 / 2 % à 2026-12-04T19:20:05Z. La capture jointe prouve le décalage 39/40 à son instant, mais celui-ci n’était donc plus établi dans le profil sauvegardé au début des travaux. Les causes identifiées sont celles du parcours de reconnaissance/ouverture ; aucune trace historique de frames ne permet d’attribuer l’incident précis à un seul rejet OCR.
+
+### Compilation
+
+`scripts/build.ps1` final : réussite, zéro erreur et zéro avertissement C#. Avertissements NU1900 : source d’audit NuGet indisponible, aucun audit de vulnérabilités réussi annoncé. Version 1.0.49. Les compléments de validation ont conservé le code Core déjà couvert par la suite complète ; seules les gardes de contexte/annulation App et le diagnostic ont ensuite été précisés.
+
+### Tests de non-régression
+
+`scripts/test.ps1 -LogFileName farm-level-full.trx` : **2 623 réussis, zéro échec, zéro ignoré**. Nouvelle suite complète explicitement demandée. Nouveaux tests LevelVerificationTests : consensus propre à chaque ouverture, lecture absente/illisible/conflictuelle, cinq tentatives au maximum, annulation, fraîcheur/ordre/futur, 39→40 et 40→41, baisse et saut 39→89 refusés, initialisation du profil par défaut. FarmPlannerTests prouve pour 39→40 et 40→41 qu’une zone nouvellement débloquée entre réellement dans le classement et améliore le net avec les mêmes raretés. PlayerProgressTests préexistants conservés.
+
+### Navigation et reconnaissance
+
+Diagnostic isolé `--farm-level-checks --report TestResults/farm-level-ui.json --image <image fournie>` : **19 contrôles réussis**, services jeu/captures/ventes/Auto-QTE désactivés et profil synthétique distinct. Contrôles : quatre géométries/DPI (1280/96, 1920/96, 2560/144, 3840/192), géométrie invalide, ouvertures 39→40→41, niveau inchangé, profil modifié pendant Farm, options/raretés conservées, persistance après réouverture SQLite, échec et statuts, annulation et retour d’une ancienne lecture. Aucun OCR supplémentaire sur rechargement du modèle. Rendu `TestResults/farm-level-ui.png` inspecté : statut compact, filtres et deux cartes conservés.
+
+Sur l’image réelle fournie, reconnaissance **niveau 40, XP 1 %**, trois lectures ciblées cohérentes. Banc final avant paquet : moyenne OCR 56,66 ms, maximum 112,88 ms ; consensus borné avec temporisation réelle obtenu en **2 357,71 ms / quatre lectures**. Relecture aux échelles d’image 150 % et 200 % : 40 / 1 % également. Ce temps est celui du rejeu local sur image, pas une mesure de bout en bout sur un passage de niveau en direct. Les images répétées du banc mesurent la temporisation et ne constituent pas une vérité terrain indépendante ni un consensus de frames live.
+
+### Protection et limites
+
+Sauvegarde fraîche cohérente SQLite via l’API backup, intégrité `ok`, sources et documentation conservées dans le dossier privé `.tools/farm-level-backup-20261204-202203` avant modification. Neuf fichiers sensibles de capture/fermeture/QTE/stockage comparés par SHA-256 à cette sauvegarde et inchangés : TestResults/farm-level-protected-files.json. Aucun changement de schéma SQLite, donnée personnelle, inventaire, FishDex, vente, historique ou calibration ; aucun service jeu activé sur le profil personnel par ces diagnostics. Pas d’installation personnelle, commit, push ni publication distante.
+
+La région de lecture doit rester découverte ; si l’overlay, une autre fenêtre, le jeu réduit ou un contexte ambigu empêche la lecture, le dernier niveau reste affiché avec son statut. Les baisses et sauts de plusieurs niveaux sur un profil configuré sont conservateurs et nécessitent une correction explicite dans les réglages existants. La capture native avec overlay et les changements de DPI physiques ne sont pas validés par les tests d’image/simulation ; aucune fiabilité universelle revendiquée.
+
+### Paquet
+
+`scripts/publish.ps1` réussi : EXE autonome **1.0.49.0**. Diagnostic sur ce même EXE : 19 contrôles WPF réussis, OCR image niveau 40/1 % à 100/150/200 %, consensus en 2 350,71 ms / quatre lectures ; OCR seul moyen 48,71 ms, maximum 94,72 ms (TestResults/farm-level-package-ui.json). Smoke autonome réussi : 615 espèces, 1 230 prix, persistance, sauvegarde/restauration (farm-level-package-smoke.json). Les essais utilisent exclusivement des profils temporaires.
+
+Livrables prévus et contrôlés par la vérification finale : dist/FishaoCompanion-1.0.49-Windows-x64.zip et dist/FishaoCompanion-Setup-1.0.49-Windows-x64.exe ; empreintes, version, contenu sans base/cache/capture privés et inclusion de FARM_LEVEL.md dans TestResults/farm-level-package-verification.json. Installateur construit via scripts/build-installer.ps1 ; aucun cycle installation/mise à niveau/désinstallation pour cette évolution, identité de test existante préservée. Installation personnelle explicitement exclue par la demande.
+
+
+## Farm — priorité aux Fishbucks, 1.0.50 (04/12/2026)
+
+### Cause et correction
+
+FarmPlanner comparait les paiements FB/FC selon le seul net exprimé en FB, puis les FC comme budget et départage. L’alternative FC supprimait ainsi le coût en billets dans le net et gagnait systématiquement à équipement identique. Payments retient désormais le prix FB positif lorsqu’il existe, pour appâts et cannes. Les achats exclusivement FC et les accès payants conservent leurs autorisations/budgets. Aucun taux de conversion inventé, ni optimisation globale différente entre zones : le classement utilise les coûts effectivement retenus.
+
+Donnée publique livrée : Cherry 79 FB ou 1 FC par lot de 40 ; 100 lancers demandent trois lots, donc désormais 237 FB d’appâts. Les FC d’un accès ou d’un autre achat exclusivement en pièces restent possibles. L’option FC conserve sa clé/valeur et reçoit une infobulle expliquant cette règle. Filtres, raretés, probabilités, inventaire et autres préférences inchangés.
+
+### Compilation
+
+`scripts/build.ps1` : réussite, zéro erreur/avertissement C#, NU1900 lié à l’index d’audit NuGet indisponible. Version 1.0.50. Aucun audit de sécurité réussi annoncé.
+
+### Tests Farm
+
+`scripts/test.ps1 -Filter 'FullyQualifiedName~Farm' -LogFileName farm-currency-tests.trx` : **95 réussis, zéro échec, zéro ignoré**. Six nouveaux cas : appât à double prix avec option FC activée/désactivée, canne à double prix, seuil de budget FC pour un achat exclusivement FC, classement Dough/Worms qui conserve les coûts FB et référentiel publié avec FC autorisés. Les contrôles existants d’accès, niveaux, raretés, coûts, probabilités et achats FC exclusifs passent. Suite complète non répétée : changement limité à la sélection du paiement Farm ; les 2 623 résultats complets précédents concernent la 1.0.49.
+
+### Protection et livraison
+
+Avant modification : sauvegarde privée fraîche des sources/documents concernés et copie cohérente SQLite via backup, intégrité ok (.tools/farm-currency-backup-20261204-204217). Aucune migration, modification des données personnelles, capture/OCR ou Auto-QTE. Pas d’achat en jeu, commit, push ni publication distante. Préparation sans installation personnelle, conformément à la restriction de la demande précédente toujours conservée pour cette livraison.
+
+Fichiers produit : Core/FarmPlanner.cs et App/FarmView.cs (infobulle seulement), tests/FarmPlannerTests.cs, Directory.Build.props ; documentation CHANGELOG.md, AI_INDEX.md, TASKS.md et docs/MARKET_INVENTORY_FARM.md. Résultats finaux du paquet autonome et empreintes : TestResults/farm-currency-package-verification.json. Installateur compilé seulement ; aucun cycle d’installation/mise à niveau/désinstallation ni nouvelle validation de gameplay revendiqué.
+
+
+Paquet autonome 1.0.50.0 vérifié : **19 contrôles WPF Farm/navigation réussis**, services jeu désactivés et profil synthétique distinct (TestResults/farm-currency-package-ui.json). Smoke persistance/sauvegarde/restauration réussi (farm-currency-package-smoke.json). Aucun parcours UI global répété ; l’interface produit change seulement par une infobulle. ZIP et installateur versionnés préparés : dist/FishaoCompanion-1.0.50-Windows-x64.zip et dist/FishaoCompanion-Setup-1.0.50-Windows-x64.exe. ZIP contrôlé par CRC, EXE/version/documents conformes, aucun fichier de base/capture/cache privé. Preuves et empreintes : TestResults/farm-currency-package-verification.json. Aucune installation personnelle effectuée.
+
+## Ventes et étude QTE — 1.0.51, 04/12/2026
+
+Périmètre : préparation sans installation personnelle, aucun stock historique corrigé et aucune entrée de jeu émise. Audit/architecture/causes/fichiers/limites dans docs/SALES_QTE_STABILITY.md.
+
+### Ventes
+
+- Sauvegarde SQLite personnelle en ligne fraîche dans .tools/sale-qte-151-baseline/companion.db ; integrity_check=ok et 14 tables. Sources/EXE autonomes précédents conservés ; aucun schéma modifié.
+- Audit de 293 événements pertinents sur les copies personnelle/John/inventaire (49 + 180 + 64), sans modification. Les anciens journaux sont incomplets et ne prouvent pas la cause du premier clic Sell Longhorn.
+- Rejeu Windows OCR de l’image Longhorn : EXE 1.0.50 → Uncertain ; nouveau lecteur → Success / 713 / Normal, nom et texte exacts. Le message était déjà correctement lu en RGB, puis mélangé au fond par le parseur. La quantité réellement vendue reste inconnue : aucun retrait rétroactif des cinq poissons sélectionnés dans l’overlay.
+- Huit lectures RGB/header archivées rejouées : 3 résultats attendus retrouvés avant, 4 après ; aucun ancien résultat correct perdu. Quatre lectures restent non reconstruites par cette seule passe (quantités/contrastes manquants). Ne pas convertir ces nombres en taux réel ni en taux complet du pipeline. TestResults/sale151-corpus.results.json.
+- Image réelle recadrée hors écran à 100/150/200 % : confirmation reconnue 3/3, temps de lecture 214,63 / 404,34 / 517,01 ms dans ce diagnostic. Une seule image redimensionnée, pas trois ventes indépendantes ni une validation native universelle des DPI. TestResults/sale151-scale-*.json.
+- 30 contrôles WPF ciblés réussis et huit essais numériques Windows OCR réussis : archive privée, rejet de chemin hors identité autorisée, non-réécriture, confirmation/image visibles, correction explicite de quantité 1 → 2 retirant exactement deux unités, correction répétée refusée, historique/stock/statistiques et dialogues intégrés. TestResults/sale151-ui-verified.json et rendu -review.png inspecté. Fixture d’image blanche explicitement synthétique, pas une preuve du jeu.
+- Nouveaux tests de noms/suffixes/segmentation/collision/ambiguïté et conservation de preuve ; transactions isolées, rollback à la deuxième écriture, variantes, quantités, concurrence/reprise/idempotence couverts par la suite existante. Zéro nouvelle vente réelle exécutée : taux réel de détection, quantité/variante, faux retraits, doublons et ventes manquées non estimables sur ce corpus.
+- Contrôle WPF initial échoué parce que l’arbre visuel du dialogue n’était pas encore mesuré ; diagnostic corrigé avec UpdateLayout puis 30 contrôles réussis. Aucun parcours UI global répété.
+
+### QTE
+
+- Référence 1.0.39 figée et comparée au candidat avec hystérésis : 5 600 essais, sept scénarios, cadences 16/62 ms, âges 3–94 ms et pertes d’images. TestResults/qte151-stability.json conserve tous les échecs.
+- Cohorte finale 16 ms, 560 essais par bras : victoires 213 → 245 ; reprises 14 026 → 9 540 ; messages estimés 924 813 → 970 921 ; inversions 4 896 → 5 904 ; maintien moyen 211,48 → 357,86 ms. Totaux influencés par les durées des essais. Simulation approximative et émetteur factice : aucun taux réel ni transport clavier réel mesuré.
+- Candidat non déployé : le bénéfice global de réduction des commandes n’est pas démontré. Source FishingQte.cs identique à la référence sauvegardée ; LiveFishingQteMonitor inchangé. Resynchronisation manuelle, relâchements, gardes, arrêt et désactivation intégrale conservés. Aucun gain CPU natif annoncé.
+
+### Vérifications techniques
+
+- scripts/build.ps1 : compilation complète réussie, zéro erreur, avertissements NU1900 (audit NuGet indisponible). Un diagnostic que j’avais lancé via l’apphost sans runtime global bloquait initialement son EXE ; seul ce processus bin a été fermé, overlay personnel laissé ouvert. Compilation ensuite réussie ; diagnostics lancés par le runtime .tools/dotnet.
+- scripts/test.ps1 : 2 648 tests complets réussis, zéro échec/ignoré ; TestResults/sale-qte151-final.trx et .log. Corpus privé explicitement fourni par FISHAO_SALE_REPLAY et étude par FISHAO_QTE_STABILITY_REPORT. La dernière adaptation suivante concerne uniquement la mesure de l’arbre visuel du diagnostic WPF ; nouveau build et diagnostic WPF réussis.
+- Les contrôles finaux du paquet autonome, empreintes et données personnelles sont consignés ci-dessous après préparation. Aucune installation personnelle, commit, push ni publication distante.
+
+### Paquet autonome et intégrité — résultats finaux 1.0.51
+
+- EXE autonome 1.0.51.0 : 30 contrôles WPF ciblés, huit essais numériques OCR et smoke persistance/sauvegarde/restauration réussis. TestResults/sale151-package-ui.json et sale151-package-smoke.json. Aucun service de jeu démarré par les diagnostics.
+- Banc demandé : cinq lancements isolés par EXE sur la même image entière. Ancien : 5 Uncertain / 5 ; nouveau : 5 Success / 5. Temps médian de processus complet 1 237,04 → 917,07 ms (moyennes 1 230,49 → 910,44 ms). Inclut démarrage/runtime et OCR ; ce n’est ni une mesure du chemin d’acquisition, ni cinq ventes indépendantes, ni un gain de réactivité en jeu. TestResults/sale151-performance.json.
+- Base personnelle vérifiée en lecture seule : integrity_check=ok, aucune erreur foreign_key_check. Les 14 tables sont présentes ; aucune ancienne ligne métier supprimée ni modifiée (captures, tentatives, ventes, prix, référentiel et historiques). L’application personnelle est restée active : 65 nouvelles captures/tentatives et leurs journaux sont apparus entre les relevés. Deux anciennes valeurs Settings ont évolué pendant cette activité : overlay-zone-start et overlay-home-v4-3440x1392-custom ; les autres anciennes valeurs sont identiques, notamment FishDex, Auto-QTE, réglages/calibrations de fermeture. Les tests utilisent exclusivement des profils synthétiques séparés. Aucune restauration du profil personnel. TestResults/sale151-personal-integrity.json.
+- Installation personnelle 1.0.50.0 conservée ; EXE de même SHA-256 que l’EXE autonome initialement sauvegardé. Aucun installateur exécuté sur ce profil. Contrôleur QTE de production et moniteur de directions inchangés.
+- Livraison locale attendue : dist/FishaoCompanion-1.0.51-Windows-x64.zip et dist/FishaoCompanion-Setup-1.0.51-Windows-x64.exe. Contrôle CRC, manifeste sans données privées, version et empreintes dans TestResults/sale151-package-verification.json. Installateur compilé seulement : cycle installation/mise à niveau/désinstallation non répété. Aucun commit/push/publication distante.
+
+## Cadrage initial du programme — 05/12/2026 (avant audit complémentaire)
+Lecture ciblée du code/navigation/schéma/sauvegardes et git status exécutée. Documentation seule : docs/EVOLUTION_PROGRAMME.md. Aucun build, test ou contrôle WPF exécuté ; audit phase 0 partiel. Aucun changement personnel.
+
+
+## Phase 0 — audit complémentaire du 05/12/2026
+- Compilation initiale/finale scripts/build.ps1 : réussies, 0 erreur. Dernière compilation : sept avertissements NU1900 ; aucun nouvel avertissement C#.
+- Suite initiale : 2 648 réussis ; suite finale scripts/test.ps1 -LogFileName phase0-final.trx : 2 658 réussis, 0 échec, 0 ignoré. Dix nouveaux tests BackupProtectionTests (WAL, concurrence, préservation, erreur et absence de suppression).
+- Protection : copie SQLite fraîche integrity_check=ok / FK=0 / schéma=1 ; 42 anciennes sauvegardes copiées avec empreintes concordantes et contrôlées ; copies privées .tools uniquement.
+- WPF : diagnostic sur copie, services de jeu/réseau désactivés ; sept pages rendues, géométrie d’accueil restaurée ; inspection native de la carte de rétention et enregistrement de sa préférence sans nettoyage. Rapports/captures TestResults/phase0/ui-final* et ui-baseline*.
+- Performances : données et protocole détaillés dans docs/PHASE0_AUDIT.md. Référence CPU isolée élevée conservée comme limite, aucune extrapolation en jeu. Capture/OCR : une image qualifiée, 30 persistances/dix OCR des mêmes pixels ; aucun taux réel ni fermeture live mesurés.
+- DDL proposé : 25 contrôles isolés réussis, preuve .tools/phase0-ddl-check/results.json ; pas de marqueur de migration ni raccord à Store.Migrate.
+- Probes Store : Backup et Restore acceptent actuellement une violation FK sur copie, défaut reproduit et non masqué ; un scénario WAL de restauration réussit, sans garantie générale ni test de coupure électrique. .tools/phase0-store-probes/results.json.
+- Audit NuGet réseau --include-transitive --vulnerable --no-restore : code 0, aucune vulnérabilité connue signalée (TestResults/phase0/nuget-audit-direct.json). NU1900 reste le résultat du chemin restreint de compilation.
+- Contrôle ciblé des 212 fichiers suivis : aucun fichier binaire ni motif de secret recherché détecté ; pas une certification exhaustive. Copies/rapports privés exclus par Git.
+- Installation 1.0.50.0 conservée ; sources 1.0.51 avec correctif de nettoyage non déployé. Aucun jeu, installation, restauration/migration personnelle, suppression de sauvegarde, commit, push ni publication.
+- Statut : phase 0 partiellement validée, réserves et critères de poursuite dans docs/EVOLUTION_PROGRAMME.md. Rapport détaillé docs/PHASE0_AUDIT.md et spécification docs/PHASE0_SQLITE.md.
+
+
+## Phase 0 bis — livraison 1.0.52
+
+Voir [rapport de consolidation](docs/PHASE0BIS_CONSOLIDATION.md). Sources 1.0.52, schéma v1 conservé, installation personnelle inchangée. Sauvegarde/restauration renforcées, garde avant écriture, maintenance sans écrasement des paramètres restaurés. 2 689 tests complets réussis ; 44 contrôles DDL/prototype, trois arrêts abrupts récupérés, 13 contrôles WPF de consolidation et diagnostics du paquet réussis. Audit NuGet réseau finalement abouti sans vulnérabilité connue signalée ; NU1900 restreint documenté. CPU au repos non amélioré de façon démontrée ; navigation totale améliorée, sous-temps et limites conservés dans le rapport. Aucun jeu, migration/restauration personnelle, suppression de sauvegarde, installation, commit, push ni publication distante.
+
+## Contrôle final de conservation et artefacts
+
+Les 42 copies protégées dans `.tools/phase0-personal-snapshot/existing-backups` sont intactes par SHA-256. Dans le dossier actif, 30 des fichiers initialement relevés ne sont plus présents ; les douze restants ont la même empreinte et le dossier contient actuellement 18 sauvegardes. Aucune commande de cette intervention n’a supprimé une sauvegarde source. La cause externe n’a pas été instrumentée ; le nettoyage de l’ancienne installation est compatible avec ce constat, sans être démontré. Aucune restauration personnelle n’est effectuée pour masquer cet écart. Preuves privées : preservation-final.json et source-backup-drift.json.
+
+EXE personnel toujours identique, version 1.0.50.0. Paquets locaux préparés : `dist/FishaoCompanion-1.0.52-Windows-x64.zip` et `dist/FishaoCompanion-Setup-1.0.52-Windows-x64.exe`. ZIP contrôlé (43 entrées, intégrité, exclusion des données privées et des chemins personnels), installateur compilé sans installation. SHA-256 ZIP : 3919c6b36a6e3934f39ffc1c5fe0dd5c8e519dfd35340d2bad1ff949cb89f68a ; installateur : A482A2C1FBE6159DFE8CC05B42DBB0F6FD71197AF267F44000A8C56A7DFD56B4. L’installateur n’a pas subi de nouveau cycle installation/désinstallation : aucune identité de test existante n’a été supprimée.
+
+## Phase 1 — 1.0.53, livraison locale du 05/12/2026
+
+- Compilation Release et publication autonome réussies. Suite complète : **2 724 réussis, 0 échec, 0 ignoré** (`phase1-full.trx`, `phase1-full.log`) avec le corpus privé explicitement activé. 28 nouveaux tests JournalTests et 7 SaleOcrSuggestionTests. Contrôles ciblés : 145 réussis après correction des deux premiers échecs (table auxiliaire v1 autorisée comme auparavant ; répétition synthétique utilisant le même horodatage).
+- Rejeu structuré OCR : **11 cas**, 5 reconnus par la référence historique 1.0.50, 6 par le parseur courant, aucun ancien cas réussi dégradé. Le cas supplémentaire est une récupération déjà démontrée en 1.0.51, pas un nouveau gain de phase 1. Aucune nouvelle vente réelle et aucune mesure de taux réel. Rapports privés `.tools/phase1-sale-replay*`.
+- EXE autonome **1.0.53.0** : **16 contrôles WPF** de phase 1 réussis (`phase1-package/checks.json`), **30 contrôles WPF ventes** et **8 essais numériques OCR** réussis (`phase1-package/sales.json`). Image historique Longhorn reconnue Success / FishId 713. Smoke persistance/sauvegarde/restauration v1 réussi. Services de jeu désactivés ; données de contrôle synthétiques ; aucune vente exécutée. Les tests de l’observateur natif existant invalident leur contexte synthétique ; ils ne prouvent pas une réussite réelle.
+- Inspection visuelle des quatre captures : colonnes Variante/Origine et en-têtes élargis, minima/défilement horizontal, sélection sombre locale, deltas colorés. Les captures finales du paquet sont dans `outputs/phase1-1.0.53/` ; galerie `index.html`. Bannière et fichiers QTE/capture/fermeture de production non modifiés par cette phase.
+- Migration de **la copie d’audit existante** réussie dans `.tools/phase1-migrated-snapshot`. **14 tables historiques conservées**, hors seule ligne de version 2 ajoutée à DatabaseMigrations ; **26 tables** au total, **1 OpeningBalance**, **0 nouvel événement Catch/Sale**. La source et `pre-migration-v1.db` ont la même empreinte SHA-256 `bf9e0b79b25becac3ea1995d2e8686d1d99c24bb01c8f90678f4b745ae626524`. Rapports `phase1-copy-migration.json` et `phase1-migration-preservation.json`. Rollback de migration, époques après restauration, concurrence, compensation et incohérences testés sur profils synthétiques uniquement.
+- ZIP autonome contrôlé : **43 entrées**, racines EXE/assets/docs/licenses, aucune base/FCP/cache privé ; EXE de l’archive identique à l’EXE testé. Installateur compilé, **non exécuté** pour cette livraison ; plomberie inchangée, pas de nouveau cycle d’installation.
+- ZIP `dist/FishaoCompanion-1.0.53-Windows-x64.zip`, SHA-256 `dd39f811e0721aace6e704a7a326cb422feedb45595be8db04172b63a0bcd32e`.
+- Setup `dist/FishaoCompanion-Setup-1.0.53-Windows-x64.exe`, SHA-256 `b9fec48417a5d11a8e7b61b392eece72ac8a033d43b21fce6d9f3d7938a77ac0`.
+- EXE autonome SHA-256 `5c0748bffcfad228c3466cf1707f8bd2d04e71e16e26096b151efb399d891375`. Détail des tailles/empreintes : `phase1-delivery.json`.
+
+Limites : journal et rapprochement transactionnel activés sur copies v2 uniquement ; ancien profil v1 sans migration automatique. Miniatures non activées comme classificateur faute de corpus annoté démontrant leur efficacité ; suggestions jamais suffisantes pour déduire du stock. NU1900 dans la restauration NuGet réseau restreinte, ce contrôle ne constitue pas un nouvel audit de vulnérabilités réussi. Aucun jeu, migration/restauration/installation personnelle, suppression de sauvegarde, commit, push ni publication distante effectués. Les copies privées antérieures sont conservées.
+
+## Phase 2 — 1.0.54, livraison locale du 05/12/2026
+
+- **2 755 tests complets réussis, 0 échec, 0 ignoré** (`phase2-full.trx`, `phase2-full.log`), dont **31 nouveaux cas** StatisticsTests. Sessions automatiques/manuelles, inactivité, activité différée, corrections/fusion/séparation, intervalles observés/estimés/déclarés et inconnus, filtres, première découverte FishDex, FB/FC, allocations, idempotence, contre-écritures, exclusion des imports, lots et anciennes Sales, rollback, v1 conservé. Tests ciblés intermédiaires : 52 puis 58 réussis ; le dernier test de graphique inconnu est inclus dans la suite complète.
+- Compilation Release et publication autonome réussies. Un premier build était bloqué par le diagnostic Codex 15920 de la phase précédente, identifié par son chemin puis arrêté ; aucune instance personnelle ciblée.
+- EXE autonome **1.0.54.0** : **30 contrôles WPF de phase 2** réussis (`phase2-package/checks-final.json`) : sept sections, filtres, comparaison, renommage/correction, mise à jour après fermeture du formulaire, dépense FC, cache partagé, projection seulement après validation métier, coûts non attribuables distincts de zéro, retour à la bannière avec dimensions conservées.
+- **30 contrôles WPF partagés v1** réussis (`phase2-package/v1-final.json`), incluant affichage immédiat d’un montant inconnu et correction dans les statistiques. Aucun rejeu d’image, nouvelle étude de reconnaissance ni vente réelle : ce diagnostic exerce des callbacks/UI synthétiques et conserve le profil personnel hors du test.
+- Smoke du paquet réussi : 615 espèces, 1 230 prix, persistance et sauvegarde/restauration v1 sur profil temporaire (`phase2-package/smoke.json`). Aucun nouvel essai du jeu, Auto-QTE, capture ou fermeture de poisson.
+- Inspection des huit captures synthétiques : vue d’ensemble, sessions, comparaison, performances, zones/appâts, raretés/variantes, finances FB/FC et FishDex. Corrections : précision d’origine des dates conservée en cas de renommage, actualisation après Loaded, échelle des pourcentages fixée à 100, graphiques totalement inconnus indisponibles, coûts sans attribution affichés « Non attribuable ». Le premier contrôle de reprise de vue exigeait d’attendre Loaded ; rapport candidat conservé dans `checks-before-idle-fix.json`.
+- Durées et dénominateurs exhaustifs des fixtures sont **synthétiques**. Le flux réel actuel fournit des instants de capture, pas une durée active continue ni tous les échecs. Sans preuve, les taux restent inconnus. Le contrôleur de production, l’acquisition et la fermeture restent hors modification. Aucun gain de taux/performance en jeu revendiqué.
+- Schéma v2 existant réutilisé : **aucune nouvelle table ou migration de schéma**. Income/Expense et compensations exclusivement financières exclus du compteur de révision du stock ; inventaire et montants ne sont pas corrigés deux fois. Anciennes captures/transactions conservées, allocations corrigées avec preuves avant/après.
+- ZIP autonome contrôlé : **43 entrées**, EXE identique au paquet testé, racines EXE/assets/docs/licenses, aucune base/FCP/cache/profil privé. Installateur compilé, **non exécuté**. Aucun cycle d’installation personnelle.
+- ZIP `dist/FishaoCompanion-1.0.54-Windows-x64.zip`, SHA-256 `bedf5b320e7b3ad5938b62f51c980525ba089dee9a5a44f22c4838b018dc29de`.
+- Setup `dist/FishaoCompanion-Setup-1.0.54-Windows-x64.exe`, SHA-256 `7a969ff72184b2a2cf6c4a629590447d37153b59f45435daca8a24083112ad51`.
+- EXE autonome SHA-256 `8d8f3165e4294d5814d42dabb087d0c2f336fec11fe48e9efe689d37f48540fc`. Détail : `phase2-delivery.json`. Galerie : `outputs/phase2-1.0.54/index.html`.
+
+Limites : bénéfice réalisé par lot indisponible sans coût de revient attribué ; dépenses non observées non inventées ; transactions sans attribution démontrée exclues des filtres concernés avec signalement ; temps déclaré/estimé distinct du temps observé. Les écritures transactionnelles restent sur copies v2 isolées ; lecture v1 et anciens chemins conservés. NU1900 dans la restauration réseau restreinte : métadonnées NuGet indisponibles sur ce chemin, pas de nouvel audit réseau revendiqué. Aucun profil personnel migré/restauré/installé, aucune sauvegarde privée existante supprimée, aucun jeu, commit, push ou publication distante effectué.

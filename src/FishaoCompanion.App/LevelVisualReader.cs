@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices.WindowsRuntime;
+﻿using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text.RegularExpressions;
 using FishaoCompanion.Core;
 using Windows.Graphics.Imaging;
@@ -14,9 +14,9 @@ internal static class LevelVisualReader
     {
         using var original=SoftwareBitmap.CreateCopyFromBuffer(frame.Bgra.AsBuffer(),BitmapPixelFormat.Bgra8,frame.Width,frame.Height,BitmapAlphaMode.Premultiplied);
         var originalResult=await engine.RecognizeAsync(original);
-        // The HUD is centered at the top. Enlarge that strip so the percentage
+        // The level badge is at the right of the top HUD. Enlarge that strip so the percentage
         // and the small digits inside the star survive Windows OCR layout detection.
-        int sourceWidth=Math.Min(frame.Width,1300),start=(frame.Width-sourceWidth)/2,scale=3;
+        int sourceWidth=Math.Min(frame.Width,1300),start=frame.Width-sourceWidth,scale=Math.Max(1,Math.Min(3,(int)OcrEngine.MaxImageDimension/sourceWidth));
         int expandedWidth=sourceWidth*scale,expandedHeight=frame.Height*scale;
         var enlarged=new byte[expandedWidth*expandedHeight*4];
         for(int iy=0;iy<expandedHeight;iy++)for(int ix=0;ix<expandedWidth;ix++)

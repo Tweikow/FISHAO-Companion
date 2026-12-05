@@ -18,7 +18,7 @@ public record AlertRule(string Id, string FishId, Variant Variant, long Threshol
 public record Notification(string Key, string Message, DateTimeOffset Utc);
 public record Profile(int Level = 1, string[]? UnlockedAreas = null, string[]? Favorites = null, string Goal = "Fishbucks", string ServerTimeZone = "", long Fishbucks = 0, long Fishcoins = 0,long CurrentXp=0,long? RequiredXp=null);
 public record DataBundle(int Version, Fish[] Fish, Area[] Areas, Gear[] Gear, Price[] Prices);
-public record PersonalData(Catch[] Catches, Attempt[] Attempts, Session[] Sessions, Sale[] Sales, Profile Profile, AlertRule[] Alerts);
+public record PersonalData(Catch[] Catches, Attempt[] Attempts, Session[] Sessions, Sale[] Sales, Profile Profile, AlertRule[] Alerts, FishDexProof[]? FishDex = null);
 public record MarketSummary(int Count, long Min, long Max, double Mean, double Median, double StandardDeviation,
     double Percentile, double? RangePosition, double Moving7, double Moving30, string Confidence, string Recommendation, string Reason);
 

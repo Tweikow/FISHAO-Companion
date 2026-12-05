@@ -10,6 +10,7 @@ using System.Text.Json;
 namespace FishaoCompanion.App;
 internal sealed class LiveCatchMonitor:IDisposable
 {
+    internal readonly EscapedResultObserver Failures=new();
     private readonly CancellationTokenSource cancel=new();
     private Task? running;
     private CatchSupplementRequest? pendingSupplement;
@@ -58,6 +59,7 @@ internal sealed class LiveCatchMonitor:IDisposable
         if(running!=null)return;
         running=Task.Run(async()=>{
             var inbox=new CatchCaptureInbox(System.IO.Path.Combine(visualStore?.Root??System.IO.Path.Combine(System.IO.Path.GetTempPath(),"FishaoCapture-"+Guid.NewGuid().ToString("N")),"capture-pending"));
+            Failures.Enabled=visualStore?.Get("observe-escaped-results",true)!=false;
             calibrationPoint=visualStore?.Get<CatchClickCalibration?>("catch-close-calibration-v1",null);
             var buffer=new BufferedCatchInbox(inbox,status,acquisitionPolicy!=CaptureAcquisitionPolicy.Legacy140);
             var engine=OcrEngine.TryCreateFromLanguage(new Windows.Globalization.Language("en-US"))??OcrEngine.TryCreateFromUserProfileLanguages();
@@ -73,6 +75,7 @@ internal sealed class LiveCatchMonitor:IDisposable
                         long cycle=Stopwatch.GetTimestamp();bool currentPresent=false;var policyForFrame=visible?episodePolicy:acquisitionPolicy;
                         if(DateTimeOffset.UtcNow>=refresh){game=GameVisualCapture.FindGame();refresh=DateTimeOffset.UtcNow.AddSeconds(1);}
                         if(game==0||!GameVisualCapture.IsForegroundGame(game)){
+                            Failures.ContextLost();
                             Volatile.Read(ref pendingSupplement)?.Reject();
                             Diagnostics?.Invoke(new{Kind="ContextUnavailable",AtMs=MonotonicMs});
                             batch?.Seal();schedule.Disappeared();status(game==0?"En attente du jeu FISHAO…":"En veille · reprendra dès le retour au jeu");cadence.Wait(100);continue;
@@ -91,6 +94,7 @@ internal sealed class LiveCatchMonitor:IDisposable
                                 absent=0;var now=DateTimeOffset.UtcNow;
                                 var pixels=new CatchCaptureFrame(frame.Bgra,frame.Width,frame.Height,frame.ClientX,frame.ClientY,frame.ClientWidth,frame.ClientHeight,frame.Dpi);
                                 if(!visible){
+                                    Failures.SuccessfulResult();
                                     visible=true;Volatile.Write(ref panelVisible,1);episodePolicy=policyForFrame;clicked=closeAttempted=false;requiredFrames=0;validatedImages=0;lastValidation=null;
                                     cachedPoint=Volatile.Read(ref calibrationPoint)??cachedPoint;lastImage=now;
                                     resume=initialScene?persistedSignature:null;initialScene=false;
@@ -145,6 +149,7 @@ internal sealed class LiveCatchMonitor:IDisposable
                                     }else{LastCloseIssue=issue;status("Fermeture en attente · "+issue);}
                                 }
                             }else{
+                                Failures.Offer(frame,false,cancel.Token);
                                 if(initialScene){initialScene=false;if(visualStore!=null)_=Task.Run(()=>{try{visualStore.Set<string?>("ocr-last-panel",null);}catch{}});}
                                 if(visible&&++absent>=3){
                                     visible=false;Volatile.Write(ref panelVisible,0);schedule.Disappeared();

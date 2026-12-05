@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 
 namespace FishaoCompanion.Core;
 
@@ -8,12 +8,15 @@ public sealed record FarmRod(string Name,double Power,int Uses,int Level,int Fis
 public sealed record FarmOddsData(DateTimeOffset ObservedUtc,FarmFishRule[] Fish,FarmProbability[] Chances,FarmRod[] Rods);
 public sealed record FarmFishEntry(Fish Fish,Price? Price,double Probability,string Conditions)
 {
+    public bool ProbabilityKnown {get;init;}=true;
     public string Name=>Fish.Name;
     public string Stars=>new('★',Fish.Stars);
     public string PriceLabel=>Price is null?"Inconnu":$"{Price.Value:N0} FB";
-    public string ChanceLabel=>$"{Probability:P1}";
+    public string ChanceLabel=>!ProbabilityKnown?"Non documentée":Probability.ToString(Probability<.001?"P3":Probability<.01?"P2":"P1");
     public double? Contribution=>Price is null?null:Price.Value*Probability;
-    public string ContributionLabel=>Contribution is double value?$"{value:N2} FB":"—";
+    public double RevenueScale {get;init;}=1;
+    public double? ExpectedContribution=>Contribution*RevenueScale;
+    public string ContributionLabel=>!ProbabilityKnown?"—":ExpectedContribution is double value?$"{value:N2} FB":"—";
 }
 public sealed record FarmZoneScore(Area Area,string SpotId,string Name,FarmFishEntry[] Fish,bool Complete)
 {

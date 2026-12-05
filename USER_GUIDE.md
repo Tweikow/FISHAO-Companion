@@ -1,5 +1,9 @@
 # Guide utilisateur
 
+## Protection des données — 1.0.52
+
+Le nettoyage automatique des sauvegardes reste suspendu. Une sauvegarde SQLite est vérifiée avant publication, mais ne contient pas les fichiers privés annexes ; l’export des paramètres reste partiel. La restauration exige le mode maintenance (`--maintenance`), sans services de jeu et sans opération en attente. Lire le guide « Protection des données », livré dans `docs/DATA_SAFETY.md`. Conserver le manifeste de vérification et les fichiers de récupération en cas d’erreur.
+
 ## Ventes manuelles chez John — 1.0.35, 03/12/2026
 
 Le Companion peut observer vos ventes dans le client anglais : cliquez vous-même sur le prix, modifiez si besoin la quantité puis confirmez. La quantité finale est lue lors de votre clic sur Ok. Le stock est retiré seulement après lecture cohérente de la confirmation de vente ou de la baisse de quantité. Le montant utilise le prix unitaire visible, dont le sens a été confirmé par l’utilisateur.
@@ -265,3 +269,66 @@ Le délai de 0 s n’annule pas l’animation du jeu : les essais ont envoyé É
 Choisissez une période commune sous la recherche : 7, 30, 90 jours ou tout l’historique. La colonne Évolution montre les relevés disponibles et la variation entre les extrémités de cette période ; son en-tête permet de trier. Le `% marché` demeure le pourcentage publié par Fishao.net. Survolez la miniature pour les statistiques, dates et limites. Un seul relevé ou aucun relevé n’est jamais présenté comme une stabilité. Les interruptions correspondent aux journées absentes.
 
 Le bouton ▥ à droite ouvre la fiche Marché du poisson et de sa variante. Retour ramène à la liste Marché sélectionnée puis à l’inventaire. Les prix sont ceux du même historique local ; actualisez-les depuis Marché. Dans une fenêtre étroite, faites défiler le tableau horizontalement pour atteindre les colonnes de droite.
+
+
+## Marché compact et fiches poissons (1.0.43)
+La liste montre la variante choisie, le prix observé, son pourcentage publié, une miniature d’historique, la quantité actuellement possédée et sa valeur estimée. Le choix de période concerne les miniatures ; les filtres rapides permettent de voir les poissons possédés/non possédés et les hausses/baisses publiées. Les zones, appâts et extrêmes sur tout l’historique restent accessibles avec « Détails de pêche » ; les tris correspondants sont conservés.
+
+La fiche met le prix actuel en évidence. Changer sa période actualise le graphique, les statistiques, la position du prix et l’évolution théorique de la valeur du stock à quantité actuelle constante. Cette estimation n’est pas un bénéfice réalisé. La variation publiée et l’écart entre les deux dernières journées observées peuvent avoir des bases différentes. Un historique absent, unique ou constant ne donne pas un indicateur de position artificiel.
+
+« Voir dans mon inventaire » ouvre et sélectionne le poisson et sa variante exacts. « Afficher tout l’inventaire » supprime le filtre ciblé ; une nouvelle recherche le supprime également. Si vous ne possédez pas cette variante, la fiche le précise et désactive le bouton. Les captures suivies sont un historique local partiel, distinct du stock.
+
+## Nouveautés 1.0.44 — Marché, Inventaire et Farm
+Le pourcentage sous le prix d’une fiche est celui publié par le Marché ; le graphique calcule séparément la variation de la période. Lieux, appâts et taille documentée sont regroupés sous le nom.
+
+L’Inventaire ajoute Minimum, Moyenne et Maximum selon sa période sélectionnée. La couleur du prix indique son niveau entre les extrêmes observés, du rouge au vert via l’or. Un historique unique ou constant reste neutre. Survolez Évolution pour la carte graphique ; le bouton ▥ conserve l’accès à la fiche exacte.
+
+« Ventes à vérifier » réunit les ventes dont le clic Ok et la quantité ont été lus mais dont la réussite n’a pas été confirmée. Confirmez seulement une vente réellement terminée : cela retire le stock du Companion, sans action dans le jeu. Écarter conserve le stock. Sans poisson/quantité sûrs, le dernier signalement indique de synchroniser l’inventaire. Aucun retrait automatique au redémarrage.
+
+Dans Farm, cochez indépendamment 1–5 étoiles. Toutes sélectionne les cinq ; Réinitialiser revient à 1–3. Le net principal ne valorise que vos cibles et déduit les dépenses de tous les lancers. Détail du calcul sépare les autres captures possibles et le net potentiel si elles étaient valorisées. Les probabilités restent réelles pour le modèle, sans transformation en 100 %. Exemple : 0,024 % et 1 000 lancers donnent 0,24 capture attendue, jamais une garantie. Les achats sont estimés en lots neufs ; FC séparés et réussite supposée modifiable dans Options.
+
+Cette version est préparée sans installation automatique selon la demande du 04/12/2026. Rapport : docs/MARKET_INVENTORY_FARM.md.
+
+Mise à jour du 04/12/2026 : sur nouvelle demande, la 1.0.44 a été installée et relancée après tests, sauvegarde fraîche et contrôle de conservation. La mention de préparation sans installation ci-dessus décrit l’étape initiale.
+
+## FishDex — collection personnelle (1.0.45)
+
+Ouvrez FishDex entre Marché et Farm. Les totaux représentent la collection historique, indépendamment du stock actuel ; vendre ou vider l'inventaire ne retire pas les déblocages. Cliquez sur une zone pour ouvrir ses poissons. Recherche, rareté, état de collection et accès se combinent ; Effacer les filtres retrouve tout le catalogue.
+
+Cochez Normal ou Shiny depuis une ligne ou une fiche Marché pour déclarer une ancienne prise. Décocher corrige cette déclaration sans modifier le stock ni créer une vente. Une capture confirmée reste cochée et protégée ; son infobulle précise la source. Si une déclaration manuelle coexistait, le menu contextuel permet de la retirer sans toucher à la capture. Les liens Marché/FishDex sélectionnent exactement le poisson et la variante en neutralisant les filtres bloquants.
+
+Les captures validées alimentent automatiquement la collection après leur reconnaissance habituelle. Les imports historiques restent indiqués comme tels, sans date de première pêche inventée. La case Notifications de découverte active ou désactive le message discret dans l'overlay. Les sauvegardes de base conservent aussi le FishDex. L'historique local peut être incomplet : complétez-le manuellement si nécessaire.
+
+### Notification FishDex sous l’overlay — 1.0.46
+
+Une découverte apparaît pendant cinq secondes dans une carte compacte sous le bord inférieur de l’overlay. Elle reprend son fond et sa bordure, avec du cyan pour Normal et de l’or pour Shiny. Elle suit les déplacements, n’intercepte aucun clic et ne prend pas le focus. Elle ne modifie pas la taille de l’overlay. S’il n’y a pas assez de place sous l’overlay, elle reste masquée pour ne pas recouvrir son contenu. L’option Notifications de découverte du FishDex reste disponible.
+
+### Filtres de collection et de variante — FishDex 1.0.48
+
+Choisissez d’abord Tous, Débloqués ou Manquants, puis Toutes, Normal ou Shiny dans les deux groupes de boutons. Manquants + Normal ne montre que les variantes Normal à pêcher ; une Shiny manquante ne maintient plus une espèce Normal déjà débloquée dans cette sélection. Manquants + Toutes garde les espèces dont au moins une variante disponible manque ; Débloqués + Toutes garde celles dont au moins une variante disponible est débloquée. Une Shiny inexistante ou non documentée ne compte jamais comme manquante.
+
+La variante choisie détermine les colonnes affichées et les compteurs/progressions des zones. Les zones sans résultat disparaissent. Global décrit toujours l’ensemble du FishDex ; Sélection indique la progression de la variante dans la portée recherche/rareté/zones choisies, avant le filtre de collection. Les lignes en dessous indiquent les résultats correspondants, sans compter plusieurs fois la même espèce ou variante présente dans plusieurs zones.
+
+Un déblocage depuis FishDex, Market ou une capture validée actualise les résultats et les compteurs sans réinitialiser ces filtres. Les zones développées/repliées sont conservées et le défilement reste autant que possible ancré sur un élément survivant. Une navigation ciblée depuis une fiche Market neutralise explicitement les filtres bloquants pour montrer le poisson et sa variante ; les boutons permettent ensuite de revenir à une sélection générale. Les filtres ne changent aucune preuve ni quantité.
+
+## Ventes à vérifier — 1.0.51
+
+Dans Inventaire → Ventes à vérifier, consultez la quantité finale observée, la variante, le prix connu/inconnu, le texte reconnu et les images privées disponibles. Corrigez au besoin poisson, variante et quantité d’après la vente réellement effectuée, puis confirmez. Changer de poisson ou de variante rend le revenu inconnu. Une même détection conserve son identifiant et ne peut pas retirer une deuxième fois le stock. Écarter conserve le stock.
+
+Une confirmation qui donne seulement un nom ne prouve pas la quantité vendue. Si la ligne ou la quantité finale n’a pas été lue, utilisez la synchronisation d’inventaire existante. Les ventes et les clics restent manuels. Les images des seules détections non résolues sont privées et leur archive est bornée ; leur absence ne valide pas une vente.
+
+## Journal, synchronisations et sauvegardes — 1.0.53
+Depuis Inventaire, « Journal et synchronisations » ouvre les mouvements et leurs filtres. Un montant inconnu reste inconnu ; une synchronisation ne produit aucun revenu. Le journal transactionnel nécessite une copie v2 créée explicitement : aucun profil v1 n’est migré au démarrage. Sur copie v2, une lecture complète vérifiée est rapprochée automatiquement ; les lectures partielles ne remettent jamais les poissons absents à zéro. L’annulation ajoute un mouvement inverse et conserve l’historique.
+Dans Paramètres, « Gérer les sauvegardes » affiche l’historique local, crée une sauvegarde vérifiée et gère la protection individuelle. Les règles de rétention produisent un aperçu uniquement : aucune suppression automatique. Les fichiers annexes ne sont pas inclus dans une sauvegarde SQLite.
+Dans « Ventes à vérifier », les suggestions OCR servent à choisir une espèce ; elles ne valident pas la vente. Vérifiez la variante, la quantité et les preuves avant confirmation.
+
+## Statistiques — 1.0.54
+L’onglet Statistiques apparaît dans l’en-tête des pages internes ; il est également accessible depuis le menu compact et les paramètres. La bannière garde son apparence. Sept sections regroupent les sessions, comparaisons, zones/appâts, raretés, finances et découvertes FishDex. Les filtres personnalisés utilisent des dates locales au format yyyy-MM-dd, début inclus et fin exclue. Les graphiques regroupent les jours UTC.
+Sur copie v2, les sessions commencent à l’activité validée et se terminent après l’inactivité configurée. Le temps entre deux captures n’est pas compté comme actif. La section Sessions permet démarrage/fin manuels, correction, intervalles déclarés/estimés, fusion et séparation. Ctrl + clic sélectionne plusieurs sessions à comparer ; les sessions remplacées restent consultables.
+Dans Finances, saisissez revenus/dépenses avec monnaie FB ou FC, montant entier (vide si inconnu), catégorie, session facultative et description. Une correction financière conserve l’original et ajoute une contre-écriture ; elle ne change pas le stock. Les montants et allocations inconnus restent signalés. Valeur du stock et marge estimée ne sont pas des gains réalisés. Aucun paiement Farm n’est enregistré automatiquement.
+Les écritures de sessions et finances nécessitent une copie v2 explicite. Les profils v1 restent consultables et ne sont pas migrés automatiquement.
+
+## Accueil et Farm — 1.0.55
+La petite poignée centrale affiche les huit cartes sous votre bannière personnalisée. Retour normal garde le déploiement ; « Retour à la pêche » replie. Profil et Guides restent des destinations futures. La navigation défile si l’espace manque ; les anciennes géométries restent indépendantes.
+Farm propose six objectifs, les raretés multiples et les comparaisons avec vos observations. Sans durée fiable, le taux horaire reste indisponible ; une cadence saisie est une simulation. L’objectif Shiny montre les variantes manquantes compatibles et les prix Shiny documentés, sans inventer de chances ou rentabilité. Les FC restent séparés.
+Les résultats THE FISH ESCAPED suffisamment confirmés peuvent être enregistrés comme échecs observés, sans poisson, revenu ni coût supposé. Paramètres permet de désactiver cette observation. Leur taux concerne les résultats observés, pas un taux global garanti. La fermeture automatique de ces échecs n’est pas déployée sur le jeu réel.

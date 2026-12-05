@@ -9,7 +9,7 @@ public sealed class CompactNavigationBar:UniformGrid
 {
     protected override Size MeasureOverride(Size availableSize)
     {
-        double width=Math.Min(292,availableSize.Width);
+        double width=Math.Min(Children.OfType<Button>().Any(b=>b.Name=="StatisticsShortcut"&&b.Visibility==Visibility.Visible)?520:368,availableSize.Width);
         foreach(var button in Children.OfType<Button>()){
             if(button.Name=="FishingShortcut")button.Content=width<270?"Accueil":"⌂ Accueil";
             if(button.Name=="InventoryShortcut")button.Content=width<270?"Inv.":"Inventaire";

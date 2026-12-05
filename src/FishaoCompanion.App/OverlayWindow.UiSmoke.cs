@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 
@@ -49,7 +49,7 @@ public partial class OverlayWindow
         void Check(string name)
         {
             UpdateLayout();
-            if(dialogs.Count>0&&(FishingShortcut.IsEnabled||InventoryShortcut.IsEnabled||MarketShortcut.IsEnabled||FarmShortcut.IsEnabled||PinButton.IsEnabled))throw new InvalidOperationException("Navigation autorisée pendant une confirmation.");
+            if(dialogs.Count>0&&(FishingShortcut.IsEnabled||InventoryShortcut.IsEnabled||MarketShortcut.IsEnabled||FishDexShortcut.IsEnabled||FarmShortcut.IsEnabled||PinButton.IsEnabled))throw new InvalidOperationException("Navigation autorisée pendant une confirmation.");
             if(Application.Current.Windows.Cast<Window>().Count(w=>w.IsVisible)!=1)throw new InvalidOperationException(name+" : fenêtre supplémentaire visible.");
             if(currentPage.View!=null&&Window.GetWindow(currentPage.View)!=this)throw new InvalidOperationException(name+" : contenu extérieur à l'overlay.");
             if(WindowStyle!=WindowStyle.None||!AllowsTransparency||Opacity!=.73||Topmost)throw new InvalidOperationException(name+" : propriétés de l'overlay modifiées.");
@@ -95,16 +95,17 @@ public partial class OverlayWindow
         PinButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));UpdateLayout();
         if(native?.HasExclusiveRecoveryTarget!=true)throw new InvalidOperationException("Épingle de récupération absente ou overlay non traversant.");Check("Épingle seule interactive");
         native.InvokeRecoveryPin();if(native.IsClickThrough||native.RecoveryHandle!=0)throw new InvalidOperationException("L’épingle ne restaure pas le mode interactif.");Check("Retour interactif par épingle");
-        model.RecordObservedLevel(new(17,75,DateTimeOffset.UtcNow));
+        model.SaveProfile(model.Profile with{Level=16});model.Store.Set<Core.LevelObservation?>("player-level-observation",null);
+        model.RecordObservedLevel(new(17,75,DateTimeOffset.UtcNow.AddMilliseconds(-10)));
         if(model.Profile.Level!=17)throw new InvalidOperationException("Niveau actuel non appliqué.");
-        model.RecordObservedLevel(new(18,0,DateTimeOffset.UtcNow.AddSeconds(3)));
+        model.RecordObservedLevel(new(18,0,DateTimeOffset.UtcNow.AddMilliseconds(-1)));
         if(model.Profile.Level!=18||model.Profile.RequiredXp!=null)throw new InvalidOperationException("Passage de niveau non appliqué ou seuil XP inventé.");Check("Niveau observé et progression");
         model.SaveProfile(originalProfile);
         double fixedBarWidth=0;
         foreach(double barWidth in new[]{350d,440d,1000d}){
-            Width=barWidth;UpdateLayout();var buttons=new[]{FishingShortcut,InventoryShortcut,MarketShortcut,FarmShortcut};
-            if(ActionBar.Children.Count!=4||buttons.Any(b=>b.ActualHeight<30||b.ActualHeight>32||b.ActualWidth<45))throw new InvalidOperationException("Barre d’action trop petite.");
-            if(ActionBar.ActualWidth>292.5)throw new InvalidOperationException("Navigation étirée sur une vue large.");if(barWidth==440)fixedBarWidth=ActionBar.ActualWidth;if(barWidth==1000&&Math.Abs(ActionBar.ActualWidth-fixedBarWidth)>1)throw new InvalidOperationException("Dimensions de navigation différentes entre accueil et pages larges.");
+            Width=barWidth;UpdateLayout();var buttons=new[]{FishingShortcut,InventoryShortcut,MarketShortcut,FishDexShortcut,FarmShortcut};
+            if(ActionBar.Children.Count!=5||buttons.Any(b=>b.ActualHeight<30||b.ActualHeight>32||b.ActualWidth<45))throw new InvalidOperationException("Barre d’action trop petite.");
+            if(ActionBar.ActualWidth>368.5)throw new InvalidOperationException("Navigation étirée sur une vue large.");if(barWidth==440)fixedBarWidth=ActionBar.ActualWidth;if(barWidth==1000&&Math.Abs(ActionBar.ActualWidth-fixedBarWidth)>1)throw new InvalidOperationException("Dimensions de navigation différentes entre accueil et pages larges.");
             double badgeCenter=SessionBadge.TranslatePoint(new Point(0,SessionBadge.ActualHeight/2),this).Y;
             if(buttons.Any(b=>Math.Abs(b.TranslatePoint(new Point(0,b.ActualHeight/2),this).Y-badgeCenter)>1))throw new InvalidOperationException("Boutons non alignés avec le statut.");
             foreach(var button in buttons){var text=new System.Windows.Media.FormattedText(button.Content.ToString(),System.Globalization.CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new System.Windows.Media.Typeface(button.FontFamily,button.FontStyle,button.FontWeight,button.FontStretch),button.FontSize,System.Windows.Media.Brushes.White,1);if(text.WidthIncludingTrailingWhitespace+button.Padding.Left+button.Padding.Right+2>button.ActualWidth+1)throw new InvalidOperationException("Libellé de navigation tronqué.");}

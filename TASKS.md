@@ -1,5 +1,26 @@
 # État des travaux
 
+## Ventes / étude QTE 1.0.51 — 04/12/2026
+- [x] Audit et sauvegarde SQLite fraîche vérifiée ; sources et EXE précédents conservés.
+- [x] Confirmation locale, suffixes conservateurs, noms multilignes, passes contrastées et image du clic de fermeture.
+- [x] Revue durable avec texte reconnu, images privées bornées et correction explicite conservant l’identifiant.
+- [x] Suite complète 2 648 tests ; 30 contrôles WPF et huit essais numériques, profil synthétique distinct.
+- [x] Rejeu de l’image Longhorn et de huit lectures OCR archivées ; limites dans docs/SALES_QTE_STABILITY.md.
+- [x] Étude QTE 5 600 simulations, référence figée ; candidat non déployé car trafic et inversions augmentés.
+- [ ] Corpus réel indépendant Shiny/rares/grandes quantités/géométries : non disponible, aucun taux réel avant/après démontré.
+- [ ] Cause exacte du premier clic Sell Longhorn : image prévente absente, ne pas inventer ni corriger rétroactivement le stock.
+
+## Marché / Inventaire / Farm 1.0.44 — 04/12/2026
+- [x] Simplifier la fiche sans confondre variation publiée et variation de période.
+- [x] Ajouter les statistiques de période triables, le niveau historique neutre si insuffisant et les aides contextuelles.
+- [x] Auditer les clics/OCR/suivi/transactions des ventes, tester les régressions et préserver une revue manuelle sans doublon.
+- [x] Collecter les probabilités publiques manquantes et calculer le net des raretés 1–5 sans renormalisation.
+- [x] Vérifier compilation, suite complète, OCR sur références, finances, navigation, rendu et intégrité sur profils isolés.
+- [ ] Mesurer sur un nouveau corpus réel annoté les ventes manquées/ambiguës et le taux après changement ; non démontrable sur les trois références déjà reconnues.
+- [x] Nouveau cycle installateur isolé réussi lors de la demande ultérieure de mise à jour : identité temporaire distincte, ancienne identité préservée.
+- Rapport et paquet : docs/MARKET_INVENTORY_FARM.md et TEST_REPORT.md.
+
+
 ## Acquisition et fermeture 1.0.41 — 04/12/2026
 - [x] Instrumenter aussi l'apparition avant détection et le fondu après perte des repères.
 - [x] Comparer les cadences 30/60/120/144/240 ; garder 60 Hz, documenter saturation de la première collecte et reprise métadonnées.
@@ -594,4 +615,105 @@ Livraison 1.0.38 effectuée : installateur isolé validé, sauvegarde fraîche v
 - [x] Navigation par identifiant et variante, filtres bloquants gérés, aucun achat/vente généré.
 - [x] Mesure avant/après sur profil isolé 600 lots, tests métier et suite complète, contrôles WPF ciblés.
 - [x] Rapport docs/INVENTORY_MARKET.md et captures de contrôle synthétiques.
-- [ ] Installation personnelle : non demandée, non effectuée.
+- [x] Installation personnelle explicitement demandée ensuite : 1.0.42 installée et relancée, 14 tables et 67 réglages inchangés avant/après relance.
+
+
+## Ergonomie Marché — 1.0.43, 04/12/2026
+- [x] Audit ciblé Inventaire/Marché/fiches/prix/navigation et sauvegarde cohérente.
+- [x] Liste compacte avec historique, variante, stock, valeur ; filtres et tris existants conservés, détails secondaires repliés.
+- [x] Fiche financière : statistiques de période, dernière variation observée/publiée, position neutre si insuffisant, estimation personnelle explicitée.
+- [x] Navigation inverse ciblée par identifiant et variante ; aucun achat/vente généré.
+- [x] Tests financiers, suite complète et contrôles WPF ciblés avec captures avant/après.
+- [x] Installation personnelle demandée ensuite : paquet et installateur validés, 1.0.43 installée et relancée ; 14 tables et 73 réglages inchangés avant/après relance.
+- [x] Autorisation permanente enregistrée dans AGENTS.md : installer et relancer toute version locale prête et vérifiée après sauvegarde, sans nouvelle confirmation.
+
+## Installation personnelle 1.0.44 — nouvelle demande du 04/12/2026
+- [x] Nouvelle suite complète : 2 515 tests réussis, paquet autonome contrôlé.
+- [x] Cycle isolé installation/mise à niveau/désinstallation sur identité temporaire, sans supprimer l’identité antérieure.
+- [x] Fermeture normale, sauvegarde fraîche vérifiée SQLite/880 fichiers/ancienne version.
+- [x] Installation 1.0.44.0, empreinte identique, relance visible et répondante.
+- [x] Données métier et réglages/calibrations préservés ; Auto-QTE=true. Activité post-relance distinguée des contrôles de conservation.
+
+## FishDex 1.0.45 — 04/12/2026
+- [x] Audit ciblé, sauvegarde SQLite cohérente vérifiée, conservation des modifications existantes.
+- [x] Collection par preuves dans Settings, sans migration de schéma ni faux historique.
+- [x] Onglet, progression, zones/sous-zones, filtres/tris, navigation et cases Marché/FishDex.
+- [x] Notifications désactivables, virtua­lisation, preuves et imports datés correctement.
+- [x] Initialisation sur copie du profil : 47 variantes distinctes, sources chevauchantes documentées.
+- [x] Contrôles finaux : 2 545 tests, 28 contrôles WPF sur paquet ; ZIP et installateur compilés/vérifiés. Cycle installateur isolé arrêté par la garde registre, limite documentée.
+- Installation personnelle : exclue de cette demande, non effectuée ; 1.0.44 conservée.
+
+## Notification FishDex 1.0.46 — 04/12/2026
+- [x] Remplacer le bandeau superposé par une carte compacte sous l’overlay, même direction artistique.
+- [x] Garder le focus, les clics traversants, le suivi de position et les géométries existantes.
+- [x] Compiler et vérifier 30 tests métier FishDex et 22 contrôles natifs/UI ciblés ; rendu inspecté en bannière et accueil compact.
+- [x] Paquet autonome vérifié (22 contrôles natifs/UI, 28 régressions FishDex, smoke), ZIP et installateur 1.0.46 préparés ; installation personnelle observée 1.0.45 conservée.
+
+## Club area — Marché 1.0.47
+- [x] Séparer les choix Fresh water pond et Salt water pond, conserver le choix global et les autres zones.
+- [x] 17 tests MarketCatalogue et 21 contrôles WPF ciblés réussis ; Normal/Shiny, appâts combinés et inventaire inchangé.
+- [x] Paquet 1.0.47 vérifié : 21 contrôles UI sur EXE autonome, smoke et contrôle ZIP ; installateur préparé, installation personnelle observée 1.0.46 conservée.
+
+## FishDex — filtres 1.0.48
+- [x] Deux groupes collection/variante, logique exacte des neuf combinaisons et variantes indisponibles.
+- [x] Colonnes et compteurs de zone adaptatifs, portée de sélection distincte du Global, résultats dédupliqués.
+- [x] Actualisation automatique, conservation des filtres/zones et défilement ; synchronisation avec les cases du Market et du FishDex.
+- [x] 89 tests FishDex, suite complète 2 608 tests ; diagnostic WPF sur six états de collection et neuf sélections.
+- [x] Rendu final inspecté, 185 contrôles de filtres et 28 régressions sur paquet autonome, smoke et archives vérifiés ; installateur 1.0.48 préparé sans installation personnelle.
+
+
+## Niveau Farm 1.0.49 — 04/12/2026
+
+- [x] Audit du lecteur et du cycle Farm ; deux défauts identifiés (premier plan requis, agrandissement central).
+- [x] Vérification à l’ouverture, annulation, statuts et mise à jour sûre du profil ; recalcul existant réutilisé.
+- [x] Tests métier de consensus/navigation/fraîcheur et accès/rentabilité ; diagnostic WPF isolé et image fournie.
+- [x] EXE autonome 1.0.49 vérifié : 19 contrôles Farm/OCR, smoke et contrôles de contenu ; résultats dans TEST_REPORT.md et TestResults/farm-level-package-verification.json.
+- Installation personnelle exclue par la demande ; validation native sur plusieurs DPI physiques non revendiquée.
+
+## Farm : priorité FB — 1.0.50 (04/12/2026)
+
+- [x] Identifier le paiement FC favorisé par le net exprimé en FB.
+- [x] Retenir les billets pour les appâts/cannes à double prix ; conserver les achats FC exclusifs et budgets.
+- [x] Ajouter les régressions et préciser l’infobulle de l’option existante.
+- Vérifications et paquet : résultats finaux dans TEST_REPORT.md. Installation personnelle exclue dans la continuité de la préparation précédente.
+
+## Programme d’évolution — cadrage initial du 05/12/2026 (historique)
+Voir [docs/EVOLUTION_PROGRAMME.md](docs/EVOLUTION_PROGRAMME.md). Bannière de pêche obligatoire conservée ; maquette A affectée à Profil interne. Audit initial partiel, version source 1.0.51 ; aucune modification applicative, migration ou installation. Plan par phases et écart de rétention des sauvegardes documentés.
+
+
+## Phase 0 — audit complémentaire du 05/12/2026
+- [x] Confirmer bannière inchangée et maquette A réservée à Profil ; navigation compacte proposée.
+- [x] Inventorier versions/Git/composants/sources/événements et dépendances sans attribuer les modifications antérieures.
+- [x] Créer et vérifier une copie SQLite en ligne ; copier les fichiers métier privés ; vérifier et conserver 42 sauvegardes existantes hors profil.
+- [x] Suspendre le nettoyage dans les sources et clarifier la préférence dans les paramètres ; aucune installation.
+- [x] Compiler et exécuter 2 658 tests ; mesurer WPF/Farm/SQLite/sauvegarde/OCR/capture en isolation et auditer NuGet via le réseau.
+- [x] Rédiger docs/PHASE0_AUDIT.md et docs/PHASE0_SQLITE.md ; éprouver le DDL proposé sur copie (25 contrôles), sans migration produit.
+- [ ] Réserves avant passage transversal : validation FK/JSON/schéma et protocole de restauration sûrs, explication de la CPU isolée élevée ; mesures avec services réels uniquement dans un périmètre autorisé. Phase 0 partiellement validée.
+- [ ] Phase 1 : implémentation du schéma/protocole après examen du plan, jamais de migration/restauration personnelle ni suppression/installation sans autorisation actuelle explicite.
+
+
+## Phase 0 bis — contrôles terminés
+
+Voir [rapport de consolidation](docs/PHASE0BIS_CONSOLIDATION.md). Sources 1.0.52, schéma v1 conservé, installation personnelle inchangée. Sauvegarde/restauration renforcées, garde avant écriture, maintenance sans écrasement des paramètres restaurés. 2 689 tests complets réussis ; 44 contrôles DDL/prototype, trois arrêts abrupts récupérés, 13 contrôles WPF de consolidation et diagnostics du paquet réussis. Audit NuGet réseau finalement abouti sans vulnérabilité connue signalée ; NU1900 restreint documenté. CPU au repos non amélioré de façon démontrée ; navigation totale améliorée, sous-temps et limites conservés dans le rapport. Aucun jeu, migration/restauration personnelle, suppression de sauvegarde, installation, commit, push ni publication distante.
+
+Attention conservation : 42 copies protégées intactes ; 30 fichiers initialement relevés absents du dossier actif au contrôle final, sans suppression par cette tâche. Cause externe non établie, aucune restauration personnelle. Voir rapport et TestResults/phase0bis/source-backup-drift.json. Paquets 1.0.52 locaux prêts, non installés.
+
+## Phase 1 — 1.0.53, 05/12/2026
+- [x] Migration v2 sur copie avec rollback et OpeningBalance ; journal pour tous les écrivains du stock.
+- [x] Synchronisation complète/partielle, Revision/Epoch, sauvegarde préalable, compensation et historique.
+- [x] Journal Inventaire, liens Market stables, suggestions OCR et sauvegardes/aperçu de rétention.
+- [x] Tests ciblés puis suite complète : 2 724 réussis ; premières vues WPF contrôlées.
+- [x] EXE autonome : 16 contrôles phase 1, 30 contrôles ventes, 8 OCR, Longhorn et smoke réussis ; copie d’audit migrée avec historique intact ; ZIP/Setup 1.0.53 préparés, sans installation personnelle.
+
+## Phase 2 — 1.0.54
+- [x] Projections de statistiques/qualité, sessions automatiques et corrections, flux et allocations FB/FC.
+- [x] Sept sections, filtres, graphiques et comparaison dans la même fenêtre ; bannière conservée.
+- [x] 58 tests ciblés réussis.
+- [x] 2 755 tests complets, 30 contrôles WPF phase 2, 30 partagés v1 et smoke réussis ; huit captures inspectées ; ZIP/Setup 1.0.54 préparés sans installation personnelle.
+
+## Phase 3 — 1.0.55
+- [x] Objectifs Farm, collections manquantes, comparaison théorique/personnelle et navigation exacte.
+- [x] Accueil à poignée/huit cartes, bannière et géométrie compacte conservées.
+- [x] Détection passive/registre des échecs et porte de commande simulée uniquement.
+- [x] 60 tests ciblés intermédiaires.
+- [ ] WPF/rejeu du titre, suite complète et paquets locaux sans installation.

@@ -20,13 +20,30 @@ public partial class OverlayWindow : Window
     private CancellationTokenSource? catchCalibrationCancellation;
     private readonly LiveCatchMonitor monitor=new();
     private readonly LiveLevelMonitor levelMonitor=new();
+    private readonly bool levelServices;
+    private bool maintenanceRestored;
+    internal void RequireRestoreMaintenance(){if(levelServices)throw new InvalidOperationException("Restauration refusée pendant les services de pêche. Fermez normalement le Companion puis ouvrez-le avec --maintenance : capture, OCR, ventes, niveau, QTE et réseau restent arrêtés. Les prises déjà en attente sont conservées sur disque.");if(model.HasPendingDataOperations)throw new InvalidOperationException("Une lecture, OCR ou synchronisation est encore en cours. Terminez-la ou annulez-la avant la restauration.");}
+    internal void FinishMaintenanceRestore(bool showMessage=true){RequireRestoreMaintenance();maintenanceRestored=true;ready=false;model.Reload();if(showMessage)Ui.Message(this,"Base SQLite restaurée et vérifiée. Le Companion va se fermer pour préserver les paramètres restaurés. Relancez-le normalement pour reprendre les services. Les fichiers annexes n’ont pas été remplacés.","Restauration terminée",MessageBoxButton.OK,MessageBoxImage.Information);Close();}
+    internal Func<CancellationToken,Task<LevelObservation?>>? FarmLevelReader;
+    internal async Task<LevelObservation?> VerifyFarmLevel(CancellationToken token)
+    {
+        if(FarmLevelReader!=null)return await FarmLevelReader(token);
+        if(!levelServices)return null;
+        nint overlay=new System.Windows.Interop.WindowInteropHelper(this).Handle,game=GameVisualCapture.FindGame();
+        if(game==0||GameVisualCapture.ClientGeometry(game) is not {} geometry||GameVisualCapture.LevelHudBounds(geometry.Width,geometry.Height,geometry.Dpi) is not {} bounds)return null;
+        var context=new CapturedPixels([],bounds.Width,bounds.Height,bounds.X,0,game,geometry.Width,geometry.Height,geometry.Dpi);
+        bool Valid()=>GameVisualCapture.LevelHudContext(context,overlay);
+        var result=await levelMonitor.Verify(overlay,token,Valid);
+        token.ThrowIfCancellationRequested();
+        return Valid()?result:null;
+    }
     private readonly LiveManualSaleMonitor saleMonitor=new();
     private readonly LiveFishingQteMonitor qteMonitor=new();
     private string recognitionStatus="Connexion automatique au jeu…";
     private readonly CancellationTokenSource lifetime=new();
     public OverlayWindow(Workspace workspace,bool startServices=true)
     {
-        InitializeComponent();layoutAnimations=startServices;model=workspace;InitializePortraits(startServices);InitializeDashboards();InitializeBackgroundOpacity();
+        InitializeComponent();levelServices=startServices;layoutAnimations=startServices;model=workspace;InitializePortraits(startServices);InitializeDashboards();InitializeBackgroundOpacity();
         ((Panel)SettingsContent.Parent).Children.Remove(SettingsContent);SettingsContent.Visibility=Visibility.Visible;
         var geometry=model.Store.Get("overlay-bounds",new double[]{440,760,double.NaN,double.NaN});
         WindowStartupLocation=WindowStartupLocation.Manual;var work=CurrentWorkArea;
@@ -40,7 +57,8 @@ public partial class OverlayWindow : Window
         SourceInitialized+=(_,_)=>{
             native=new(this){RecoveryAnchor=PinButton};native.ExitThrough=()=>Safe(()=>SetThrough(false));
             native.StopQte=StopAutoQte;
-            if(!native.QteStopShortcut){AutoQteCheck.IsEnabled=false;AutoQteCheck.IsChecked=false;QteHint.Text="Auto-QTE indisponible : raccourci d’arrêt Ctrl + Alt + F9 déjà utilisé.";}
+            if(!native.QteStopShortcut){bool previousReady=ready;if(!startServices)ready=false;try{AutoQteCheck.IsEnabled=false;AutoQteCheck.IsChecked=false;QteHint.Text="Auto-QTE indisponible : raccourci d’arrêt Ctrl + Alt + F9 déjà utilisé.";}finally{ready=previousReady;}}
+            if(!startServices){AutoQteCheck.IsEnabled=false;QteHint.Text="Mode maintenance/aperçu : Auto-QTE inactif · préférence conservée.";}
             var anchor=model.Store.Get("overlay-position-pixels",Array.Empty<double>());
             if(anchor.Length==2&&anchor.All(double.IsFinite)){
                 fittingDisplay=true;try{OverlayDisplay.MoveToPixels(new System.Windows.Interop.WindowInteropHelper(this).Handle,anchor[0],anchor[1]);}finally{fittingDisplay=false;}
@@ -58,27 +76,28 @@ public partial class OverlayWindow : Window
                 qteMonitor.Start(message=>Dispatcher.BeginInvoke(()=>{if(ready){StopAutoQte();QteHint.Text=message;}}));
                 qteMonitor.SetEnabled(AutoQteCheck.IsChecked==true);
             }catch(Exception ex){StopAutoQte();AutoQteCheck.IsEnabled=false;QteHint.Text="Auto-QTE indisponible : "+ex.Message;}
+            monitor.Failures.Accepted=(id,utc,title,context)=>Dispatcher.Invoke(()=>{if(!ready)return;var session=model.StartSession(utc);if(model.Store.RecordEscapedResult(id,utc,session.Id,title,context))model.Reload();});
             if(Compliance.LiveOcrAuthorized)monitor.Start(()=>model.Fish,model.Store.Get<string?>("ocr-last-panel",null),item=>Dispatcher.Invoke(()=>{if(!ready)return false;model.RecordAutomatic(item);return true;}),message=>Dispatcher.BeginInvoke(()=>{if(!ready)return;recognitionStatus=message;if(native?.IsClickThrough!=true)OverlayStatus.Text=message;SessionBadge.Text=message.StartsWith("En ")?"EN VEILLE":"AUTO ACTIF";}),()=>!calibratingCatch&&autoCloseCatch,model.Store,ConfirmCatchName);
-            levelMonitor.Start(value=>Dispatcher.Invoke(()=>{if(ready)model.RecordObservedLevel(value);}),message=>model.Store.Log("level-visual-error",message));
-            try{saleMonitor.Start(()=>model.Fish,(sale,valid)=>{Dispatcher.Invoke(()=>ApplyObservedManualSale(sale,valid));},message=>Dispatcher.BeginInvoke(()=>{if(ready){model.Status=message;OverlayStatus.Text=message;}}),model.Store.Get("manual-sale-diagnostics",false)?(kind,data)=>model.Store.Log("sale-"+kind,System.Text.Json.JsonSerializer.Serialize(data)):null);}
+            levelMonitor.Start(value=>Dispatcher.Invoke(()=>{if(ready)model.RecordObservedLevel(value);}),message=>model.Store.Log("level-visual-error",message),new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            try{saleMonitor.Start(()=>model.Fish,(sale,valid)=>{Dispatcher.Invoke(()=>ApplyObservedManualSale(sale,valid));},message=>Dispatcher.BeginInvoke(()=>{if(ready){model.Store.Set("john-last-issue",new ManualSaleIssue(DateTimeOffset.UtcNow,message));model.Store.Log("manual-sale-issue",message);model.Status=message;OverlayStatus.Text=message;}}),model.Store.Get("manual-sale-diagnostics",false)?(kind,data)=>model.Store.Log("sale-"+kind,System.Text.Json.JsonSerializer.Serialize(data)):null,pending=>model.Store.SaveUnresolvedSale(pending),System.IO.Path.Combine(model.Store.Root,"sale-review"));}
             catch(Exception ex){model.Status="Observation des ventes indisponible : "+ex.Message;}
             _=MaintainPrices();
         };
         Closing+=async(_,e)=>{
             if(finishingClose)return;
             ending=true;while(dialogs.Count>0)dialogs[^1].Close();
-            var bounds=SaveOverlayGeometry();
+            var bounds=maintenanceRestored?CurrentBounds():SaveOverlayGeometry();
             ready=false;qteMonitor.Dispose();lifetime.Cancel();portraitCancellation?.Cancel();portraits.Dispose();monitor.Dispose();levelMonitor.Dispose();saleMonitor.Dispose();tools?.Dispose();
             native?.Dispose();native=null;
-            double scale=OverlayDisplay.Scale(new System.Windows.Interop.WindowInteropHelper(this).Handle);model.Store.Set("overlay-position-pixels",new[]{bounds[2]*scale,bounds[3]*scale});
+            if(!maintenanceRestored){double scale=OverlayDisplay.Scale(new System.Windows.Interop.WindowInteropHelper(this).Handle);model.Store.Set("overlay-position-pixels",new[]{bounds[2]*scale,bounds[3]*scale});}
             if(!monitor.Completion.IsCompleted){
                 e.Cancel=true;finishingClose=true;
                 try{await monitor.Completion;}catch(Exception ex){model.Store.Log("capture-shutdown-error",ex.Message);}
                 _=Dispatcher.BeginInvoke(()=>Close());
             }
         };
-        Closed+=(_,_)=>{model.PropertyChanged-=ModelChanged;model.Dispose();};
-        model.PropertyChanged+=ModelChanged;InitializeAppearance();ready=true;ApplyAppearance(false);ApplyOptions();RefreshState();UpdateActionBar();
+        Closed+=(_,_)=>{model.PropertyChanged-=ModelChanged;model.FishDexDiscovered-=ShowFishDexDiscovery;fishDexToastTimer?.Stop();fishDexToastSurface?.Dispose();model.Dispose();};
+        model.PropertyChanged+=ModelChanged;model.FishDexDiscovered+=ShowFishDexDiscovery;InitializeAppearance();ready=true;ApplyAppearance(false);ApplyOptions();RefreshState();UpdateActionBar();InitializeHomeNavigation();
     }
     private void QteOptionChanged(object sender,RoutedEventArgs e)
     {
@@ -95,7 +114,9 @@ public partial class OverlayWindow : Window
     private void StopQteClick(object sender,RoutedEventArgs e)=>StopAutoQte();
     private bool ApplyObservedManualSale(ObservedManualSale sale,Func<bool> valid)
     {
-        if(!ready||!valid()||!model.Store.RecordObservedSale(sale))return false;
+        if(!ready||!valid()){model.Store.SaveUnresolvedSale(new(sale,"Contexte perdu avant enregistrement"));return false;}
+        try{if(!model.Store.RecordObservedSale(sale))return false;}
+        catch(Exception ex){model.Store.SaveUnresolvedSale(new(sale,ex.Message));throw;}
         model.Reload();model.Status=$"Vente observée : {sale.Quantity} × {model.Name(sale.FishId)} · "+(sale.UnitPrice is long price?$"{checked(price*sale.Quantity):N0} FB":"montant inconnu");OverlayStatus.Text=model.Status;return true;
     }
     private async Task<FishNameChoice?> ConfirmCatchName(CatchNameQuestion question,CancellationToken token)
@@ -204,6 +225,7 @@ public partial class OverlayWindow : Window
     private void MarketClick(object sender,RoutedEventArgs e)=>OpenMarketPanel();
     internal void OpenTools(string target)
     {
+        if(target=="FishDex"){OpenFishDexPanel();return;}
         if(target=="Inventaire"){OpenInventoryPanel();return;}
         if(target=="Marché"){OpenMarketPanel();return;}
         tools??=new ToolsView(model,this);tools.Navigate(target);OpenPage("Outils",tools,false,760);

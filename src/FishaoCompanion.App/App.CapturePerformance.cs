@@ -17,8 +17,12 @@ public partial class App
             string path=Path.GetFullPath(args[Array.IndexOf(args,"--batch")+1]);
             var source=new CatchCaptureInbox(Path.GetDirectoryName(path)!);
             var input=source.Load(Path.GetFileNameWithoutExtension(path));
+            bool qualified=args.Contains("--qualified"),rapidFirst=args.Contains("--rapid-first");
+            if(qualified){
+                input=source.Pending().Select(source.Load).First(batch=>batch.Frames.Any(f=>CaptureFrameQuality.Read(f.Bgra,f.Width,f.Height).TextAvailable));
+            }
             var inbox=new CatchCaptureInbox(Path.Combine(Environment.CurrentDirectory,".tools","capture-perf-"+Guid.NewGuid().ToString("N")));
-            var frame=input.Frames.Last();var samples=new List<object>();var engine=InventoryVisualReader.Engine();
+            var frame=qualified?input.Frames.First(f=>CaptureFrameQuality.Read(f.Bgra,f.Width,f.Height).TextAvailable):input.Frames.Last();var samples=new List<object>();var engine=InventoryVisualReader.Engine();
             if(args.Contains("--native")){await CaptureNativePerformance(report,frame);return;}
             var catalogue=Exchange.ReadJson(Path.Combine(AppContext.BaseDirectory,"assets","seed.json")).Fish;
             var process=Process.GetCurrentProcess();var cpu=process.TotalProcessorTime;long started=Stopwatch.GetTimestamp();
@@ -30,10 +34,10 @@ public partial class App
                 // Reproduce the four synchronous rewrites in the original acquisition loop.
                 for(int count=2;count<=4;count++)inbox.Save(batch with{Frames=Enumerable.Repeat(frame,count).ToArray()});
                 long burstSaved=Stopwatch.GetTimestamp();inbox.Complete(batch.Id);
-                var buffered=new BufferedCatchInbox(inbox);long admitted=Stopwatch.GetTimestamp();
+                var buffered=new BufferedCatchInbox(inbox,rapidFirst:rapidFirst);long admitted=Stopwatch.GetTimestamp();
                 var burst=buffered.TryBegin(frame,input.ObservedUtc)??throw new InvalidOperationException("Admission refusée.");
                 long retained=Stopwatch.GetTimestamp();
-                while(!burst.Durable)await Task.Delay(1);
+                var deadline=Stopwatch.StartNew();while(!burst.Durable){if(deadline.Elapsed>TimeSpan.FromSeconds(10))throw new TimeoutException("Durabilité non obtenue dans le banc isolé.");await Task.Delay(1);}
                 long durable=Stopwatch.GetTimestamp();burst.Seal();await buffered.CompleteAsync();
                 long ready=Stopwatch.GetTimestamp();inbox.Complete(burst.Id);
                 double? ocr=null,validation=null;bool? recognized=null;
@@ -48,7 +52,7 @@ public partial class App
                     AdmissionMs=Stopwatch.GetElapsedTime(admitted,retained).TotalMilliseconds,DurabilityMs=Stopwatch.GetElapsedTime(admitted,durable).TotalMilliseconds,
                     SealedReadyMs=Stopwatch.GetElapsedTime(admitted,ready).TotalMilliseconds,OcrMs=ocr,ValidationMs=validation,Recognized=recognized});
             }
-            File.WriteAllText(report,JsonSerializer.Serialize(new{Success=true,OfflineReplay=true,RealGameInputSent=false,frame.Width,frame.Height,
+            File.WriteAllText(report,JsonSerializer.Serialize(new{Success=true,OfflineReplay=true,RealGameInputSent=false,Qualified=qualified,RapidFirst=rapidFirst,frame.Width,frame.Height,
                 ElapsedMs=Stopwatch.GetElapsedTime(started).TotalMilliseconds,CpuMs=(process.TotalProcessorTime-cpu).TotalMilliseconds,
                 PeakWorkingSetBytes=process.PeakWorkingSet64,Samples=samples},Store.Json));Shutdown();
         }catch(Exception ex){File.WriteAllText(report,JsonSerializer.Serialize(new{Success=false,Error=ex.ToString()},Store.Json));Shutdown(1);}

@@ -40,6 +40,18 @@ internal partial class InventoryItem : ObservableObject
     public string TrendLabel=>Trend.Label+"\n"+Trend.PercentLabel;
     public double? PeriodChange=>Trend.Percent;
     public string HistoryDetails {get;init;}="";
+    public long? Minimum=>Trend.Minimum;
+    public double? Mean=>Trend.Mean;
+    public long? Maximum=>Trend.Maximum;
+    public string MinimumLabel=>Minimum is long n?$"{n:N0}":"—";
+    public string MeanLabel=>Mean is double n?$"{n:N2}":"—";
+    public string MaximumLabel=>Maximum is long n?$"{n:N0}":"—";
+    public string PeriodLabel {get;init;}="";
+    public DateTimeOffset? ObservedUtc {get;init;}
+    public double? Position=>new MarketFinance(UnitPrice is long n?new(FishId,Variant,default,n,null,default,""):null,null,Trend,Quantity,0).Position;
+    public Brush PriceColor=>InventoryPricePresentation.LevelBrush(Position);
+    public string PriceDetails=>$"{UnitValue} · "+(Position is double p?$"{p:P0} de l’intervalle min–max observé":"Historique insuffisant ou constant : couleur neutre")+$"\n{PeriodLabel} · relevé : {ObservedUtc?.ToLocalTime():dd/MM/yyyy HH:mm}";
+    public string StockDetails=>$"{Quantity:N0} × {UnitValue} = {Value}\nEstimation du stock actuel, aucun bénéfice réalisé.";
     internal static InventoryItem[] Build(Workspace model,int period=3)
     {
         var histories=model.Prices.GroupBy(p=>(p.FishId,p.Variant)).ToDictionary(g=>g.Key,g=>PriceHistory.Daily(g));
@@ -52,7 +64,7 @@ internal partial class InventoryItem : ObservableObject
             string detail=$"{name} · {variant}\nPériode : {PriceHistory.PeriodLabels[Math.Clamp(period,0,3)]} · {trend.Points.Length} journée(s) observée(s)\nPrix actuel : {Money(price?.Value)}\nPrix précédent observé (historique complet) : {Money(history.Length>1?history[^2].Value:null)}\nMinimum : {Money(trend.Minimum)} · Maximum : {Money(trend.Maximum)}\nMoyenne : {(trend.Mean is double mean?$"{mean:N2} FB":"Indisponible")}\nVariation sur la période : {(trend.Change is long delta?$"{delta:+0;-0;0} FB":"Indisponible")} · {trend.PercentLabel}\nTendance : {trend.Label}\n% marché : variation publiée par le site, distincte de la période.\nDernier relevé : {(price==null?"Indisponible":price.ObservedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))}";
             if(price!=null&&now-price.ObservedUtc>TimeSpan.FromHours(6))detail+="\nRelevé ancien (> 6 h) : actualisez les prix dans Marché.";
             detail+="\nJours absents : courbe interrompue ; aucune valeur reconstituée.";
-            return new InventoryItem{Captures=g.OrderBy(c=>c.Utc).ThenBy(c=>c.Id).ToArray(),Name=name,VariantLabel=variant,UnitPrice=price?.Value,MarketChange=price?.PublishedChange is double change&&double.IsFinite(change)?change:null,Trend=trend,HistoryDetails=detail,CanOpenMarket=catalogue.ContainsKey(g.Key.FishId)&&g.Key.Variant is Variant.Normal or Variant.Shiny};
+            return new InventoryItem{Captures=g.OrderBy(c=>c.Utc).ThenBy(c=>c.Id).ToArray(),Name=name,VariantLabel=variant,UnitPrice=price?.Value,MarketChange=price?.PublishedChange is double change&&double.IsFinite(change)?change:null,Trend=trend,HistoryDetails=detail,PeriodLabel=PriceHistory.PeriodLabels[Math.Clamp(period,0,3)],ObservedUtc=price?.ObservedUtc,CanOpenMarket=catalogue.ContainsKey(g.Key.FishId)&&g.Key.Variant is Variant.Normal or Variant.Shiny};
         }).OrderBy(i=>i.Name).ThenBy(i=>i.Variant).ToArray();
     }
     [ObservableProperty] private bool isSelected;
@@ -64,15 +76,23 @@ internal sealed class InventoryView : UserControl
     internal Window HostWindow { get; }
     private readonly DataGrid table;
     private readonly TextBox search=Input();
+    private (string Id,Variant Variant)? focusedFish;
+    private readonly System.Windows.Controls.Button resetFocus;
     private readonly TextBlock total=Text("",15,"#FFD873",true),selection=Text("",13,"#A8B9CA");
     private readonly System.Windows.Controls.Button delete,clear,undo,sell;
     private InventoryItem[] items=[];
     private InventorySort sortSpec;
     private bool syncingSelection;
-    private static readonly string[] SortMembers=["Name","Quantity","VariantLabel","Size","UnitPrice","Price","MarketChange","PeriodChange"];
+    private static readonly string[] SortMembers=["Name","Quantity","VariantLabel","Size","UnitPrice","Price","MarketChange","PeriodChange","Minimum","Mean","Maximum"];
     private readonly ComboBox historyPeriod=Select(PriceHistory.PeriodLabels,"Tout l’historique");
     private CancellationTokenSource? syncCancellation;
     private bool confirmingName;
+    private Catch[]? renderedInventory;
+    private Price[]? renderedPrices;
+    private Fish[]? renderedFish;
+    private int renderedPeriod=-1;
+    private DateOnly renderedDay;
+    internal int RefreshCount {get;private set;}
     private readonly TextBlock syncStatus=Text("Ouvrez l’onglet Fish du jeu pour synchroniser toutes ses pages.",12,"#A8B9CA");
     private readonly System.Windows.Controls.Button synchronize,cancelSync;
     public InventoryView(OverlayWindow owner,Workspace workspace)
@@ -85,8 +105,9 @@ internal sealed class InventoryView : UserControl
         var heading=Column(total,Row(synchronize,cancelSync),syncStatus);root.Children.Add(heading);
         historyPeriod.ToolTip="Période commune aux mini-graphiques · % calculé entre les deux extrémités observées, distinct du % publié.";
         historyPeriod.SelectedIndex=Math.Clamp(model.Store.Get("inventory-history-period",3),0,3);
-        var toolbar=Column(Text("Rechercher un poisson",11,"#A8B9CA"),search,Row(Button("Tout sélectionner",()=>{foreach(var item in Visible())item.IsSelected=true;}),Button("Tout désélectionner",()=>{foreach(var item in items)item.IsSelected=false;}),Button("Actualiser",()=>model.Reload()),Button("Oublier les noms confirmés",ForgetNames)),Row(Text("Historique des prix",12,"#A8B9CA"),historyPeriod));
-        Grid.SetRow(toolbar,1);root.Children.Add(toolbar);search.TextChanged+=(_,_)=>Filter();
+        resetFocus=Button("Afficher tout l’inventaire",ClearFocusedFish);resetFocus.Visibility=Visibility.Collapsed;
+        var toolbar=Column(Text("Rechercher un poisson",11,"#A8B9CA"),search,Row(Button("Tout sélectionner",()=>{foreach(var item in Visible())item.IsSelected=true;}),Button("Tout désélectionner",()=>{foreach(var item in items)item.IsSelected=false;}),Button("Actualiser",()=>model.Reload()),Button("Oublier les noms confirmés",ForgetNames),resetFocus),Row(Text("Historique des prix",12,"#A8B9CA"),historyPeriod));
+        Grid.SetRow(toolbar,1);root.Children.Add(toolbar);search.TextChanged+=(_,_)=>{focusedFish=null;resetFocus.Visibility=Visibility.Collapsed;Filter();};
         table=Table(Array.Empty<InventoryItem>(),("Poisson","Name",0),("Qté","Quantity",44),("Variante","VariantLabel",70),("Taille","Size",100),("Prix unitaire","UnitValue",95),("Valeur totale","Value",100));
         var marketText=new FrameworkElementFactory(typeof(TextBlock));
         marketText.SetBinding(TextBlock.TextProperty,new Binding(nameof(InventoryItem.MarketPercent)));
@@ -96,10 +117,11 @@ internal sealed class InventoryView : UserControl
         marketText.SetValue(FrameworkElement.ToolTipProperty,"Variation publiée par le marché. Vert : positive ; rouge : négative. — : non publiée. Aucune prévision de prix.");
         table.Columns.Add(new DataGridTemplateColumn{Header="% marché",Width=85,SortMemberPath=nameof(InventoryItem.MarketChange),CellTemplate=new DataTemplate{VisualTree=marketText}});
         var historyCell=new FrameworkElementFactory(typeof(StackPanel));historyCell.SetValue(StackPanel.OrientationProperty,Orientation.Horizontal);
-        historyCell.SetBinding(FrameworkElement.ToolTipProperty,new Binding(nameof(InventoryItem.HistoryDetails)));
+        historyCell.SetValue(FrameworkElement.ToolTipProperty,"Historique du prix");
+        historyCell.AddHandler(FrameworkElement.ToolTipOpeningEvent,new ToolTipEventHandler((sender,_)=>{if(sender is FrameworkElement {DataContext:InventoryItem row} element)element.ToolTip=InventoryPricePresentation.Instance.Convert(row,typeof(object),null!,System.Globalization.CultureInfo.CurrentCulture);}));
         var spark=new FrameworkElementFactory(typeof(PriceSparkline));spark.SetValue(FrameworkElement.WidthProperty,74d);spark.SetValue(FrameworkElement.HeightProperty,27d);spark.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);spark.SetBinding(PriceSparkline.TrendProperty,new Binding(nameof(InventoryItem.Trend)));historyCell.AppendChild(spark);
         var trendText=new FrameworkElementFactory(typeof(TextBlock));trendText.SetBinding(TextBlock.TextProperty,new Binding(nameof(InventoryItem.TrendLabel)));trendText.SetResourceReference(TextBlock.ForegroundProperty,"Muted");trendText.SetValue(TextBlock.FontSizeProperty,10d);trendText.SetValue(FrameworkElement.MarginProperty,new Thickness(5,0,0,0));trendText.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);historyCell.AppendChild(trendText);
-        table.Columns.Add(new DataGridTemplateColumn{Header="Évolution",Width=180,SortMemberPath=nameof(InventoryItem.PeriodChange),CellTemplate=new DataTemplate{VisualTree=historyCell}});
+        table.Columns.Add(new DataGridTemplateColumn{Header="Évolution",Width=150,SortMemberPath=nameof(InventoryItem.PeriodChange),CellTemplate=new DataTemplate{VisualTree=historyCell}});
         var marketButton=new FrameworkElementFactory(typeof(System.Windows.Controls.Button));marketButton.SetValue(ContentControl.ContentProperty,"▥");marketButton.SetValue(FrameworkElement.ToolTipProperty,"Voir ce poisson dans le Market");marketButton.SetValue(FrameworkElement.MarginProperty,new Thickness(0));marketButton.SetValue(Control.PaddingProperty,new Thickness(4,0,4,0));marketButton.SetValue(FrameworkElement.HeightProperty,27d);marketButton.SetBinding(UIElement.IsEnabledProperty,new Binding(nameof(InventoryItem.CanOpenMarket)));marketButton.SetBinding(System.Windows.Automation.AutomationProperties.NameProperty,new Binding(nameof(InventoryItem.Name)){StringFormat="Voir {0} dans le Market"});
         marketButton.AddHandler(System.Windows.Controls.Button.ClickEvent,new RoutedEventHandler((_,e)=>{if(e.Source is FrameworkElement {DataContext:InventoryItem item})OpenMarket(item);e.Handled=true;}));
         table.Columns.Add(new DataGridTemplateColumn{Header="▥",Width=48,CanUserSort=false,CellTemplate=new DataTemplate{VisualTree=marketButton}});
@@ -111,8 +133,20 @@ internal sealed class InventoryView : UserControl
         table.EnableRowVirtualization=true;table.EnableColumnVirtualization=true;VirtualizingPanel.SetVirtualizationMode(table,VirtualizationMode.Recycling);
         ScrollViewer.SetHorizontalScrollBarVisibility(table,ScrollBarVisibility.Auto);
         table.Columns[4].SortMemberPath=nameof(InventoryItem.UnitPrice);table.Columns[5].SortMemberPath=nameof(InventoryItem.Price);
+        var priceCell=new FrameworkElementFactory(typeof(TextBlock));priceCell.SetBinding(TextBlock.TextProperty,new Binding(nameof(InventoryItem.UnitValue)));priceCell.SetBinding(TextBlock.ForegroundProperty,new Binding(nameof(InventoryItem.PriceColor)));priceCell.SetBinding(ToolTipProperty,new Binding(nameof(InventoryItem.PriceDetails)));priceCell.SetValue(TextBlock.TextAlignmentProperty,TextAlignment.Right);priceCell.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);
+        table.Columns[4]=new DataGridTemplateColumn{Header="Prix",Width=90,SortMemberPath=nameof(InventoryItem.UnitPrice),CellTemplate=new DataTemplate{VisualTree=priceCell}};
+        foreach(var metric in new[]{("Minimum","MinimumLabel","Minimum","#F3939C"),("Moyenne","MeanLabel","Mean","#EDF3FA"),("Maximum","MaximumLabel","Maximum","#72DEB6")}){
+            var value=new FrameworkElementFactory(typeof(TextBlock));value.SetBinding(TextBlock.TextProperty,new Binding(metric.Item2));value.SetValue(TextBlock.TextAlignmentProperty,TextAlignment.Right);value.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);value.SetValue(TextBlock.ForegroundProperty,Color(metric.Item4));value.SetBinding(ToolTipProperty,new Binding(nameof(InventoryItem.PeriodLabel)){StringFormat=metric.Item1+" observé(e) · {0} · FB"});
+            table.Columns.Add(new DataGridTemplateColumn{Header=metric.Item1,Width=88,SortMemberPath=metric.Item3,CellTemplate=new DataTemplate{VisualTree=value}});
+        }
+        var ordered=new[]{table.Columns[0],table.Columns[2],table.Columns[1],table.Columns[4],table.Columns[9],table.Columns[10],table.Columns[11],table.Columns[7],table.Columns[5],table.Columns[8],table.Columns[3],table.Columns[6]};
+        table.Columns.Clear();foreach(var column in ordered)table.Columns.Add(column);
+        var fishCell=new FrameworkElementFactory(typeof(DockPanel));
+        var portraitCell=new FrameworkElementFactory(typeof(FishPortraitView));portraitCell.SetValue(WidthProperty,32d);portraitCell.SetValue(HeightProperty,28d);portraitCell.SetValue(MarginProperty,new Thickness(0,0,6,0));portraitCell.SetValue(DockPanel.DockProperty,Dock.Left);portraitCell.SetBinding(FishPortraitView.HostProperty,new Binding{RelativeSource=new RelativeSource(RelativeSourceMode.FindAncestor,typeof(OverlayWindow),1)});portraitCell.SetBinding(FishPortraitView.FishIdProperty,new Binding(nameof(InventoryItem.FishId)));fishCell.AppendChild(portraitCell);
+        var fishName=new FrameworkElementFactory(typeof(TextBlock));fishName.SetBinding(TextBlock.TextProperty,new Binding(nameof(InventoryItem.Name)));fishName.SetBinding(ToolTipProperty,new Binding(nameof(InventoryItem.Name)));fishName.SetValue(TextBlock.TextTrimmingProperty,TextTrimming.CharacterEllipsis);fishName.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);fishCell.AppendChild(fishName);
+        table.Columns[0]=new DataGridTemplateColumn{Header="Poisson",MinWidth=185,Width=new DataGridLength(1,DataGridLengthUnitType.Star),SortMemberPath=nameof(InventoryItem.Name),CellTemplate=new DataTemplate{VisualTree=fishCell}};
+        foreach(var numeric in table.Columns.OfType<DataGridTextColumn>().Where(c=>c.SortMemberPath is "Quantity" or "Price")){var style=new Style(typeof(TextBlock));style.Setters.Add(new Setter(TextBlock.TextAlignmentProperty,TextAlignment.Right));style.Setters.Add(new Setter(VerticalAlignmentProperty,VerticalAlignment.Center));style.Setters.Add(new Setter(ToolTipProperty,new Binding(nameof(InventoryItem.StockDetails))));numeric.ElementStyle=style;}
         // Preserve the grid theme: a local row style can override WPF RowBackground transfer.
-        table.LoadingRow+=(_,e)=>e.Row.SetBinding(ToolTipProperty,new Binding(nameof(InventoryItem.Details)));
         table.IsReadOnly=false;foreach(var column in table.Columns)column.IsReadOnly=true;
         table.Height=double.NaN;table.Margin=new Thickness(0,0,0,14);
         table.SelectionMode=DataGridSelectionMode.Extended;table.SelectionUnit=DataGridSelectionUnit.FullRow;
@@ -133,11 +167,44 @@ internal sealed class InventoryView : UserControl
             if(Ui.Message(this,"Rétablir les poissons de la dernière vente détectée dans le Companion ? Cette correction ne modifie pas le jeu.","Corriger une détection",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
             int restored=model.Store.UndoObservedSale();model.Reload();model.Status=restored>0?$"{restored} poisson(s) rétabli(s) dans le Companion.":"Aucune vente détectée à corriger.";
         }));
-        var footer=Column(selection,Row(delete,clear,sell,undo),undoSale);
+        var footer=Column(selection,Row(delete,clear,sell,undo),Row(undoSale,Button("Ventes à vérifier",ReviewSales),Button("Journal et synchronisations",()=>owner.OpenPage("Journal",new InventoryLedgerView(owner,model),false,1100,900))));
         Grid.SetRow(footer,3);root.Children.Add(footer);
         historyPeriod.SelectionChanged+=(_,_)=>{model.Store.Set("inventory-history-period",historyPeriod.SelectedIndex);RefreshRows();};
         table.SelectionChanged+=RowsSelected;
         Loaded+=(_,_)=>{model.PropertyChanged-=ModelChanged;model.PropertyChanged+=ModelChanged;RefreshRows();};Unloaded+=(_,_)=>{model.PropertyChanged-=ModelChanged;if(!confirmingName)syncCancellation?.Cancel();};RefreshRows();
+    }
+    private void ReviewSales()
+    {
+        var pending=model.Store.UnresolvedSales();var panel=Column(Text("Ces ventes n’ont pas été déduites. Confirmez uniquement les ventes réellement terminées dans le jeu.",12,"#A8B9CA"));
+        if(model.Store.Get<ManualSaleIssue?>("john-last-issue",null) is {} issue)panel.Children.Add(Text($"Dernier signalement · {issue.Utc.ToLocalTime():dd/MM HH:mm}\n{issue.Message}\nSi le poisson ou la quantité n’ont pas été lus : utilisez la synchronisation avec le jeu.",12,"#FFD873"));
+        var dialog=Dialog(HostWindow,"Ventes à vérifier",panel,560);
+        if(pending.Length==0)panel.Children.Add(Text("Aucune vente en attente.",14));
+        foreach(var entry in pending){var sale=entry.Sale;var card=Column(Text($"{model.Name(sale.FishId)} · {sale.Variant} × {sale.Quantity}",15,bold:true),Text($"{sale.Utc.ToLocalTime():dd/MM/yyyy HH:mm} · {entry.Reason}",12,"#A8B9CA"));
+            if(entry.Confirmation!=null)card.Children.Add(Text($"Confirmation lue : {entry.Confirmation}\nNom extrait : {entry.ExtractedName ?? "non identifié"}",12,"#FFD873"));
+            card.Children.Add(Text($"Quantité finale observée : {sale.Quantity} · Variante : {sale.Variant}\nPrix unitaire : {(sale.UnitPrice is {} price?price+" FB":"inconnu")} · Référence : {sale.Id}",11,"#A8B9CA"));
+            foreach(string? evidence in new[]{entry.EvidencePath,entry.ConfirmationEvidencePath}){
+                try{
+                    string privateDirectory=System.IO.Path.GetFullPath(System.IO.Path.Combine(model.Store.Root,"sale-review"))+System.IO.Path.DirectorySeparatorChar;
+                    if(evidence==null||!System.IO.Path.GetFullPath(evidence).StartsWith(privateDirectory,StringComparison.OrdinalIgnoreCase)||!System.IO.File.Exists(evidence))continue;
+                    var bitmap=new System.Windows.Media.Imaging.BitmapImage();bitmap.BeginInit();bitmap.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;bitmap.UriSource=new Uri(System.IO.Path.GetFullPath(evidence));bitmap.DecodePixelWidth=480;bitmap.EndInit();
+                    card.Children.Add(new Image{Source=bitmap,Stretch=Stretch.Uniform,MaxHeight=260,ToolTip="Image privée observée pendant cette vente"});
+                }catch(System.IO.IOException){}catch(NotSupportedException){}
+            }
+            var identity=new ComboBox{ItemsSource=model.Fish.OrderBy(f=>f.Name).ToArray(),DisplayMemberPath=nameof(Fish.Name),SelectedItem=model.Fish.FirstOrDefault(f=>f.Id==sale.FishId),IsTextSearchEnabled=true,MinWidth=220};
+            var variant=new ComboBox{ItemsSource=new[]{Variant.Normal,Variant.Shiny},SelectedItem=sale.Variant,MinWidth=85};
+            var quantity=new TextBox{Text=sale.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture),Width=70};
+            card.Children.Add(Text("Corriger au besoin d’après la vente réellement effectuée :",11,"#A8B9CA"));
+            var suggestions=SaleOcrSuggestions.Rank(entry.ExtractedName,model.Fish);
+            if(suggestions.Length>0){card.Children.Add(Text("Suggestions OCR · à vérifier sur la preuve, sans déduction automatique",11,"#64DED4"));var choices=Row();foreach(var suggestion in suggestions)choices.Children.Add(Button($"{suggestion.Name} · {suggestion.Variant} (écart {suggestion.Distance})",()=>{identity.SelectedItem=model.Fish.Single(f=>f.Id==suggestion.FishId);variant.SelectedItem=suggestion.Variant;}));card.Children.Add(choices);}
+            card.Children.Add(Row(identity,variant,quantity));
+            card.Children.Add(Row(Button("Confirmer la vente",()=>Run(()=>{
+                if(identity.SelectedItem is not Fish chosen||variant.SelectedItem is not Variant selectedVariant||!int.TryParse(quantity.Text,out int count)||count is <1 or >100000)throw new InvalidOperationException("Choisissez un poisson, une variante et une quantité entière entre 1 et 100 000.");
+                var corrected=sale with{FishId=chosen.Id,Variant=selectedVariant,Quantity=count,UnitPrice=chosen.Id==sale.FishId&&selectedVariant==sale.Variant?sale.UnitPrice:null};
+                if(Ui.Message(this,$"Confirmer la vente réelle de {corrected.Quantity} × {chosen.Name} ({corrected.Variant}) ? Cette quantité sera retirée du Companion.","Vente à vérifier",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
+                model.Store.RecordObservedSale(corrected);model.Reload();card.IsEnabled=false;
+            })),Button("Écarter",()=>{if(Ui.Message(this,"Écarter cette détection sans modifier le stock ?", "Vente à vérifier",MessageBoxButton.YesNo)==MessageBoxResult.Yes){model.Store.DismissUnresolvedSale(sale.Id);card.IsEnabled=false;}})));panel.Children.Add(Card(card));
+        }
+        panel.Children.Add(Button("Fermer",()=>dialog.Close()));dialog.ShowDialog();
     }
     internal void OpenMarket(InventoryItem item)
     {
@@ -145,6 +212,12 @@ internal sealed class InventoryView : UserControl
         var market=new MarketView((OverlayWindow)HostWindow,model);
         ((OverlayWindow)HostWindow).OpenPage("Marché",market,false,1000,900);
         market.OpenFish(item.FishId,item.Variant);
+    }
+    private void ClearFocusedFish(){focusedFish=null;resetFocus.Visibility=Visibility.Collapsed;Filter();}
+    internal bool FocusFish(string id,Variant variant)
+    {
+        var item=items.SingleOrDefault(i=>i.FishId==id&&i.Variant==variant);if(item==null)return false;
+        search.Clear();focusedFish=(id,variant);resetFocus.Visibility=Visibility.Visible;Filter();item.IsSelected=true;table.ScrollIntoView(item);return true;
     }
     internal void SetHistoryPeriod(int index)=>historyPeriod.SelectedIndex=index;
     private void ForgetNames()
@@ -156,21 +229,30 @@ internal sealed class InventoryView : UserControl
     private async Task Synchronize()
     {
         if(syncCancellation!=null)return;
+        using var operation=model.BeginDataOperation();
         using var cancellation=new CancellationTokenSource(TimeSpan.FromMinutes(15));syncCancellation=cancellation;
         synchronize.IsEnabled=false;cancelSync.Visibility=Visibility.Visible;
+        var basis=model.Store.HasJournal?model.Store.InventoryVersion():null;InventorySnapshot? verifiedPartial=null;
         try{
             var catalogue=model.Fish.ToArray();
-            var snapshot=await Task.Run(()=>new InventoryGameSync(catalogue,cancellation.Token,message=>Dispatcher.Invoke(()=>syncStatus.Text=message),question=>Dispatcher.InvokeAsync(()=>ConfirmName(question,cancellation.Token)).Task,model.Store).Scan(),cancellation.Token);
+            var snapshot=await Task.Run(()=>new InventoryGameSync(catalogue,cancellation.Token,message=>Dispatcher.Invoke(()=>syncStatus.Text=message),question=>Dispatcher.InvokeAsync(()=>ConfirmName(question,cancellation.Token)).Task,model.Store).Scan(pageVerified:snapshot=>verifiedPartial=snapshot),cancellation.Token);
             cancellation.Token.ThrowIfCancellationRequested();
+            if(basis!=null&&model.Store.InventoryVersion()!=basis)throw new InvalidOperationException("Stock modifié pendant la lecture : nouvelle synchronisation nécessaire.");
             var rows=snapshot.Validate(catalogue);model.Store.Set("inventory-sync-preview",snapshot);HostWindow.Activate();
             string detail=string.Join("\n",rows.Select(r=>$"{r.Quantity} × {model.Name(r.FishId)}{(r.Variant==Variant.Shiny?" ✦":"")}"));
             // Release before opening the inline confirmation: the view temporarily unloads for it.
             syncCancellation=null;
-            if(Ui.Message(this,$"{snapshot.Pages.Length} page(s) vérifiée(s) · {rows.Sum(r=>r.Quantity)} poissons\n\n{detail}\n\nRemplacer l’inventaire de l’overlay par cette lecture ? L’historique est conservé. Les tailles non affichées restent inconnues.","Inventaire du jeu lu",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes){syncStatus.Text="Lecture terminée, remplacement annulé.";return;}
-            model.Store.ReplaceInventory(snapshot);model.Reload();syncStatus.Text=$"✓ {rows.Sum(r=>r.Quantity)} poissons synchronisés · {DateTime.Now:HH:mm}";
+            if(basis==null&&Ui.Message(this,$"{snapshot.Pages.Length} page(s) vérifiée(s) · {rows.Sum(r=>r.Quantity)} poissons\n\n{detail}\n\nRapprocher l’inventaire de l’overlay avec cette lecture ? L’historique est conservé. Les tailles non affichées restent inconnues.","Inventaire du jeu lu",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes){syncStatus.Text="Lecture terminée, remplacement annulé.";return;}
+            if(basis!=null)model.Store.ReconcileInventory(snapshot,false,basis);else model.Store.ReplaceInventory(snapshot);model.Reload();syncStatus.Text=$"✓ {rows.Sum(r=>r.Quantity)} poissons synchronisés · {DateTime.Now:HH:mm}";
         }
         catch(OperationCanceledException){syncStatus.Text="Lecture annulée. L’inventaire local est conservé.";}
-        catch(Exception ex){syncStatus.Text=ex.Message;model.Store.Log("inventory-sync-error",ex.Message);}
+        catch(Exception ex){
+            syncStatus.Text=ex.Message;model.Store.Log("inventory-sync-error",ex.Message);
+            if(basis!=null&&verifiedPartial is {} partial&&model.Store.InventoryVersion()==basis){
+                syncCancellation=null;
+                if(Ui.Message(this,$"Lecture interrompue : {partial.Pages.Length}/{partial.Pages[0].TotalPages} page(s) entièrement vérifiée(s).\nRapprocher uniquement les poissons observés ? Les poissons absents de ces pages seront conservés.","Lecture partielle",MessageBoxButton.YesNo)==MessageBoxResult.Yes)Run(()=>{model.Store.ReconcileInventory(partial,true,basis);model.Reload();syncStatus.Text="Lecture partielle rapprochée · poissons non observés conservés.";});
+            }
+        }
         finally{syncCancellation=null;synchronize.IsEnabled=true;cancelSync.Visibility=Visibility.Collapsed;}
     }
     internal Fish? ConfirmName(InventoryNameQuestion question,CancellationToken token)
@@ -208,7 +290,7 @@ internal sealed class InventoryView : UserControl
     }
     internal InventoryItem[] GroupedRows=>items;
     internal string[] SelectedCaptureIds=>items.Where(i=>i.IsSelected).SelectMany(i=>i.Captures).Select(c=>c.Id).ToArray();
-    private IEnumerable<InventoryItem> Visible()=>items.Where(i=>string.IsNullOrWhiteSpace(search.Text)||Search.Normalize(i.Name).Contains(Search.Normalize(search.Text)));
+    private IEnumerable<InventoryItem> Visible()=>items.Where(i=>(focusedFish is not {} key||i.FishId==key.Id&&i.Variant==key.Variant)&&(string.IsNullOrWhiteSpace(search.Text)||Search.Normalize(i.Name).Contains(Search.Normalize(search.Text))));
     private void Filter()
     {
         syncingSelection=true;
@@ -231,6 +313,9 @@ internal sealed class InventoryView : UserControl
     private void ModelChanged(object? sender,PropertyChangedEventArgs e){if(e.PropertyName==nameof(Workspace.CurrentSession))RefreshRows();}
     private void RefreshRows()
     {
+        var day=DateOnly.FromDateTime(DateTime.UtcNow);
+        if(ReferenceEquals(renderedInventory,model.Inventory)&&ReferenceEquals(renderedPrices,model.Prices)&&ReferenceEquals(renderedFish,model.Fish)&&renderedPeriod==historyPeriod.SelectedIndex&&renderedDay==day)return;
+        RefreshCount++;
         var selected=items.Where(i=>i.IsSelected).Select(i=>(i.Captures[0].FishId,i.Captures[0].Variant)).ToHashSet();
         foreach(var item in items)item.PropertyChanged-=ItemChanged;
         items=InventoryItem.Build(model,historyPeriod.SelectedIndex);
@@ -238,6 +323,7 @@ internal sealed class InventoryView : UserControl
         foreach(var item in items)item.PropertyChanged+=ItemChanged;
         int unknown=items.Where(i=>i.Price==null).Sum(i=>i.Quantity);total.Text=$"{items.Sum(i=>i.Quantity)} poisson(s) · {items.Length} lot(s) · {(unknown>0?"au moins ":"")}{items.Sum(i=>i.Price??0):N0} FB"+(unknown>0?$" · {unknown} prix inconnu(s)":" aux derniers prix observés");
         Filter();
+        renderedInventory=model.Inventory;renderedPrices=model.Prices;renderedFish=model.Fish;renderedPeriod=historyPeriod.SelectedIndex;renderedDay=day;
     }
     private void RowsSelected(object sender,SelectionChangedEventArgs e)
     {

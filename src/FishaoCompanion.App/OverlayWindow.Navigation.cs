@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace FishaoCompanion.App;
@@ -40,8 +40,8 @@ public partial class OverlayWindow
 
         }finally{fittingDisplay=false;}
     }
-    private double[] CurrentBounds()=>new[]{(double)GetAnimationBaseValue(WidthProperty),(double)GetAnimationBaseValue(HeightProperty),Left,Top};
-    private string? PageSizeKey()=>ReferenceEquals(currentPage.View,SettingsContent)?"settings":currentPage.View switch {InventoryView=>"inventory",MarketView or MarketFishView=>"market",FarmView=>"farm",_=>null};
+    private double[] CurrentBounds()=>NavigationBounds(new[]{(double)GetAnimationBaseValue(WidthProperty),(double)GetAnimationBaseValue(HeightProperty),Left,Top});
+    private string? PageSizeKey()=>ReferenceEquals(currentPage.View,SettingsContent)?"settings":currentPage.View switch {InventoryView=>"inventory",MarketView or MarketFishView=>"market",FarmView=>"farm",FishDexView=>"fishdex",_=>null};
     private void PersistViewGeometry()
     {
         if(!ready)return;
@@ -71,18 +71,20 @@ public partial class OverlayWindow
             saved??=HomeBounds(HomeMode);
             if(saved is {Length:4})SetDisplayBounds(saved[0],saved[1],saved[2],saved[3],animate:!bannerMode);
             else ConstrainToDisplay();
-            homeGeometry=null;NormalContent.Visibility=Visibility.Visible;UpdateBannerScale();RefreshState();AnimatePage();return;
+            homeGeometry=null;NormalContent.Visibility=Visibility.Visible;if(navigationHandle!=null&&saved is {Length:4})compactNavigationHeight=saved[1];UpdateBannerScale();RefreshState();ApplyNavigationLayout();AnimatePage();return;
         }
         var work=CurrentWorkArea;
         var size=PageDimensions();
         SetDisplayBounds(size[0],size[1],Left,Top,work,true);
+        ApplyNavigationLayout();
         PanelTitle.Text=page.Title;
         PageHost.Content=page.Scroll?new ScrollViewer{Content=page.View,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled}:page.View;AnimatePage();
     }
     private void UpdateActionBar()
     {
-        Button? active=currentPage.View==null?FishingShortcut:currentPage.View is InventoryView?InventoryShortcut:currentPage.View is FarmView?FarmShortcut:currentPage.View is MarketView or MarketFishView?MarketShortcut:null;
-        foreach(var button in new[]{FishingShortcut,InventoryShortcut,MarketShortcut,FarmShortcut}){
+        StatisticsShortcut.Visibility=currentPage.View==null?Visibility.Collapsed:Visibility.Visible;ActionBar.Columns=currentPage.View==null?5:6;RefreshHeaderLayout();
+        Button? active=currentPage.View==null?FishingShortcut:currentPage.View is InventoryView?InventoryShortcut:currentPage.View is FishDexView?FishDexShortcut:currentPage.View is FarmView?FarmShortcut:currentPage.View is MarketView or MarketFishView?MarketShortcut:null;
+        foreach(var button in new[]{FishingShortcut,InventoryShortcut,MarketShortcut,FishDexShortcut,FarmShortcut,StatisticsShortcut}){
             originalThemeColors.Remove(button);
             button.Background=Ui.Color(button==active?"#286965":"#233B4B");
             button.BorderBrush=Ui.Color(button==active?"#64DED4":"#3A5264");button.BorderThickness=new Thickness(1);
@@ -93,12 +95,14 @@ public partial class OverlayWindow
     {
         if(native?.IsClickThrough==true)SetThrough(false);
         if(ReferenceEquals(currentPage.View,view)){PanelTitle.Text=title;return;}
+        // Retain recent back navigation without retaining an unlimited number of WPF views.
+        if(pageHistory.Count>=16){var recent=pageHistory.Take(15).Reverse().ToArray();pageHistory.Clear();foreach(var previous in recent)pageHistory.Push(previous);}
         pageHistory.Push(currentPage);RenderPage(new(title,view,scroll,width,height));
     }
     internal Action PresentDialog(OverlayDialog dialog,string title,StackPanel body,double width)
     {
-        dialogs.Add(dialog);OverlaySettingsButton.IsEnabled=PinButton.IsEnabled=false;FishingShortcut.IsEnabled=InventoryShortcut.IsEnabled=MarketShortcut.IsEnabled=FarmShortcut.IsEnabled=false;OpenPage(title,body,true,Math.Max(440,width));
-        return ()=>{dialogs.Remove(dialog);OverlaySettingsButton.IsEnabled=PinButton.IsEnabled=dialogs.Count==0;FishingShortcut.IsEnabled=InventoryShortcut.IsEnabled=MarketShortcut.IsEnabled=FarmShortcut.IsEnabled=dialogs.Count==0;if(!ending&&pageHistory.Count>0)RenderPage(pageHistory.Pop());};
+        dialogs.Add(dialog);OverlaySettingsButton.IsEnabled=PinButton.IsEnabled=false;FishingShortcut.IsEnabled=InventoryShortcut.IsEnabled=MarketShortcut.IsEnabled=FishDexShortcut.IsEnabled=FarmShortcut.IsEnabled=StatisticsShortcut.IsEnabled=false;OpenPage(title,body,true,Math.Max(440,width));
+        return ()=>{dialogs.Remove(dialog);OverlaySettingsButton.IsEnabled=PinButton.IsEnabled=dialogs.Count==0;FishingShortcut.IsEnabled=InventoryShortcut.IsEnabled=MarketShortcut.IsEnabled=FishDexShortcut.IsEnabled=FarmShortcut.IsEnabled=StatisticsShortcut.IsEnabled=dialogs.Count==0;if(!ending&&pageHistory.Count>0)RenderPage(pageHistory.Pop());};
     }
     internal void ShowHome()
     {
@@ -112,6 +116,10 @@ public partial class OverlayWindow
     private void PanelHomeClick(object sender,RoutedEventArgs e)=>ShowHome();
     internal void BackToPreviousPage()=>PanelBackClick(this,new RoutedEventArgs());
     private const double CatalogueWidth=1000,CatalogueHeight=900;
+    private void FishDexClick(object sender,RoutedEventArgs e)=>OpenFishDexPanel();
+    internal void OpenFishDexPanel()=>OpenPage("FishDex",new FishDexView(this,model),false,CatalogueWidth,CatalogueHeight);
+    private void StatisticsClick(object sender,RoutedEventArgs e)=>OpenStatisticsPanel();
+    internal void OpenStatisticsPanel()=>OpenPage("Statistiques",new StatisticsView(this,model),false,1100,900);
     private void FarmClick(object sender,RoutedEventArgs e)=>OpenFarmPanel();
     internal void OpenPlayerSettings(){RefreshCatchCalibrationHint();OpenPage("Paramètres",SettingsContent,true,CatalogueWidth,740);}
     internal void OpenFarmPanel()=>OpenPage("Farm du jour",new FarmView(this,model),false,CatalogueWidth,CatalogueHeight);

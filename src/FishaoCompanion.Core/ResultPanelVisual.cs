@@ -10,6 +10,7 @@ public static class ResultPanelVisual
     private static readonly double[] Strip=[-280,-240,-200,-160,-120,-80,-40,0,40,80,120,160,200,240,280],Rows=[-174,-165,-156];
     // Calibrated cream corners of the actual result panel, independent from the moving fish illustration.
     // This cheap pixel check runs before OCR and keeps short-lived panels in the bounded queue.
+    public static ResultPanelLayout? LocatePanel(byte[] bgra,int width,int height)=>Probe(bgra,width,height,false);
     public static bool IsPresent(byte[] bgra,int width,int height)=>Probe(bgra,width,height,false)!=null;
     // Result-popup appearance only: settings/inventory cream panels do not contain this water banner.
     // This does not inspect a species, title, size, XP or close button.

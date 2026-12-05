@@ -20,11 +20,13 @@ public partial class App
             var fish=seed.Fish.Take(300).ToArray();var today=DateOnly.FromDateTime(DateTime.UtcNow);var now=DateTimeOffset.UtcNow;
             var prices=fish.SelectMany((f,i)=>new[]{Variant.Normal,Variant.Shiny}.SelectMany(v=>Enumerable.Range(0,30).Where(d=>d!=12).Select(d=>new Price(f.Id,v,today.AddDays(d-29),10+i+(v==Variant.Shiny?200:0)+((i%4) switch{0=>d,1=>30-d,2=>0,_=>d%7*3}),d==29?i%3-1:null,now.AddDays(d-29),f.Source)))).ToArray();
             var store=new Store(Path.Combine(Environment.CurrentDirectory,".tools","inventory-market-check-"+Guid.NewGuid().ToString("N")));
+            int portraitArgument=Array.IndexOf(args,"--portrait-cache");
+            if(portraitArgument>=0){var source=Path.GetFullPath(args[portraitArgument+1]);var destination=Path.Combine(store.Root,"fish-portraits");Directory.CreateDirectory(destination);foreach(var id in seed.Fish.Select(f=>f.Id)){string path=Path.Combine(source,id+".png");if(File.Exists(path))File.Copy(path,Path.Combine(destination,id+".png"));}}
             store.Import(seed with{Prices=prices});
             var stacks=fish.SelectMany(f=>new[]{new InventoryStack(f.Id,Variant.Normal,2),new InventoryStack(f.Id,Variant.Shiny,1)}).ToArray();
             store.ReplaceInventory(new("inventory-market-fixture",now,stacks.Chunk(10).Select((rows,i)=>new InventoryPage(i+1,stacks.Length/10,rows)).ToArray()));
             using var model=new Workspace(store);overlay=new OverlayWindow(model,false);overlay.Show();
-            var result=await overlay.MeasureInventoryMarket(report,args.Contains("--baseline"));
+            var result=args.Contains("--club-areas")?await overlay.CheckClubAreas(report):args.Contains("--experience-checks")?await overlay.CheckExperience(report):args.Contains("--market-redesign")?await overlay.MeasureMarketRedesign(report,args.Contains("--baseline")):await overlay.MeasureInventoryMarket(report,args.Contains("--baseline"));
             File.WriteAllText(report,JsonSerializer.Serialize(new{Success=true,SyntheticData=true,Rows=stacks.Length,Prices=prices.Length,Result=result},Store.Json));
             overlay.Close();Shutdown();
         }catch(Exception ex){File.WriteAllText(report,JsonSerializer.Serialize(new{Success=false,Error=ex.ToString()},Store.Json));overlay?.Close();Shutdown(1);}
