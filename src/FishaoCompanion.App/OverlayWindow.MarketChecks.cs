@@ -54,6 +54,7 @@ public partial class OverlayWindow
         var buyCount=model.Sales.Length;
         MarketDescendants(detail).OfType<Button>().Single(b=>b.Content?.ToString()=="Voir dans mon inventaire").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));await Idle();var inv=(InventoryView)currentPage.View!;
         Check(inv.VisibleSortedRows.Length==1&&inv.VisibleSortedRows[0].FishId==chosen.Fish.Id&&inv.VisibleSortedRows[0].Variant==Variant.Shiny&&inv.SelectedCaptureIds.Length==1,"Navigation inverse par identifiant et variante");Capture("inventory-target");
+        foreach(var expander in MarketDescendants(inv).OfType<Expander>().ToArray())expander.IsExpanded=true;await Idle();
         MarketDescendants(inv).OfType<Button>().Single(b=>b.Content?.ToString()=="Afficher tout l’inventaire").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Check(inv.VisibleSortedRows.Length==600,"Effacement filtre ciblé");
         BackToPreviousPage();BackToPreviousPage();
         market.OpenFish(chosen.Fish.Id,Variant.Normal);await Idle();BackToPreviousPage();

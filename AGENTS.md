@@ -1,6 +1,31 @@
 # FISHAO Companion
 
+## Consolidation des échecs — candidate 1.0.60, 06/12/2026
+- Lire docs/ESCAPED_CONSOLIDATION.md. Cette candidate remplace la candidate de reconnaissance 1.0.59 ; conserver la fiche visuelle 1.0.59 installée. Diagnostics des étapes en mémoire uniquement, transport natif absent et simulation isolée. Règles publiques consultées, aucune exception applicable établie. Aucune installation personnelle sans nouvelle autorisation explicite.
+
+
+## Échecs ciblés — candidate 1.0.59, 06/12/2026
+- Lire docs/ESCAPED_RECOGNITION.md. Reconnaissance dédiée des dialogues compacts, titre ET explication requis ; transport Échap toujours simulé, aucun déploiement natif. Candidate séparée de la version visuelle déjà installée. Aucun profil personnel modifié.
+
+
 Application Windows personnelle en français pour **fishao.net uniquement**. Le cahier des charges est conservé dans `docs/SPECIFICATION.md`. Lire `AI_INDEX.md` avant toute modification.
+
+## Installation personnelle finale — 06/12/2026
+- L’autorisation explicite ultérieure d’installation et de migration remplace les exclusions personnelles des phases ci-dessous pour cette livraison. Transition 1.0.55 → 1.0.58 vérifiée, migration vers un dossier v2 distinct effectuée, puis correctif visuel demandé installé en 1.0.59. Voir docs/PERSONAL_UPGRADE.md et TestResults/personal-1.0.58/report.md (privé).
+- Profil actif : nouveau dossier `%LOCALAPPDATA%/FishaoCompanion-v2-<date>`, chemin exact dans le rapport privé, sélectionné par le raccourci Bureau avec `--data-dir`. Lancement sans cet argument = ancien profil v1 ; ne pas confondre les deux. Original v1, archives, anciennes sauvegardes et copies protégées conservés ; aucune rétrogradation en place.
+- Fiche Inventaire structurée selon la maquette : paragraphes techniques gris/jaunes retirés, projections et graphique existants conservés, hauteur bornée avec défilement interne. Aucun changement de contrôleur QTE ni action de jeu pendant la livraison.
+
+## Phase 6 — 1.0.58
+- Lire docs/PHASE6.md, docs/COMPATIBILITY_V1_V2.md et docs/PERSONAL_UPGRADE.md. Consolidation et livraison sur profils isolés ; aucune installation/migration/restauration personnelle, suppression de sauvegarde, action de jeu ou modification du contrôleur QTE.
+- Identité d'installation de test unique, aucun remplacement des anciennes identités. Recommandations recalculées au retour de vue ; Guides absents/invalides traités localement. Procédure personnelle préparée seulement.
+
+## Phase 5 — 1.0.57
+- Lire docs/PHASE5.md et docs/GUIDE_SOURCES.md. Guides locaux inertes, favoris Settings, projections existantes uniquement ; dates documentaires distinctes des prix.
+- Aucun jeu, installation/migration/restauration personnelle, suppression de copie protégée ou changement QTE. Sources consultées explicitement, aucun navigateur automatique.
+
+## Phase 4 — 1.0.56
+- Lire docs/PHASE4.md. Inventaire compact, recommandation commune Core.SaleRecommendations (3 jours distincts, prix ≤ 6 h), Profil interne et diagnostics sur preuves. Préserver la bannière/poignée/huit cartes et le contrôleur QTE.
+- Travail sur profils synthétiques v1/v2 uniquement ; aucune installation/migration/restauration personnelle, suppression de copie privée ni action de jeu. Fermeture des échecs simulée uniquement ; titre OCR privé dans .tools/phase4-private.
 
 ## Phase 3 — 1.0.55
 - Lire docs/PHASE3.md. Nouvelle référence d’accueil : bannière personnalisée conservée, poignée et huit cartes en dessous ; remplace la barre/menu principal antérieurs. Géométrie compacte, navigation et pages indépendantes. Profil/Guides restent des destinations explicites futures.
@@ -168,3 +193,7 @@ Les scripts `scripts/build.ps1`, `scripts/test.ps1`, `scripts/publish.ps1` sont 
 - Workspace met à jour après validation métier ; ne rien ajouter à l'acquisition, l'OCR ni la fermeture. Cache invalidé après restauration ou déclaration manuelle. Ne pas modifier Auto-QTE.
 - Référentiel dynamique ; Shiny uniquement documenté ou prouvé. Décomposer les listes publiées de sous-zones sans dupliquer les compteurs globaux. Réutiliser portraits et navigation intégrée, liste virtualisée.
 - Demande explicitement limitée à préparer le paquet : ne pas installer personnellement la 1.0.45 sans nouvelle autorisation. La 1.0.44 personnelle reste conservée. Diagnostic isolé --fishdex-checks --report ; jeux/services désactivés, copie de sauvegarde seulement pour les mesures personnelles.
+
+## Candidate 1.0.61 — 06/12/2026
+Lire le complément de docs/ESCAPED_CONSOLIDATION.md : délai simulé configurable, invalidation immédiate de demande, transport natif absent. Autorisations restantes = décisions techniques et accord explicite du propriétaire. Aucun profil personnel ni installation modifié.
+

@@ -1,8 +1,12 @@
 # Programme d’évolution — phase 0, 05/12/2026
 
+## Programme accepté et livraison personnelle — 06/12/2026
+
+L’utilisateur a accepté les résultats de phase 6 et autorisé explicitement l’installation 1.0.58 ainsi que la migration de son profil v1 vers un nouveau dossier v2. Opérations réalisées après sauvegarde complète et validation ciblée de la transition 1.0.55 → 1.0.58. Correctif visuel Inventaire demandé pendant la livraison, contrôlé et installé séparément en 1.0.59 ; profil v2 actif en fonctionnement normal. Les exclusions personnelles des phases historiques ci-dessous ne décrivent donc plus l’état installé. Voir [PERSONAL_UPGRADE.md](PERSONAL_UPGRADE.md) et TEST_REPORT.md. Aucune nouvelle phase d’audit, action de jeu, suppression ou publication.
+
 ## Phase 3 autorisée — 1.0.55
 
-Phase 2 acceptée sur copies ; nouvelle référence d’accueil à poignée/huit cartes prioritaire sur les anciennes barres horizontales. Implémentation : [PHASE3.md](PHASE3.md). Aucun nouvel audit, installation personnelle ou action de jeu. La fermeture d’échec reste simulée sans déploiement réel.
+Phase 2 acceptée sur copies ; nouvelle référence d’accueil à poignée/huit cartes prioritaire sur les anciennes barres horizontales. Implémentation : [PHASE3.md](PHASE3.md). 2 778 tests complets, 36 contrôles WPF du paquet, réouverture et smoke réussis ; ZIP/Setup 1.0.55 préparés. Aucun nouvel audit, installation personnelle ou action de jeu. La fermeture d’échec reste simulée sans déploiement réel ; rejeu final de l’image indisponible après disparition du fichier temporaire, réserve détaillée dans TEST_REPORT.md.
 
 ## Actualisation — phase 2 autorisée le 05/12/2026
 
@@ -117,3 +121,17 @@ Objectifs : preuve de cohérence, performances et récupération avant paquet. C
 Nouveau : rapport consolidé, paquet daté/versionné et vérifié sans données privées. Données : aucune migration supplémentaire hors spécification validée ; rapports privés séparés des artefacts distribuables. Dépendances : toutes les phases acceptées et défauts non résolus arbitrés.
 
 Risques : paquet contenant profils/captures, ancien binaire incompatible v2, mesures trompeuses. Acceptation : build/tests complets, contrôles d’intégrité et reprise sur copie, DPI et UI affectées, performances avant/après sans régression inexpliquée, audit de dépendances réellement abouti, contenu et empreintes de paquet vérifiés. Tests réels seulement dans un périmètre autorisé distinct, aucun lancer/vente/équipement automatique. Fin : paquet prêt et rapport final factuel ; aucune installation personnelle, publication, migration ou suppression n’est impliquée par cette préparation. Demander l’autorisation requise uniquement quand l’opération sensible est concrète et prête.
+
+
+## Phase 4 — 05/12/2026
+
+Implémentation 1.0.56 sur profils isolés : inventaire compact, recommandation partagée, Profil, diagnostics et version dynamique. Réutilisation des moteurs de synchronisation/statistiques/Farm et de sauvegarde ; aucune phase 5. Périmètre, critères et limites : [PHASE4.md](PHASE4.md). Installation personnelle et jeu exclus.
+
+## Phase 5 — 1.0.57
+Guides intégrés, 25 articles dans dix catégories ; périmètre et limites dans PHASE5.md, sources dans GUIDE_SOURCES.md. Aucun déploiement personnel ou début de phase 6.
+
+## Phase 6 — consolidation finale 1.0.58, 05/12/2026
+
+Programme livré comme candidate **prête avec réserves non bloquantes**, sans installation personnelle. Deux corrections ciblées (recommandations au retour et erreur locale Guides), pas de nouveau moteur ou schéma. 2 810 tests complets réussis ; 1 081 assertions WPF et 73 supplémentaires sur ZIP extrait. Migration/restaurations et interruptions sur copies, concurrence, 42 archives protégées, audit NuGet abouti, cycle Inno isolé complet, liste blanche/empreintes et galerie finale vérifiés.
+
+[Rapport de livraison](PHASE6_DELIVERY.md), [périmètre technique](PHASE6.md), [capacités v1/v2](COMPATIBILITY_V1_V2.md), [procédure personnelle](PERSONAL_UPGRADE.md). Installation réellement identifiée : 1.0.55.0 / v1, conservée. Aucun jeu, changement du contrôleur QTE, suppression, opération personnelle, commit/push/publication. Réserves OCR, transport natif d’échec, DPI physiques et essais longs explicitement maintenues ; pas de phase supplémentaire créée.

@@ -75,7 +75,7 @@ public partial class OverlayWindow
         HideFishDexDiscovery(null,EventArgs.Empty);view.SetFilters("",0,0);view.ToggleZone(model.FishDex.Zones[0].Name);await Idle();
         foreach(var width in new[]{600d,1050d}){Width=width;Height=900;await Idle();Check(view.List.ActualHeight>90,"Liste utilisable à "+width+" DIP");Save("-width"+width);}
         foreach(var dpi in new[]{144d,192d}){Save("-dpi"+dpi,dpi);Check(view.List.ActualWidth>0,"Rendu hors écran "+dpi+" DPI");}
-        HeaderMenuClick(this,new RoutedEventArgs());var menu=HeaderMenuButton.ContextMenu!;Check(menu.Items.OfType<MenuItem>().Select(m=>m.Header?.ToString()).SequenceEqual(new[]{"Accueil","Inventaire","Marché","FishDex","Farm"}),"Menu compact dans l’ordre demandé");menu.IsOpen=false;
+        ShowHome();SetNavigationExpanded(true);await Idle();Check(Descendants(homeNavigation!).OfType<Button>().Where(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b).StartsWith("HomeCard-")).Select(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)).SequenceEqual(Enumerable.Range(0,8).Select(i=>"HomeCard-"+i)),"Huit destinations dans l’ordre validé de phase 3");OpenPage("FishDex",view,false,1050,900);await Idle();
         Width=1050;await Idle();view.FocusFish(fresh.Id,Variant.Normal);await Idle();Save("-confirmed");
         Check(Descendants(view).OfType<CheckBox>().Where(c=>c.Content?.ToString()=="Normal").All(c=>!c.IsEnabled&&c.IsChecked==true),"Preuve automatique protégée dans toutes les zones");
         return new{Count=checks.Count,Checks=checks,OpenMs=open,RecordValidatedMs=record,TotalRows=total,RealizedRows=realized,NativeDpi=VisualTreeHelper.GetDpi(this).PixelsPerInchX,PersonalServicesStarted=false};

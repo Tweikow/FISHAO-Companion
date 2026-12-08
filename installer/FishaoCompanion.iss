@@ -2,7 +2,10 @@
   #define AppVersion "1.0.0"
 #endif
 #ifdef TestBuild
-  #define InstallerId "{{6E64410E-1F52-4E35-A54C-7EE4FBA36D81}"
+  #ifndef TestAppId
+    #define TestAppId "6E64410E-1F52-4E35-A54C-7EE4FBA36D81"
+  #endif
+  #define InstallerId "{{" + TestAppId + "}"
   #define InstallerName "FishaoCompanion-Setup-Test"
 #else
   #define InstallerId "{{F75EC15E-CA12-4B58-93AE-43212D0C6BC9}"
@@ -20,7 +23,11 @@ AppId={#InstallerId}
 AppName=FISHAO Companion
 AppVersion={#AppVersion}
 AppPublisher=FISHAO Companion
+#ifdef TestBuild
+DefaultDirName={localappdata}\Programs\FishaoCompanion-Test-{#TestAppId}
+#else
 DefaultDirName={localappdata}\Programs\FishaoCompanion
+#endif
 DefaultGroupName=FISHAO Companion
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -33,7 +40,11 @@ SolidCompression=yes
 WizardStyle=modern
 DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\FishaoCompanion.exe
+#ifdef TestBuild
+CloseApplications=no
+#else
 CloseApplications=yes
+#endif
 RestartApplications=no
 SetupLogging=yes
 VersionInfoVersion={#AppVersion}
@@ -50,6 +61,7 @@ Source: "{#ReleaseDir}\assets\*"; DestDir: "{app}\assets"; Flags: ignoreversion 
 Source: "{#ReleaseDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "LISEZ-MOI.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\USER_GUIDE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\PHASE4.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\DATA_SAFETY.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\CAPTURE_QTE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\QTE_RELIABILITY.md"; DestDir: "{app}\docs"; Flags: ignoreversion
@@ -62,6 +74,13 @@ Source: "..\KNOWN_LIMITATIONS.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\DATA_SOURCES.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\import-example.json"; DestDir: "{app}\docs"; Flags: ignoreversion
+
+Source: "..\docs\PHASE5.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\GUIDE_SOURCES.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\PHASE6.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\COMPATIBILITY_V1_V2.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\ESCAPED_RECOGNITION.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\ESCAPED_CONSOLIDATION.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\FISHAO Companion"; Filename: "{app}\FishaoCompanion.exe"; WorkingDir: "{app}"

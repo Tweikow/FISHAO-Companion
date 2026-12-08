@@ -1,5 +1,17 @@
 # Guide utilisateur
 
+## Guides — 1.0.57
+
+La carte Guides ouvre dix catégories et 25 articles hors connexion. Rechercher un terme, ouvrir une catégorie ou filtrer ses favoris. L’étoile d’un article mémorise son identifiant ; Retour revient à la liste. Les sources et dates se trouvent en bas de l’article. Les encadrés exploitent vos données disponibles, sans vente ni achat automatique. Les liens internes ouvrent les pages du même overlay ; une source externe n’est ouverte que sur demande explicite. Les règles publiées et informations inconnues sont distinguées ; aucune encyclopédie exhaustive n’est revendiquée.
+
+## Inventaire, Profil et diagnostics — 1.0.56
+
+Ouvrir Inventaire depuis sa carte sous la bannière. Le bouton **Synchroniser**, en haut à droite, réutilise la lecture des fiches du jeu ; progression et annulation restent disponibles. La liste propose Tous, Normal, Shiny et À vendre. Les cartes supérieures résument tout le stock, indépendamment de la recherche. Les colonnes permettent le tri ; la barre horizontale donne accès aux détails à petite largeur. Les options de sélection et les actions métier sont regroupées dans leurs sections dépliables.
+
+À vendre est une aide informative : seuil 95 % par défaut, réglable de 80 à 100 %, au moins trois jours distincts de relevés et un prix observé depuis six heures maximum. Les prix de Normal et Shiny sont séparés. Le maximum est celui des relevés disponibles ; il ne garantit aucun prix futur. Les valorisations restent des estimations. Le bouton de graphique ouvre une seule fiche à la fois, sans créer de fenêtre séparée. Changer de filtre retire les sélections masquées des actions groupées.
+
+La carte Profil ouvre le tableau de bord personnel, les collections Normal/Shiny et les mêmes recommandations. Les détails historiques et financiers restent dépliables. Un temps actif inconnu ne produit aucun taux horaire inventé. Paramètres contient les états datés, un contrôle SQLite à la demande et le diagnostic local anonymisé ; son contenu exact est présenté avant l’enregistrement. Aucun rapport n’est envoyé automatiquement.
+
 ## Protection des données — 1.0.52
 
 Le nettoyage automatique des sauvegardes reste suspendu. Une sauvegarde SQLite est vérifiée avant publication, mais ne contient pas les fichiers privés annexes ; l’export des paramètres reste partiel. La restauration exige le mode maintenance (`--maintenance`), sans services de jeu et sans opération en attente. Lire le guide « Protection des données », livré dans `docs/DATA_SAFETY.md`. Conserver le manifeste de vérification et les fichiers de récupération en cas d’erreur.

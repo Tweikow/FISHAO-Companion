@@ -16,6 +16,12 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException+=OnUnhandled;
         try {
             string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FishaoCompanion");
+            if(e.Args.Contains("--escaped-consolidation-checks")){await EscapedConsolidationChecks(e.Args);return;}
+            if(e.Args.Contains("--escaped-checks")){await EscapedChecks(e.Args);return;}
+            if(e.Args.Contains("--phase6-profile-check")){await Phase6ProfileCheck(e.Args);return;}
+            if(e.Args.Contains("--phase6-checks")){await Phase6Checks(e.Args);return;}
+            if(e.Args.Contains("--phase5-checks")){await Phase5Checks(e.Args);return;}
+            if(e.Args.Contains("--phase4-checks")){await Phase4Checks(e.Args);return;}
             if(e.Args.Contains("--phase3-checks")){await Phase3Checks(e.Args);return;}
             if(e.Args.Contains("--phase2-checks")){await Phase2Checks(e.Args);return;}
             if(e.Args.Contains("--phase1-checks")){await Phase1Checks(e.Args);return;}

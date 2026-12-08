@@ -14,6 +14,10 @@ Copy-Item -LiteralPath "$projectRoot/docs/MARKET_INVENTORY_FARM.md", "$projectRo
 Copy-Item -LiteralPath "$projectRoot/docs/FISHDEX.md" -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/FARM_LEVEL.md" -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/SALES_QTE_STABILITY.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/PHASE4.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/PHASE5.md", "$projectRoot/docs/GUIDE_SOURCES.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/PHASE6.md", "$projectRoot/docs/COMPATIBILITY_V1_V2.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/ESCAPED_RECOGNITION.md", "$projectRoot/docs/ESCAPED_CONSOLIDATION.md" -Destination $documentation -Force
 $licenseDirectory = Join-Path $publishDirectory 'licenses'
 New-Item -ItemType Directory -Force $licenseDirectory | Out-Null
 if (Test-Path -LiteralPath "$projectRoot/assets/licenses") { Get-ChildItem -LiteralPath "$projectRoot/assets/licenses" -File | Copy-Item -Destination $licenseDirectory -Force }

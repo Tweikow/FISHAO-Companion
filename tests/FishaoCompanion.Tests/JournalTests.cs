@@ -15,6 +15,18 @@ public sealed class JournalTests:IDisposable
     private static InventorySnapshot Snapshot(int quantity,bool shiny=false)=>new(Guid.NewGuid().ToString("N"),DateTimeOffset.UtcNow,[new(1,1,[new("f",shiny?Variant.Shiny:Variant.Normal,quantity)])]);
     private static void Consistent(Store s){var held=s.Read<Catch>("Catches").Where(x=>x.Held).GroupBy(x=>(x.FishId,x.Variant)).ToDictionary(x=>x.Key,x=>x.Count());var ledger=s.Movements().GroupBy(x=>(x.FishId,x.Variant)).ToDictionary(x=>x.Key,x=>x.Sum(y=>y.Delta));foreach(var k in held.Keys.Union(ledger.Keys))Assert.Equal(held.GetValueOrDefault(k),ledger.GetValueOrDefault(k));Assert.Equal(2,Store.VerifyDatabase(s.DatabasePath).SchemaVersion);}
     [Fact] public void CopyMigrationPreservesV1AndDoesNotInventCatches(){var source=V1();var original=source.Read<Catch>("Catches");var target=source.MigrateIsolatedCopy(Path.Combine(root,"v2"));Assert.False(source.HasJournal);Assert.Equal(original,target.Read<Catch>("Catches"));Assert.All(target.Movements(),x=>Assert.Equal("OpeningBalance",x.Kind));Assert.Empty(target.Read<Sale>("Sales"));Consistent(target);}
+    [Fact] public async Task MigrationSerializesConcurrentSourceWriterWithoutMixingSnapshots()
+    {
+        var source=V1();using var entered=new ManualResetEventSlim();using var release=new ManualResetEventSlim();
+        source.ProtectionFault=stage=>{if(stage=="migration-after-ddl"){entered.Set();Assert.True(release.Wait(TimeSpan.FromSeconds(10)));}};
+        var migration=Task.Run(()=>source.MigrateIsolatedCopy(Path.Combine(root,"v2")));
+        Assert.True(entered.Wait(TimeSpan.FromSeconds(10)));
+        var writer=Task.Run(()=>new Store(source.Root).Set("concurrent-setting",42));
+        try{await Task.Delay(50);Assert.False(writer.IsCompleted);}finally{release.Set();}
+        var destination=await migration;await writer;
+        Assert.Equal(42,source.Get("concurrent-setting",0));Assert.Equal(0,destination.Get("concurrent-setting",0));
+        Assert.False(source.HasJournal);Consistent(destination);
+    }
     [Theory][InlineData("migration-after-ddl")][InlineData("migration-before-commit")]
     public void MigrationRollbackLeavesUsableV1Copy(string stage){var source=V1();source.ProtectionFault=x=>{if(x==stage)throw new IOException("fault");};string target=Path.Combine(root,"failed");Assert.Throws<IOException>(()=>source.MigrateIsolatedCopy(target));Assert.False(new Store(target).HasJournal);Assert.Equal(4,new Store(target).Read<Catch>("Catches").Length);}
     [Fact] public void CapturesAreIdempotentAndVariantsSeparate(){var s=V2();Add(s,"fresh",Variant.Shiny,Now);Add(s,"fresh",Variant.Shiny,Now);Assert.Single(s.Movements().Where(x=>x.Kind=="Catch"));Assert.Equal(Variant.Shiny,s.Movements().Single(x=>x.Kind=="Catch").Variant);Consistent(s);}

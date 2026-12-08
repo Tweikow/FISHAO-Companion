@@ -11,6 +11,7 @@ public partial class OverlayWindow
     {
         if(HeaderNavigation==null||Width<=0)return;
         BrandGlyph.FontSize=18;BrandGlyph.Margin=new Thickness(0,0,6,0);
+        ApplicationVersion.Text=AppVersion.Display;ApplicationVersion.Visibility=Width>=350?Visibility.Visible:Visibility.Collapsed;
         BrandName.FontSize=16;CompanionBrand.FontSize=13;
         foreach(var button in new[]{FishingShortcut,InventoryShortcut,MarketShortcut,FishDexShortcut,FarmShortcut,StatisticsShortcut}){button.FontSize=12;button.Height=26;button.Padding=new Thickness(6,3,6,3);}
         foreach(var button in new[]{PinButton,OverlaySettingsButton,HeaderMinimizeButton,HeaderCloseButton}){button.Width=26;button.Height=26;button.Padding=new Thickness(0);button.Margin=new Thickness(1,0,0,0);}
@@ -19,12 +20,12 @@ public partial class OverlayWindow
         double available=Math.Max(0,Width-Frame.Padding.Left-Frame.Padding.Right-2);
         double stock=Math.Min(90,TextWidth(HeaderStock.Text,12))+6;
         double commands=stock+108;
-        double title=26+TextWidth("FISHAO",16),companion=TextWidth(" Companion",13);
+        double title=76+TextWidth("FISHAO",16),companion=TextWidth(" Companion",13);
         double navigationWidth=currentPage.View==null?368:520;
         bool full=available>=title+companion+commands+navigationWidth+12;
         bool tabs=available>=title+commands+navigationWidth+12;
         HeaderBrand.Visibility=Visibility.Visible;BrandName.Visibility=Visibility.Visible;
-        CompanionBrand.Visibility=full?Visibility.Visible:Visibility.Collapsed;
+        CompanionBrand.Visibility=available>=320?Visibility.Visible:Visibility.Collapsed;
         NavigationChrome.Visibility=tabs?Visibility.Visible:Visibility.Collapsed;
         HeaderMenuButton.Visibility=tabs?Visibility.Collapsed:Visibility.Visible;
         ActionBar.Width=navigationWidth;

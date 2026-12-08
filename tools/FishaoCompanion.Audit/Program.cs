@@ -6,6 +6,7 @@ using System.Reflection;
 using FishaoCompanion.Core;
 
 // Diagnostic of existing failure modes, never a migration or a personal restoration.
+if(args.Length>0&&args[0].StartsWith("--phase6",StringComparison.Ordinal)){Phase6Audit.Run(args);return;}
 if(args.Length>0&&args[0]=="--read-parts"){
     using var data=new SqliteConnection(new SqliteConnectionStringBuilder{DataSource=Path.GetFullPath(args[1]),Mode=SqliteOpenMode.ReadOnly,Pooling=false}.ToString());data.Open();var measurements=new List<object>();
     foreach(var (table,type) in new Dictionary<string,Type>{{"Fish",typeof(Fish)},{"Prices",typeof(Price)},{"Catches",typeof(Catch)},{"Attempts",typeof(Attempt)},{"Sales",typeof(Sale)},{"Sessions",typeof(Session)},{"Settings",typeof(JsonElement)}}){

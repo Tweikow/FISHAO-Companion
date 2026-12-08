@@ -7,6 +7,7 @@ namespace FishaoCompanion.App;
 internal sealed class EscapedResultObserver
 {
     private readonly EscapedResultGate gate=new();private int busy;private long next;private long epoch,seenEpoch,successEpoch,seenSuccess;
+    internal readonly EscapedDiagnostics Diagnostics=new();
     internal volatile bool Enabled=true;
     internal void SuccessfulResult(){Interlocked.Increment(ref successEpoch);ContextLost();}
     internal void ContextLost()=>Interlocked.Increment(ref epoch);
@@ -22,13 +23,25 @@ internal sealed class EscapedResultObserver
             string context=$"{owned.Window}/{owned.ClientWidth}/{owned.ClientHeight}/{owned.Dpi}";
             bool foreground=GameVisualCapture.IsForegroundGame(owned.Window)&&GameVisualCapture.ClientGeometry(owned.Window)==(owned.ClientWidth,owned.ClientHeight,owned.Dpi);
             if(seenEpoch!=generation){gate.Observe(new(context,DateTimeOffset.UtcNow,"",false,false,false));seenEpoch=generation;}
-            string title="";var layout=ResultPanelVisual.LocatePanel(owned.Bgra,owned.Width,owned.Height);bool panel=layout!=null&&CatchCloseVisual.Locate(owned.Bgra,owned.Width,owned.Height)!=null;
-            if(panel&&layout is {} found){
-                int x=Math.Max(0,(int)(found.CenterX-310*found.Scale)),y=Math.Max(0,(int)(found.CenterY-255*found.Scale));int width=Math.Min(owned.Width-x,(int)(620*found.Scale)),height=Math.Min(owned.Height-y,(int)(68*found.Scale));
-                if(width>0&&height>0){var pixels=new byte[width*height*4];for(int row=0;row<height;row++)Buffer.BlockCopy(owned.Bgra,((y+row)*owned.Width+x)*4,pixels,row*width*4,width*4);var engine=InventoryVisualReader.Engine();string text=await LiveCatchMonitor.RecognizePixels(engine,owned with{Bgra=pixels,Width=width,Height=height});title=text.Split(['\r','\n'],StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(EscapedResultGate.IsTitle)??"";}
-            }
-            var reading=new EscapedReading(context,DateTimeOffset.UtcNow,title,panel,foreground,panel,success);
+            var evidence=await ReadPanel(owned);
+            string title=evidence.Title;bool panel=evidence.Panel;
+            foreground=foreground&&GameVisualCapture.IsForegroundGame(owned.Window)&&GameVisualCapture.ClientGeometry(owned.Window)==(owned.ClientWidth,owned.ClientHeight,owned.Dpi);
+            if(Enabled&&foreground&&generation==Interlocked.Read(ref epoch)&&!cancel.IsCancellationRequested)Diagnostics.Read(DateTimeOffset.UtcNow,evidence.Candidate,title.Length>0,evidence.Explanation);
+            var reading=new EscapedReading(context,DateTimeOffset.UtcNow,title,evidence.Candidate,foreground,panel,success);
             if(Enabled&&generation==Interlocked.Read(ref epoch)&&gate.Observe(reading) is {} id&&!cancel.IsCancellationRequested&&GameVisualCapture.IsForegroundGame(owned.Window))Accepted?.Invoke(id,reading.Utc,title,context);
-        }catch{/* An uncertain result never becomes a failure. */}finally{Volatile.Write(ref busy,0);}},cancel);
+        }catch{/* An uncertain result never becomes a failure. */}finally{Volatile.Write(ref busy,0);}});
     }
+    internal static async Task<(bool Panel,bool Candidate,string Title,string Text,bool Explanation)> ReadPanel(CapturedPixels frame)
+    {
+        var bounds=EscapedPanelVisual.Locate(frame.Bgra,frame.Width,frame.Height);
+        if(bounds is not {} b)return(false,false,"","",false);
+        var pixels=new byte[b.Width*b.Height*4];
+        for(int row=0;row<b.Height;row++)Buffer.BlockCopy(frame.Bgra,((b.Y+row)*frame.Width+b.X)*4,pixels,row*b.Width*4,b.Width*4);
+        string text=await LiveCatchMonitor.RecognizePixels(InventoryVisualReader.Engine(),frame with{Bgra=pixels,Width=b.Width,Height=b.Height});
+        string title=text.Split(['\r','\n'],StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(EscapedResultGate.IsTitle)??"";
+        bool explanation=EscapedPanelVisual.IsExplanation(text);
+        return(title.Length>0&&explanation,true,title,text,explanation);
+    }
+
 }
+

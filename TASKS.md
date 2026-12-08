@@ -1,5 +1,35 @@
 # État des travaux
 
+## Consolidation ciblée — 1.0.60, 06/12/2026
+
+- [x] Numéro unique pour la nouvelle candidate, fiche visuelle 1.0.59 et détecteur conservés.
+- [x] Sept diagnostics distincts sans écritures répétitives ni sonde active.
+- [x] Vérifier les règles publiques de fishao.net ; aucun mécanisme autorisé de fermeture établi, transport natif absent.
+- [x] Compilation, 32 tests ciblés et 21 assertions WPF isolées réussis ; suite globale et étude OCR acceptées réutilisées.
+- [x] EXE autonome 1.0.60 contrôlé, ZIP extrait vérifié (51 fichiers), Setup compilé et manifeste SHA-256 fourni.
+- Livraison locale uniquement ; rapport docs/ESCAPED_CONSOLIDATION.md. Aucune installation personnelle.
+
+
+## Échecs de pêche — correctif ciblé du 06/12/2026
+
+- [x] Distinguer géométrie/OCR, enregistrement et absence de transport natif.
+- [x] Reconnaître les deux panneaux réels à taille native et après déplacement ; conserver les rejets multiscales.
+- [x] Tester déduplication, réarmement, persistance v1/v2 et Échap simulé sans action de jeu.
+- Rapport : docs/ESCAPED_RECOGNITION.md ; candidate séparée, aucune installation personnelle.
+
+
+## Livraison personnelle finale et fiche Inventaire — 06/12/2026
+
+- [x] Vérifier les paquets 1.0.58 existants et la transition isolée exacte 1.0.55 → 1.0.58.
+- [x] Fermer proprement ; archiver le profil complet, SQLite vérifiée, installation précédente et raccourci.
+- [x] Migrer vers un nouveau dossier v2, comparer toutes les lignes historiques et le stock par identité/variante ; conserver v1 intact.
+- [x] Copier les annexes nécessaires ; relier dix références d’images privées après vérification d’identité des fichiers.
+- [x] Installer 1.0.58, contrôler les huit pages en maintenance et créer une sauvegarde v2 vérifiée/protégée.
+- [x] Appliquer la maquette à la fiche Inventaire en 1.0.59 ; compilation, 19 tests ciblés, 87 assertions WPF et contrôle réel de la fiche/journal.
+- [x] Vérifier les paquets 1.0.59, installer et relancer normalement sur v2 avec le raccourci adapté ; sauvegarde finale vérifiée.
+- [x] Confirmer les données/réglages conservés et les 1 081 fichiers v1 inchangés ; aucune suppression, action de jeu ou publication.
+- Rapport privé : TestResults/personal-1.0.58/report.md. Limites globales antérieures conservées ; aucune nouvelle phase d’audit.
+
 ## Ventes / étude QTE 1.0.51 — 04/12/2026
 - [x] Audit et sauvegarde SQLite fraîche vérifiée ; sources et EXE précédents conservés.
 - [x] Confirmation locale, suffixes conservateurs, noms multilignes, passes contrastées et image du clic de fermeture.
@@ -716,4 +746,35 @@ Attention conservation : 42 copies protégées intactes ; 30 fichiers initialeme
 - [x] Accueil à poignée/huit cartes, bannière et géométrie compacte conservées.
 - [x] Détection passive/registre des échecs et porte de commande simulée uniquement.
 - [x] 60 tests ciblés intermédiaires.
-- [ ] WPF/rejeu du titre, suite complète et paquets locaux sans installation.
+- [x] 2 778 tests complets, 36 contrôles WPF du paquet et réouverture, smoke v1 ; ZIP/Setup 1.0.55 locaux sans installation. Dix captures synthétiques inspectées.
+- [ ] Rejeu final de l’image d’échec et validation réelle du contexte : fichier temporaire disparu après le premier rejeu. Forme OCR précise couverte par test ; Échap demeure simulé uniquement.
+
+
+## Phase 4 — 1.0.56
+- [x] Version dynamique, moteur commun de recommandation et inventaire compact.
+- [x] Synchronisation existante en tête, détails à la demande et sélection masquée protégée.
+- [x] Profil, diagnostics et aperçu d’export anonymisé.
+- [x] Métriques du simulateur hors ligne et reproductibilité.
+- [x] Validation finale : 2 799 tests, 87 contrôles WPF v1/v2 et rejeu OCR consignés ; paquets locaux sans installation personnelle.
+
+## Phase 5
+- [x] Bibliothèque locale, métadonnées, recherche et favoris.
+- [x] Encadrés dynamiques et liens intégrés, revue des sources.
+- [x] Validation finale : 2 809 tests, 52 contrôles WPF v1/v2, paquets locaux et preuves consignés.
+
+## Phase 6 — consolidation candidate 1.0.58
+
+- [x] Préserver les modifications préexistantes, copies ciblées des fichiers modifiés et 42 copies protégées vérifiées.
+- [x] Identifier l’installation réelle 1.0.55.0 / v1 en lecture seule ; aucune intervention personnelle.
+- [x] Corriger les recommandations au retour et le traitement local d’un catalogue Guides invalide.
+- [x] Comparatifs complets migration, restaurations v1/v2, interruptions et concurrence sur profils synthétiques.
+- [x] Suite finale 2 810 tests et 1 081 assertions WPF ; 73 assertions supplémentaires du ZIP extrait.
+- [x] Cycle installateur isolé, paquets et empreintes, audit NuGet officiel et signature documentée.
+- [x] Performances CPU/mémoire/navigation/seuil, galerie finale de 20 vues, procédure de mise à niveau et retour arrière.
+- [x] Livraison **prête avec réserves non bloquantes** ; voir docs/PHASE6_DELIVERY.md.
+- [ ] Installation/migration/restauration personnelles : volontairement non exécutées, autorisation future requise.
+- [ ] Limites connues conservées : jeu réel, OCR fenêtre entière, titre à 75 %, Échap natif des échecs, DPI physiques et longue durée. Aucun nouveau programme de développement implicite.
+
+## Consolidation supplémentaire 1.0.61 — 06/12/2026
+Délai simulé configurable et invalidation de demande consolidés ; worker libéré après annulation. Compilation réussie, 58 tests ciblés réussis, rejeu privé et contrôle WPF isolé réussis. Transport natif absent, aucune installation personnelle. Voir docs/ESCAPED_CONSOLIDATION.md et .tools/escaped161-private.
+

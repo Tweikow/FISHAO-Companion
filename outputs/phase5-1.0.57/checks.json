@@ -1,0 +1,68 @@
+{
+  "Success": true,
+  "Services": false,
+  "GameInput": false,
+  "SyntheticData": true,
+  "Results": [
+    {
+      "Profile": "v1",
+      "Checks": [
+        "Carte Guides fonctionnelle",
+        "25 articles hors connexion",
+        "Cat\u00E9gorie 0",
+        "Cat\u00E9gorie 1",
+        "Cat\u00E9gorie 2",
+        "Cat\u00E9gorie 3",
+        "Cat\u00E9gorie 6",
+        "Cat\u00E9gorie 9",
+        "Article fb-opportunities",
+        "Article fc-earn",
+        "Article zones-catalogue",
+        "Article gear-rods",
+        "Article dex-shiny",
+        "Article companion-safety",
+        "Favori ajout\u00E9",
+        "Favori persist\u00E9 apr\u00E8s recr\u00E9ation de la vue",
+        "Favori retir\u00E9",
+        "Recherche accents et casse",
+        "Recherche sans r\u00E9sultat",
+        "Navigation \u00C0 vendre",
+        "Retour conserve l\u2019article",
+        "Navigation Shiny exacte",
+        "Largeur born\u00E9e 620",
+        "Largeur born\u00E9e 900",
+        "Aucun service de jeu"
+      ]
+    },
+    {
+      "Profile": "v2",
+      "Checks": [
+        "Carte Guides fonctionnelle",
+        "25 articles hors connexion",
+        "Cat\u00E9gorie 0",
+        "Cat\u00E9gorie 1",
+        "Cat\u00E9gorie 2",
+        "Cat\u00E9gorie 3",
+        "Cat\u00E9gorie 6",
+        "Cat\u00E9gorie 9",
+        "Article fb-opportunities",
+        "Article fc-earn",
+        "Article zones-catalogue",
+        "Article gear-rods",
+        "Article dex-shiny",
+        "Article companion-safety",
+        "Favori ajout\u00E9",
+        "Favori persist\u00E9 apr\u00E8s recr\u00E9ation de la vue",
+        "Favori retir\u00E9",
+        "Recherche accents et casse",
+        "Recherche sans r\u00E9sultat",
+        "Navigation \u00C0 vendre",
+        "Retour conserve l\u2019article",
+        "Navigation Shiny exacte",
+        "Largeur born\u00E9e 620",
+        "Largeur born\u00E9e 900",
+        "Aucun service de jeu"
+      ]
+    }
+  ]
+}

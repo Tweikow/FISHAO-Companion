@@ -1,0 +1,86 @@
+{
+  "Version": "1.0.58",
+  "SyntheticOnly": true,
+  "Images": [
+    {
+      "Title": "Accueil replié",
+      "File": "01-v2-home-collapsed.png"
+    },
+    {
+      "Title": "Accueil déplié",
+      "File": "02-v2-home-expanded.png"
+    },
+    {
+      "Title": "Profil",
+      "File": "03-v2-page-0.png"
+    },
+    {
+      "Title": "Inventaire Tous",
+      "File": "04-v2-inventory-all.png"
+    },
+    {
+      "Title": "Inventaire À vendre",
+      "File": "05-v2-inventory-sales.png"
+    },
+    {
+      "Title": "Fiche détaillée",
+      "File": "06-v2-fish-details.png"
+    },
+    {
+      "Title": "Rapprochement simulé",
+      "File": "07-phase1-sync.png"
+    },
+    {
+      "Title": "Marché",
+      "File": "08-v2-market.png"
+    },
+    {
+      "Title": "Historique des prix",
+      "File": "09-v2-price-history.png"
+    },
+    {
+      "Title": "FishDex Normal",
+      "File": "10-v2-fishdex-Normal.png"
+    },
+    {
+      "Title": "FishDex Shiny",
+      "File": "11-v2-fishdex-Shiny.png"
+    },
+    {
+      "Title": "Farm",
+      "File": "12-phase3-farm-0.png"
+    },
+    {
+      "Title": "Statistiques",
+      "File": "13-phase2-overview.png"
+    },
+    {
+      "Title": "Comparaison des sessions",
+      "File": "14-phase2-comparison.png"
+    },
+    {
+      "Title": "Finances",
+      "File": "15-phase2-finance.png"
+    },
+    {
+      "Title": "Guides",
+      "File": "16-v2-page-6.png"
+    },
+    {
+      "Title": "Article détaillé",
+      "File": "17-v2-guide-article.png"
+    },
+    {
+      "Title": "Paramètres",
+      "File": "18-v2-page-7.png"
+    },
+    {
+      "Title": "Diagnostics",
+      "File": "19-v2-diagnostics.png"
+    },
+    {
+      "Title": "Sauvegardes",
+      "File": "20-v2-backups.png"
+    }
+  ]
+}

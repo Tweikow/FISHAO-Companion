@@ -15,10 +15,19 @@ public sealed class EscapedResultGate
         if(!reading.Foreground){positive=0;confirmedId=null;return null;}
         if(context!=reading.Context){context=reading.Context;positive=0;confirmedId=null;}
         bool valid=reading.Panel&&reading.NoOtherMenu&&!reading.IsCapture&&IsTitle(reading.Title);
-        if(!valid){positive=0;if(!reading.Panel&&++negative>=2)latched=false;return null;}
+        if(!valid){positive=0;confirmedId=null;if(!reading.Panel&&++negative>=2)latched=false;return null;}
         negative=0;if(reading.Utc<=previous)return null;previous=reading.Utc;if(latched)return null;if(++positive<2)return null;latched=true;var id=Guid.NewGuid().ToString("N");confirmedId=id;return id;
     }
     private string? confirmedId,sentId;
+    // Called only by isolated simulations. The caller supplies acquisition times,
+    // an independently fresh qualified reading and the existing configured delay.
+    public bool TryEscapeAfterDelay(string id,EscapedReading confirmed,EscapedReading fresh,DateTimeOffset firstSeen,DateTimeOffset now,bool enabled,bool explicitlyAuthorized,Func<string,bool> directedEmitter,TimeSpan? delay=null)
+    {
+        var wait=delay??TimeSpan.FromMilliseconds(300);
+        if(!enabled){confirmedId=null;return false;}
+        if(wait<TimeSpan.Zero||firstSeen>confirmed.Utc||now<firstSeen||now-firstSeen<wait)return false;
+        return TryEscape(id,confirmed,fresh,now,explicitlyAuthorized,directedEmitter);
+    }
     public bool TryEscape(string id,EscapedReading confirmed,EscapedReading fresh,DateTimeOffset now,bool explicitlyAuthorized,Func<string,bool> directedEmitter)
     {
         if(!explicitlyAuthorized||confirmedId!=id||context!=fresh.Context||!confirmed.Foreground||!confirmed.Panel||!confirmed.NoOtherMenu||confirmed.IsCapture||sentId==id||confirmed.Context!=fresh.Context||!fresh.Foreground||!fresh.Panel||!fresh.NoOtherMenu||fresh.IsCapture||!IsTitle(fresh.Title)||!IsTitle(confirmed.Title)||fresh.Utc<=confirmed.Utc||now<fresh.Utc||now-fresh.Utc>TimeSpan.FromMilliseconds(100))return false;

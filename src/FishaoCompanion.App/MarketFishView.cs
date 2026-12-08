@@ -129,6 +129,8 @@ internal sealed class PriceHistoryChart:Grid
         void Label(string text,double x,double y,string color="#A8B9CA"){var label=Text(text,10,color);Canvas.SetLeft(label,x);Canvas.SetTop(label,y);plot.Children.Add(label);}
         Label("FB",12,3);
         for(int i=0;i<=4;i++){double y=top+(bottom-top)*i/4;plot.Children.Add(new Line{X1=left,Y1=y,X2=right,Y2=y,Stroke=Color("#2A3A49"),StrokeThickness=1});Label((max-range*i/4).ToString(range/4<1?"N1":"N0"),8,y-7);}
+        double historicalMaximum=history.Length==0?max:history.Max(p=>(double)p.Value);
+        if(historicalMaximum>=min&&historicalMaximum<=max){double referenceY=bottom-(historicalMaximum-min)/range*(bottom-top);plot.Children.Add(new Line{X1=left,Y1=referenceY,X2=right,Y2=referenceY,Stroke=Color("#FFD873"),StrokeThickness=1,StrokeDashArray=new DoubleCollection{4,3},ToolTip="Maximum des relevés disponibles"});}
         int first=rows[0].Day.DayNumber,last=rows[^1].Day.DayNumber;Point? previous=null;DateOnly? previousDay=null;long? previousValue=null;
         foreach(var row in rows){double x=first==last?(left+right)/2:left+(right-left)*(row.Day.DayNumber-first)/(last-first),y=bottom-(row.Value-min)/range*(bottom-top);
             var point=new Point(x,y);

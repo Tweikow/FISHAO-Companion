@@ -1,6 +1,8 @@
-# Protection des données — 1.0.54
+# Protection des données — 1.0.55
 
-La version 1.0.54 conserve les profils SQLite v1 et prend en charge le journal v2 sur copie explicitement migrée. Aucun profil n’est migré automatiquement. La bannière, l’inventaire et les réglages existants sont conservés.
+La version 1.0.55 conserve les profils SQLite v1 et prend en charge le journal v2 sur copie explicitement migrée. Aucun profil n’est migré automatiquement. La bannière, l’inventaire et les réglages existants sont conservés. Le déploiement des cartes sous la bannière possède ses propres préférences, distinctes de la géométrie compacte.
+
+L’observation passive des résultats échappés réutilise les images déjà acquises. Elle ajoute des tentatives idempotentes, sans stock, découverte FishDex ou revenu ; les coûts inconnus restent inconnus. La fermeture automatique de ces échecs n’est pas raccordée aux entrées natives : sa porte de commande est testée uniquement avec un émetteur simulé.
 
 ## Sauvegardes
 

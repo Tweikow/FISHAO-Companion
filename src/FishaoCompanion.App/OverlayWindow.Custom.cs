@@ -68,7 +68,7 @@ public partial class OverlayWindow
     private double[] PageDimensions()
     {
         var area=CurrentWorkArea;var defaults=OverlayPresentation.Page(area.Width,area.Height);
-        var key=PageSizeKey();var size=key==null?new[]{defaults.Width,defaults.Height}:model.Store.Get("overlay-page-v4-"+DisplayProfile+"-"+key,new[]{defaults.Width,defaults.Height});
+        var key=PageSizeKey();var preferred=currentPage.View is ProfileView?new[]{Math.Min(800,defaults.Width),defaults.Height}:new[]{defaults.Width,defaults.Height};var size=key==null?new[]{defaults.Width,defaults.Height}:model.Store.Get("overlay-page-v4-"+DisplayProfile+"-"+key,preferred);
         return size.Length==2&&size.All(x=>double.IsFinite(x)&&x>0)?size:new[]{defaults.Width,defaults.Height};
     }
     internal UIElement DashboardContent(string id,double textScale=1,string alignment="Left",string? color=null)

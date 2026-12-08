@@ -1,8 +1,38 @@
 # Point d'entrée — FISHAO Companion
 
+## Candidate antérieure — 1.0.60, consolidation ciblée
+
+[Version, diagnostics et restrictions de fermeture](docs/ESCAPED_CONSOLIDATION.md). Fiche Inventaire visuelle conservée, reconnaissance inchangée, sept états diagnostiques distincts en mémoire. 32 tests ciblés et 21 assertions WPF isolées réussis ; aucune étude OCR ou performance répétée. Candidate locale, non installée ; installation personnelle toujours 1.0.59. Les anciennes candidates ci-dessous sont historiques.
+
+
+## Correctif ciblé des échecs — candidate 1.0.59
+
+[Diagnostic, reconnaissance et fermeture simulée](docs/ESCAPED_RECOGNITION.md). Deux variantes réelles reconnues à taille native ; limites multiscales documentées. Candidate distincte, non installée ; le transport natif reste absent. Aucun changement de QTE, capture réussie, interface ou schéma.
+
+
+## État personnel actuel — 1.0.59 / SQLite v2, 06/12/2026
+
+Installation et migration explicitement autorisées et réalisées : 1.0.55 → 1.0.58, puis correctif de fiche Inventaire 1.0.59 demandé pendant la livraison. Overlay relancé en mode normal sur un nouveau profil v2 distinct ; raccourci Bureau adapté. Ancien profil v1 et sauvegardes conservés. [Procédure et retour arrière](docs/PERSONAL_UPGRADE.md), preuves privées : TestResults/personal-1.0.58/report.md.
+
+Fiche organisée selon la maquette, sans les longs paragraphes gris/jaunes. Compilation réussie, 19 tests ciblés et 87 assertions WPF v1/v2 réussis ; huit pages contrôlées en maintenance, puis fiche et journal sur le profil personnel. Données historiques et réglages conservés, hors dix références d’images déplacées vers des copies identiques dans v2. Les preuves globales de phase 6 restent celles de 1.0.58 ; aucune nouvelle validation en jeu ni relance de la suite complète.
+
+## Phase 6 — candidate 1.0.58
+
+**Prête avec réserves non bloquantes, sans installation personnelle.** [Rapport final et empreintes](docs/PHASE6_DELIVERY.md). 2 810 tests, 1 081 assertions WPF + 73 sur ZIP extrait ; cycle installateur isolé complet réussi.
+
+[Consolidation et validation finale](docs/PHASE6.md), [compatibilité v1/v2](docs/COMPATIBILITY_V1_V2.md), [mise à niveau personnelle et retour arrière](docs/PERSONAL_UPGRADE.md). État avant l’autorisation ultérieure : installation 1.0.55.0 / v1 laissée intacte pendant la phase 6. Résultats définitifs dans TEST_REPORT.md et TestResults/phase6/delivery.json ; galerie synthétique outputs/phase6-1.0.58/index.html. Aucune intervention personnelle ou action de jeu pendant cette phase.
+
+## Phase 5 — 1.0.57
+
+[Guides locaux](docs/PHASE5.md) : 25 articles, dix catégories, recherche, favoris et encadrés réutilisant Workspace. [Sources](docs/GUIDE_SOURCES.md), [galerie synthétique](outputs/phase5-1.0.57/index.html). 2 809 tests et 52 contrôles WPF du paquet réussis. Travail isolé sans installation personnelle.
+
+## Phase 4 — 1.0.56
+
+[Inventaire compact, Profil et diagnostics](docs/PHASE4.md). Version dynamique, ventes conseillées communes, synchronisation existante et détails à la demande. 2 799 tests complets et 87 contrôles WPF du paquet réussis sur profils synthétiques v1/v2 ; OCR positif à 100/150/200 %, négatif à 75 %. Aucune installation personnelle. Preuves finales dans TEST_REPORT.md ; [galerie synthétique](outputs/phase4-1.0.56/index.html).
+
 ## Phase 3 — 1.0.55
 
-[Farm intelligent, accueil dépliable et échecs](docs/PHASE3.md). Six objectifs Farm, collections Normal/Shiny distinctes, huit cartes sous la bannière et observation passive des résultats échappés. Fermeture d’échec simulée uniquement ; profil personnel exclu. État des vérifications dans TEST_REPORT.md.
+[Farm intelligent, accueil dépliable et échecs](docs/PHASE3.md). Six objectifs Farm, collections Normal/Shiny distinctes, huit cartes sous la bannière et observation passive des résultats échappés. 2 778 tests complets, 36 contrôles WPF du paquet, réouverture et smoke réussis ; ZIP/Setup locaux préparés sans installation. [Galerie synthétique](outputs/phase3-1.0.55/index.html). Fermeture d’échec simulée uniquement ; rejeu final de l’image indisponible après disparition du fichier temporaire. Détails et limites dans TEST_REPORT.md.
 
 ## Phase 2 — 1.0.54, 05/12/2026
 
@@ -604,3 +634,8 @@ Voir [docs/EVOLUTION_PROGRAMME.md](docs/EVOLUTION_PROGRAMME.md). Bannière de p�
 Voir [rapport de consolidation](docs/PHASE0BIS_CONSOLIDATION.md). Sources 1.0.52, schéma v1 conservé, installation personnelle inchangée. Sauvegarde/restauration renforcées, garde avant écriture, maintenance sans écrasement des paramètres restaurés. 2 689 tests complets réussis ; 44 contrôles DDL/prototype, trois arrêts abrupts récupérés, 13 contrôles WPF de consolidation et diagnostics du paquet réussis. Audit NuGet réseau finalement abouti sans vulnérabilité connue signalée ; NU1900 restreint documenté. CPU au repos non amélioré de façon démontrée ; navigation totale améliorée, sous-temps et limites conservés dans le rapport. Aucun jeu, migration/restauration personnelle, suppression de sauvegarde, installation, commit, push ni publication distante.
 
 Attention conservation : 42 copies protégées intactes ; 30 fichiers initialement relevés absents du dossier actif au contrôle final, sans suppression par cette tâche. Cause externe non établie, aucune restauration personnelle. Voir rapport et TestResults/phase0bis/source-backup-drift.json. Paquets 1.0.52 locaux prêts, non installés.
+
+## Consolidation supplémentaire 1.0.61 — 06/12/2026
+Délai simulé configurable et invalidation de demande consolidés ; worker libéré après annulation. Compilation réussie, 58 tests ciblés réussis, rejeu privé et contrôle WPF isolé réussis. Transport natif absent, aucune installation personnelle. Voir docs/ESCAPED_CONSOLIDATION.md et .tools/escaped161-private.
+
+

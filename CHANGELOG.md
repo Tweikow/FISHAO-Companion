@@ -1,5 +1,37 @@
 # Journal
 
+## 1.0.60 — Consolidation ciblée des échecs (06/12/2026)
+- Conserve la fiche visuelle 1.0.59 et la reconnaissance des deux variantes d’échec.
+- Diagnostics distincts : panneau, titre, explication, enregistrement/doublon, demande simulée et fermeture native indisponible. État borné en mémoire, sans sondage ni journal répétitif.
+- Candidate locale seulement ; aucun transport natif ajouté. Règles publiques et limites dans docs/ESCAPED_CONSOLIDATION.md.
+
+
+## 1.0.59 — Candidate de reconnaissance des échecs (06/12/2026)
+- Localisation dédiée des panneaux compacts et OCR exigeant titre complet et explication connue.
+- Rejeux des deux variantes utilisateur, enregistrement isolé et fermeture simulée séparés. Aucun transport natif ni changement du contrôleur QTE.
+- Candidate préparée séparément de la livraison visuelle 1.0.59 existante ; voir docs/ESCAPED_RECOGNITION.md.
+
+
+## 1.0.59 — Fiche d’inventaire allégée (05/12/2026)
+- Fiche détaillée organisée selon la maquette : identité, prix, minimum/moyenne/maximum, écart, valeur du stock et historique graphique.
+- Paragraphes techniques et répétitions gris/jaunes retirés ; montants et recommandations issus des mêmes données et calculs existants. Aucun changement de stock ou de schéma.
+- Correctif visuel ciblé, distinct du paquet 1.0.58 validé ; preuves et mise à jour personnelle dans TEST_REPORT.md.
+
+## 1.0.58 — Consolidation finale (05/12/2026)
+- Recommandations de vente recalculées au retour dans l'inventaire et à péremption, seuil et curseur communs conservés.
+- Catalogue Guides absent/invalide signalé dans la page sans interrompre l'overlay ni effacer les favoris.
+- Validation transversale v1/v2, migrations et restaurations sur profils isolés, cycle installateur à identité unique et ZIP autonome. Aucun schéma supplémentaire, changement QTE ou déploiement personnel.
+- Procédure de mise à niveau et retour arrière préparée ; résultats et réserves dans docs/PHASE6.md et TEST_REPORT.md.
+
+## 1.0.57 — Guides (05/12/2026)
+- Dix catégories et 25 articles locaux sourcés ; recherche, favoris et lecture intégrée.
+- Données dynamiques communes, catalogues existants et navigation contextuelle ; aucun nouveau moteur, schéma ou service permanent. Préparation locale sans installation personnelle.
+
+## 1.0.56 — phase 4, préparation locale (05/12/2026)
+- Inventaire compact virtualisé, quatre onglets, seuil de vente 80–100 %, cartes globales et détails historiques à la demande ; synchronisation en haut à droite conservée.
+- Profil intégré, FishDex séparé Normal/Shiny, diagnostics datés et export local anonymisé avec aperçu. Version automatique dans l’en-tête.
+- Simulateur hors ligne : métriques temporelles et reproductibilité ; contrôleur QTE inchangé. Aucun jeu ni installation personnelle. Rapport : docs/PHASE4.md.
+
 ## 1.0.52 — protection et consolidation, préparation locale (05/12/2026)
 - Sauvegardes SQLite vérifiées avant publication : fichier temporaire unique, intégrité, FK, schéma/JSON et empreinte ; nettoyage automatique suspendu.
 - Restauration coordonnée en maintenance, sauvegarde de sécurité, remplacement contrôlé, blocage après interruption et récupération explicite ; bases incompatibles refusées avant écriture.
@@ -340,3 +372,7 @@ Onglet interne Statistiques avec sept sections et filtres, historique/comparaiso
 
 ## 1.0.55 — Farm, accueil et échecs
 Six objectifs Farm avec comparaisons personnelles, complétion Normal/Shiny distincte et probabilités manquantes explicites. Nouvelle navigation par huit cartes sous la bannière personnalisée, poignée centrale et états persistés séparément. Échecs THE FISH ESCAPED observés passivement et enregistrés sans stock/revenu ; fermeture ciblée validée en simulation uniquement, non déployée sur le jeu. Aucun profil personnel migré ou installé.
+
+## 1.0.61 — 06/12/2026
+- Consolidation ciblée des échecs : délai configurable en simulation, invalidation immédiate d'une demande incertaine, libération du worker même après annulation précoce. Transport natif absent ; pas d'installation personnelle.
+

@@ -41,7 +41,7 @@ public partial class OverlayWindow
         }finally{fittingDisplay=false;}
     }
     private double[] CurrentBounds()=>NavigationBounds(new[]{(double)GetAnimationBaseValue(WidthProperty),(double)GetAnimationBaseValue(HeightProperty),Left,Top});
-    private string? PageSizeKey()=>ReferenceEquals(currentPage.View,SettingsContent)?"settings":currentPage.View switch {InventoryView=>"inventory",MarketView or MarketFishView=>"market",FarmView=>"farm",FishDexView=>"fishdex",_=>null};
+    private string? PageSizeKey()=>ReferenceEquals(currentPage.View,SettingsContent)?"settings":currentPage.View switch {ProfileView=>"profile",DiagnosticsView=>"diagnostics",InventoryView=>"inventory",MarketView or MarketFishView=>"market",FarmView=>"farm",FishDexView=>"fishdex",_=>null};
     private void PersistViewGeometry()
     {
         if(!ready)return;
@@ -77,7 +77,7 @@ public partial class OverlayWindow
         var size=PageDimensions();
         SetDisplayBounds(size[0],size[1],Left,Top,work,true);
         ApplyNavigationLayout();
-        PanelTitle.Text=page.Title;
+        PanelTitle.Text=page.Title;PanelTitle.Visibility=page.View is InventoryView?Visibility.Collapsed:Visibility.Visible;
         PageHost.Content=page.Scroll?new ScrollViewer{Content=page.View,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled}:page.View;AnimatePage();
     }
     private void UpdateActionBar()

@@ -35,6 +35,8 @@ public partial class OverlayWindow
         Check("Historique de captures préservé",model.Catches.Length==3);
         Check("Double enregistrement refusé",!model.Store.RecordObservedSale(observation));
         IEnumerable<DependencyObject> Descendants(DependencyObject node){for(int i=0;i<VisualTreeHelper.GetChildrenCount(node);i++){var child=VisualTreeHelper.GetChild(node,i);yield return child;foreach(var nested in Descendants(child))yield return nested;}}
+        Descendants(view).OfType<System.Windows.Controls.Expander>().Single(x=>x.Header?.ToString()=="Gestion du stock et historique").IsExpanded=true;
+        await Dispatcher.InvokeAsync(()=>{},System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Check("Correction de vente disponible",Descendants(view).OfType<System.Windows.Controls.Button>().Any(b=>b.Content?.ToString()=="Corriger la dernière vente détectée"));
         UpdateLayout();var render=new RenderTargetBitmap((int)ActualWidth,(int)ActualHeight,96,96,PixelFormats.Pbgra32);render.Render(this);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(render));using(var stream=File.Create(screenshot))png.Save(stream);
         foreach(bool accept in new[]{false,true}){

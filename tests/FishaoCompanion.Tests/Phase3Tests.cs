@@ -18,7 +18,7 @@ public sealed class Phase3Tests:IDisposable
     [Fact]public void MissingPricesPreventMonetaryRankButNotCollection(){var p=Plan("a",.2,1,0);p=p with{Zone=p.Zone with{Complete=false,Fish=[p.Zone.Fish[0] with{Price=null}]}};Assert.Null(FarmObjectives.Rank([p],FarmObjective.NetPerThousand,Dex(F("a")),Empty()).Single().Score);Assert.NotNull(FarmObjectives.Rank([p],FarmObjective.NormalDex,Dex(F("a")),Empty()).Single().Score);}
     [Theory][InlineData("THE FISH ESCAPED!")][InlineData("THE FISH ESCAPEDI")][InlineData("The fish escaped.")][InlineData("THE\nFISH ESCAPED !!")]
     public void FullTitleIsRequired(string title)=>Assert.True(EscapedResultGate.IsTitle(title));
-    [Theory][InlineData("FISH")][InlineData("YOU CAUGHT A FISH")][InlineData("GUIDE THE FISH ESCAPED")][InlineData("THE FISH ESCAPES!")]
+    [Theory][InlineData("FISH")][InlineData("YOU CAUGHT A FISH")][InlineData("GUIDE THE FISH ESCAPED")][InlineData("THE FISH ESCAPES!")][InlineData("THE FISH ESCAPO!")]
     public void NegativeTitlesNeverQualify(string title)=>Assert.False(EscapedResultGate.IsTitle(title));
     private static EscapedReading Reading(DateTimeOffset t,string context="game/1000/700/96",bool panel=true,bool active=true)=>new(context,t,"THE FISH ESCAPED!",panel,active,true);
     [Fact]public void PersistentWindowProducesOneEventEvenAcrossUncertainReads(){var gate=new EscapedResultGate();Assert.Null(gate.Observe(Reading(Now)));Assert.NotNull(gate.Observe(Reading(Now.AddMilliseconds(10))));for(int i=1;i<10;i++)Assert.Null(gate.Observe(Reading(Now.AddSeconds(i))));Assert.Null(gate.Observe(Reading(Now.AddSeconds(10)) with{Title="uncertain"}));Assert.Null(gate.Observe(Reading(Now.AddSeconds(11))));}

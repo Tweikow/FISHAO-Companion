@@ -58,3 +58,6 @@ Le classement par défaut exclut les tournois (accès temporaire/coût d’entr�
 
 ## Coûts Farm vérifiés le 02/12/2026 — 1.0.30
 Sources primaires : https://www.fishao.net/wiki/guides/trips-and-characters (Palm 50 FC/30 jours, radeau 1 FC/10 min, bateau 5 FC/15 min, Trout Farm 3 FC/60 min, pyramide première visite gratuite puis 5 FC/5 min) ; https://www.fishao.net/wiki/guides/fishing-basics (packs énergie 5/35 FB, 15/100, 30/185, 60/340, 100/525 ; moyenne canne/ligne comme difficulté, pas comme interdiction). Constantes dans FarmCosts, prix/cannes/appâts et probabilités dans farm-plans.json. Pas de fréquence de réussite ou de lancers/minute inventée ; hypothèses déclarées par le joueur. Les prix de vente continuent de venir du marché public observé.
+
+## Guides — revue du 05/12/2026
+Les pages publiques de guides et missions ont été consultées pour les synthèses originales de assets/guides.json. Références et divergences : docs/GUIDE_SOURCES.md. Les anciennes dates de collecte des catalogues et prix ne sont pas renouvelées.

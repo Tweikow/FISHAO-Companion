@@ -1,5 +1,49 @@
 # Rapport de tests
 
+## Consolidation ciblée — 1.0.60, 06/12/2026
+
+- Compilation réussie, zéro erreur. NU1900 (audit réseau indisponible dans ce chemin) et avertissement xUnit existant conservés ; aucun nouvel audit revendiqué.
+- **32 tests ciblés réussis, zéro échec/ignoré** : Phase3Tests et EscapedPanelTests (`TestResults/escaped160-targeted.trx`). La suite complète 2 818 acceptée n’est pas répétée : aucun changement de logique métier Core/Infrastructure ou de reconnaissance.
+- **21 assertions WPF isolées réussies**, services et entrées de jeu désactivés : version 1.0.60, fiche structurée conservée, paragraphes retirés absents, graphique unique, défilement compact ; états de reconnaissance indépendants, retour Store réel positif puis doublon, aucune écriture SQLite après 100 actualisations mémoire, une demande simulée et transport natif indisponible. Deux vues synthétiques inspectées, aucune galerie globale.
+- Empreintes des sources sauvegardées : InventoryView.Modern, EscapedPanelVisual, LiveCatchMonitor et dix fichiers QTE inchangés (13 fichiers). Aucun nouveau rejeu multiscale ni banc de performance. Les échecs OCR 75/150 % de la variante compétences restent documentés.
+- Rapport : docs/ESCAPED_CONSOLIDATION.md ; preuves privées `.tools/escaped160-private/`. Aucune installation personnelle, modification de profil ou action de jeu.
+
+
+Validation des paquets : EXE autonome publié v1.0.60, mêmes 21 assertions WPF réussies ; ZIP extrait de 51 fichiers autorisés, toutes empreintes conformes et aucun profil privé ; Setup construit, non exécuté. Versions PE EXE/Setup 1.0.60.0 vérifiées (espaces de présentation Inno normalisés). Manifeste SHA-256 : `dist/escaped-consolidation-1.0.60/SHA256.json`. Installation personnelle 1.0.59 et son empreinte inchangées.
+
+## Échecs de pêche — candidate 1.0.59, 06/12/2026
+
+- Diagnostic et limites : [docs/ESCAPED_RECOGNITION.md](docs/ESCAPED_RECOGNITION.md). Ancien test de croix négatif sur les deux images natives ; transport natif absent indépendamment de la reconnaissance.
+- Compilation finale réussie (0 erreur, NU1900 et avertissement xUnit existant conservés). 31 tests ciblés initiaux réussis ; après ajout du négatif géométrique et ajustement final, **2 818 tests complets réussis, 0 échec/ignoré** (`TestResults/escaped159-full-final.trx`). Suite complète demandée car un composant Core a été ajouté.
+- Rejeu final via le même lecteur que la production : deux images natives positives, titre et explication ; déplacement dans un canevas plus grand positif, titre recadré seul rejeté. Six des huit rejeux à 75/100/150/200 % positifs ; variante compétences rejetée à 75/150 %. Rejets conservés, aucune généralisation DPI.
+- Sur ces lectures réelles natives : porte à deux lectures, déduplication persistante et Store v1/v2 idempotent validés sur profils isolés. Pas de captures/ventes/FishDex ajoutés ; tests existants de revenus nuls et inconnus conservés.
+- Une seule demande Échap au délégué simulé ; aucun transport natif, aucun appui dans le jeu, aucune disparition réelle démontrée. Réarmement après deux absences, fraîcheur/contexte/focus et refus des panneaux concurrents couverts par les tests.
+- Pas de benchmark général ni nouvelle mesure de latence des captures : worker opportuniste borné conservé, branche positive des captures et contrôleur QTE inchangés. Aucun profil personnel ouvert en écriture, aucune installation personnelle ou migration de schéma.
+- Candidate préparée dans un dossier distinct pour préserver les paquets 1.0.59 visuels déjà livrés ; preuves privées `.tools/escaped159-private/`.
+
+
+## Livraison personnelle finale — 06/12/2026
+
+**État final : 1.0.59.0 installée, profil SQLite v2 distinct actif, overlay laissé en fonctionnement normal.** Livraison 1.0.58 explicitement autorisée, suivie du correctif de fiche Inventaire demandé avec maquette. Rapport détaillé privé : TestResults/personal-1.0.58/report.md.
+
+### Installation et migration personnelles
+
+- SHA-256 du Setup, ZIP et EXE 1.0.58 conformes aux preuves de phase 6 ; paquets conservés intacts. Cycle isolé exact 1.0.55 → 1.0.58 réussi, sans migration silencieuse, données/réglages préservés (transition/results.json).
+- Après fermeture normale : profil complet 1 081 fichiers, ancienne installation 44 fichiers et raccourci archivés avec empreintes ; sauvegarde SQLite fraîche vérifiée par Store. Profil original v1 conservé.
+- Migration explicite depuis cette sauvegarde vers un nouveau dossier : 14 → 26 tables, historique [1,2], intégrité/FK réussies. Comparaison exacte des lignes historiques, captures, ventes, stock et FishDex conservés (quantités détaillées dans le rapport privé). Un seul OpeningBalance reprend exactement le stock par FishId/Variant ; aucun revenu, capture ou durée créé.
+- 708 fichiers annexes copiés et vérifiés ; seules dix références d’images de cinq ventes en revue sont relocalisées vers des fichiers identiques du profil v2. Autres paramètres, calibrations et géométries conservés. Les 366 anciens fichiers temporaires restent préservés sans être interprétés comme des prises.
+- Huit pages contrôlées en maintenance sans synchronisation ni mutation métier. Journal personnel : stock initial / Import v1 et montant inconnu affichés. Sauvegarde manuelle v2 et sauvegarde finale 1.0.59 protégées, vérifiées avec Store et manifeste/empreinte. Nettoyage toujours désactivé ; anciennes sauvegardes et 42 copies protégées conservées.
+- Après contrôles : 1 081 fichiers originaux v1 inchangés, lignes métier v2 et paramètres hérités identiques hors relocalisations documentées. Raccourci Bureau avec `--data-dir` v2 ; registre/EXE 1.0.59.0, une instance normale (sans `--maintenance`). Bannière, dernier poisson et stock valorisé observés après relance. Le passage au 06/12 explique Aujourd’hui à zéro ; l’historique n’est pas effacé.
+
+### Fiche Inventaire selon la maquette — 1.0.59
+
+- Paragraphes techniques et répétitions gris/jaunes supprimés ; identité, prix, minimum/moyenne/maximum, écart, stock et graphique structurés. Calculs et données inchangés, zone de détails bornée avec défilement interne.
+- `scripts/build.ps1` réussi ; `scripts/test.ps1 -Filter FullyQualifiedName~SaleRecommendationsTests` : **19 réussites, 0 échec/ignoré**. Contrôle `--phase4-checks` sur l’EXE final : **87 assertions WPF** v1/v2 synthétiques réussies, services réels désactivés. Fiche réelle Betta Brownorum vérifiée : 4 × 6 FB = 24 FB, min 4 / moyenne arrondie 5 / max 6, graphique accessible.
+- ZIP 1.0.59 extrait : 49 fichiers autorisés, toutes empreintes conformes, aucun profil privé ; Setup construit et installé. EXE installé identique au candidat contrôlé. Archive de l’installation 1.0.58 et copie v2 avant correctif conservées.
+- Limites : aucun nouveau test en jeu ni taux de fiabilité OCR/QTE mesuré ; suite complète 2 810 et audits globaux non répétés. NU1900 (source d’audit réseau inaccessible pendant la compilation ciblée) et avertissement xUnit2031 conservés. L’audit officiel de phase 6 reste une preuve datée du 05/12, pas un nouvel audit 1.0.59. Binaires non signés, aucune protection Windows modifiée.
+
+Les sections suivantes conservent les validations historiques.
+
 ## Interface unifiée — dernier état vérifié
 
 - Thème de scrollbar ajouté à toutes les vues : template WPF commun vertical/horizontal, PART_Track et commandes de pagination préservés. Compilation sans erreur/avertissement et 20 scénarios d'intégration réussis après ajout du thème. L'inspection visuelle spécifique du survol/glissement n'a pas été effectuée après l'interruption Échap.
@@ -1342,3 +1386,111 @@ Limites : journal et rapprochement transactionnel activés sur copies v2 uniquem
 - EXE autonome SHA-256 `8d8f3165e4294d5814d42dabb087d0c2f336fec11fe48e9efe689d37f48540fc`. Détail : `phase2-delivery.json`. Galerie : `outputs/phase2-1.0.54/index.html`.
 
 Limites : bénéfice réalisé par lot indisponible sans coût de revient attribué ; dépenses non observées non inventées ; transactions sans attribution démontrée exclues des filtres concernés avec signalement ; temps déclaré/estimé distinct du temps observé. Les écritures transactionnelles restent sur copies v2 isolées ; lecture v1 et anciens chemins conservés. NU1900 dans la restauration réseau restreinte : métadonnées NuGet indisponibles sur ce chemin, pas de nouvel audit réseau revendiqué. Aucun profil personnel migré/restauré/installé, aucune sauvegarde privée existante supprimée, aucun jeu, commit, push ou publication distante effectué.
+
+## Phase 3 — 1.0.55, livraison locale du 05/12/2026
+
+Fonctionnalités : six objectifs Farm et complétion Normal/Shiny distincte, comparaison avec Core.Statistics ; poignée et huit cartes sous la bannière personnalisée ; observation passive des échecs sur images déjà acquises, enregistrement idempotent sans stock, découverte ou revenu. Aucun émetteur natif Échap pour les échecs. Décisions et limites : docs/PHASE3.md.
+
+### Compilation et tests
+
+- `scripts/build.ps1` : réussite, 0 erreur, 7 avertissements NU1900 ; `TestResults/phase3-build.log`.
+- Tests ciblés intermédiaires : **60 réussis**, `phase3-targeted.trx`.
+- Suite complète après les corrections métier finales : **2 778 exécutés, 2 778 réussis, 0 échec, 0 ignoré** ; `phase3-full.trx`. Ajouts : classements distincts, données inconnues, Normal/Shiny, cadence justifiée, titre strict et négatifs, déduplication, contexte, transport simulé et enregistrement v1/v2 sans stock/revenu. Les derniers gardes App (désactivation avant callback et géométrie après OCR) ont ensuite été compilés dans le paquet.
+- `scripts/publish.ps1 -OutputDirectory .tools/phase3-release-1.0.55` : réussite. NU1900 signale les métadonnées d’audit NuGet inaccessibles ; aucun nouvel audit de vulnérabilités réussi n’est revendiqué.
+
+### Interface du paquet et compatibilité
+
+- EXE autonome 1.0.55.0 : **36 contrôles WPF réussis** sur profil synthétique v2 isolé, plus réouverture avec une nouvelle connexion et état déplié restauré. Bannière/portrait immobiles au déploiement, largeur/position conservées, huit cartes et retours internes, pas de Reload du Workspace, largeurs 620/900 DIP, navigation défilante en bord inférieur, six objectifs Farm et navigation Shiny exacte. `TestResults/phase3-package/checks.json`.
+- Rendus WPF 96/144 DPI, dix captures synthétiques inspectées ; pas de validation sur tous les moniteurs physiques. Galerie : `outputs/phase3-1.0.55/index.html`. Services de jeu et réseau désactivés dans ces contrôles ; aucun appui envoyé.
+- Smoke du même EXE sur profil temporaire v1 : catalogue, persistance, sauvegarde et restauration réussis. `phase3-package/smoke.json`. Tests métier supplémentaires sur v1/v2 ; aucune migration ou restauration personnelle.
+
+### Reconnaissance des échecs : preuve et réserve
+
+Le premier rejeu de l’image fournie a retourné `THE FISH ESCAPO!` puis `THE FISH ESCAPEDI`, initialement rejetés (`phase3-ui/checks.json`). La forme complète ESCAPEDI, point d’exclamation lu I dans cette passe OCR, est désormais admise exactement et couverte par test ; ESCAPO reste rejeté. Le second rejeu a rencontré FileNotFound : le fichier temporaire n’était plus présent, et la pièce jointe persistante ne contient que le texte (`phase3-ui/checks-final.json`). Le diagnostic final du paquet omet donc l’image et retourne une liste FailureImageReplay vide. **Aucune réussite finale multiscale d’image n’est annoncée.**
+
+L’image est un titre recadré ; contexte complet, présence/absence de menus concurrents et détection réelle ne sont pas validés en jeu. La fermeture ciblée par Échap passe uniquement les tests avec émetteur simulé et reste non raccordée aux entrées natives. Aucun nouveau taux réel, gain CPU/capture ou fiabilité universelle annoncé.
+
+### Paquets et conservation
+
+- ZIP : **43 entrées**, liste limitée à EXE/assets/docs/licenses, aucune base, FCP, PDB ou cache/profil privé ; empreinte de l’EXE dans le ZIP identique au binaire testé.
+- ZIP `dist/FishaoCompanion-1.0.55-Windows-x64.zip`, SHA-256 `F9C4F8BFFCA4C9C07742E4140064CCEA08FD965A9B19544B34AB7B217FF0EDCF`.
+- Setup `dist/FishaoCompanion-Setup-1.0.55-Windows-x64.exe`, SHA-256 `76815A31179953A784F9BE0F5F6EA576C6ED528CF902EB3EAED72E5C28C74C3A` ; compilation Inno Setup réussie, **installateur non exécuté**.
+- EXE testé SHA-256 `DB423DA5D52276732521AB9FC4735645FDF514BA3C7B7DE6D875F2455339BD98`. Détail automatisé : `TestResults/phase3-delivery.json`.
+
+Profil et Guides demeurent des destinations futures explicites. Rentabilité horaire indisponible sans cadence justifiée ; probabilités Shiny inconnues non remplacées par celles du Normal. Installation personnelle, données, calibrations et sauvegardes conservées ; contrôleur QTE inchangé. Aucun jeu, commit, push ou publication distante effectué.
+
+
+## Phase 4 — 1.0.56 — 05/12/2026
+
+
+### Résultats définitifs du paquet autonome
+
+- Compilation Release et publication autonome réussies ; **2 799 tests complets réussis**, aucun échec (phase4-full.trx). Le premier lot ciblé comptait 53 réussites ; la suite finale inclut 19 tests de recommandation et 37 tests InventorySync/Journal.
+- **87 contrôles WPF réussis** : 40 sur v1, 47 sur v2. Quatre onglets et Synchroniser visible, seuils 80/90/95/100, sélection masquée, graphique à la demande, navigation Market/FishDex/À vendre, actualisation stock/annulation, intégrité SQLite explicite, export par liste blanche et sauvegardes. Rapprochements complets/partiels et leurs compensations validés sur copie v2. Aucun scanner ni clic de jeu réel exécuté.
+- Banc de 408 variantes synthétiques : 21 sauts de défilement, moyenne 41,94 ms et maximum 55,32 ms sur cet hôte ; lignes réalisées bornées, aucun graphique par ligne invisible. Ce banc ne mesure ni latence utilisateur complète ni performance universelle. Prix absents conservés comme inconnus.
+- Rendus WPF inspectés à 620/900 DIP et 96/144 DPI (144 : rendu hors écran, pas un changement de DPI physique). Galerie : outputs/phase4-1.0.56/index.html. Miniatures via le composant/cache existant ; profils isolés sans réseau, donc pictogrammes de repli dans les démonstrations.
+- Rejeu du titre original : reconnu à 100 %, 150 % et 200 % ; échec conservé à 75 % (texte illisible). Formes THE FISH ESCAPED! et THE FISH ESCAPEDI admises ; THE FISH ESCAPO! rejetée par le test négatif. **Titre recadré uniquement**, aucune preuve de fenêtre entière ni fermeture native.
+- Smoke du paquet : persistance et sauvegarde/restauration réussies sur profil temporaire synthétique uniquement. Aucun profil personnel restauré.
+- Simulateur : 5 600 essais hors ligne réutilisant le banc existant, reproductibilité vérifiée, durée/commandes/commandes par seconde/redondances rapportées. Les tests de sécurité existants restent dans la suite complète ; aucun transport natif ajouté.
+- Audit NuGet ciblé tenté une fois : restauration/service indisponible, NU1900 ; **aucune conclusion d’absence de vulnérabilité**. Avertissements xUnit2031 préexistants et message VSTEST_ARTIFACTS_DIRECTORY conservés dans les logs.
+
+Les données, réglages, calibrations, géométries, installation personnelle et 42 copies protégées antérieures n’ont pas été modifiés par cette intervention. Les corrections préexistantes de phase 3 ont été conservées. Aucun commit/push/publication distante.
+
+Preuves : TestResults/phase4-full.trx, phase4-build.log, phase4-publish.log, phase4-smoke.json, phase4-nuget-audit.json, phase4-qte-simulation.json ; outputs/phase4-1.0.56/checks-package.json. Empreintes finales dans TestResults/phase4-delivery.json.
+
+### Paquets et empreintes définitifs
+
+- `FishaoCompanion.exe` : 172530238 octets ; SHA-256 `8621af08ee6a98d298452b38bbf89c8cd189c019f2bbc5234331d729520ab2f8`.
+- `FishaoCompanion-1.0.56-Windows-x64.zip` : 70633729 octets ; SHA-256 `77af3b1a3232b02ef54437828447673100548a15065b0d00a719c670b55676ec`.
+- `FishaoCompanion-Setup-1.0.56-Windows-x64.exe` : 50549621 octets ; SHA-256 `1ff23bb4a71ce001b3464bb50d5e0f996d0e79c8b76657fae4912a000047457d`.
+
+ZIP : 44 entrées, aucune donnée privée détectée, exécutable identique à celui des 87 contrôles WPF. Installateur compilé ; cycle installation/désinstallation non exécuté. Aucune installation personnelle.
+
+
+# Phase 5 — 1.0.57
+
+## Validation finale — 05/12/2026
+
+- Compilation Release et publication autonome réussies ; 10 tests ciblés puis **2 809 tests complets réussis** (phase5-full.trx).
+- **52 contrôles WPF du paquet réussis**, 26 par profil v1/v2 : carte d’accueil, six catégories, six articles, favoris ajout/retrait et réouverture SQLite, recherche/accents/sans résultat, navigation À vendre et Shiny, retour et largeurs bornées. Les captures couvrent les autres parcours visuels demandés avec rendus 96/144 DPI hors écran ; aucun changement physique de DPI validé.
+- 25 articles réellement rédigés, dix catégories ; catalogue inclus dans assets/guides.json, lecture locale sans téléchargement. Les contrôles de structure ne prouvent pas l’exactitude des faits : revue documentaire distincte dans GUIDE_SOURCES.md.
+- Encadrés stock/recommandations, niveau ancien ou inconnu, FishDex, statistiques et catalogues existants. Farm reste calculé à la demande dans sa page, sans nouveau moteur. Réouverture de la base testée pour les favoris ; aucun redémarrage Windows requis ni validé.
+- Limites conservées : aucune validation réelle de disponibilité des quêtes, possession du matériel ou achats FC ; récompense arbre contradictoire affichée, calendrier événementiel non vérifié. Réserves de phase 4 maintenues sans nouvelle étude. NU1900 et avertissements xUnit préexistants dans les logs, aucune conclusion de sécurité nouvelle.
+- Aucun profil personnel ni copie protégée modifié, aucune installation/migration/restauration personnelle ou action de jeu. Aucun cycle d’installation/désinstallation effectué.
+
+Paquets : dist/FishaoCompanion-1.0.57-Windows-x64.zip et dist/FishaoCompanion-Setup-1.0.57-Windows-x64.exe. Empreintes et contrôle du contenu dans TestResults/phase5-delivery.json.
+
+### Empreintes finales 1.0.57
+
+- `FishaoCompanion.exe` : SHA-256 `ea43b06260583ff891b8d40ed8b91303dd5d45370abf6f6a40b3bf7a3179f6dd`.
+- `FishaoCompanion-1.0.57-Windows-x64.zip` : SHA-256 `d22cf107d98e6c0f07908d17722faab3493edd1f54cc766765c9de1d1d753830`.
+- `FishaoCompanion-Setup-1.0.57-Windows-x64.exe` : SHA-256 `4c5ad8885e8ff961db82d767dade143d5eea11e39beedba9fa565021f8eab27a`.
+
+ZIP : 47 entrées, référentiel exact inclus, aucune base/capture/cache privé ; EXE identique au paquet WPF testé. Installateur compilé sans cycle d’installation.
+
+## Phase 6 — 1.0.58, livraison candidate du 05/12/2026
+
+**Prêt avec réserves non bloquantes, pour installation personnelle après autorisation.** Rapport structuré : [docs/PHASE6_DELIVERY.md](docs/PHASE6_DELIVERY.md), preuves consolidées TestResults/phase6/delivery.json.
+
+- Release et autonome x64 réussis ; **2 810 tests découverts/exécutés/réussis, 0 échec/ignoré**, VSTest 16 s, phase6-full-final.trx. 88 tests ciblés initiaux puis un nouveau cas de concurrence pendant migration. Nouvel audit NuGet officiel direct/transitif réussi : aucune vulnérabilité connue signalée le 05/12/2026. NU1900 restreint et avertissements xUnit préexistants conservés, aucune mise à niveau de dépendances.
+- **1 081 assertions WPF** du paquet final, dont 729 Marché (boucles par ligne), et **73 assertions supplémentaires du ZIP extrait**. v1/v2 ; huit pages, journal, rapprochements, ventes, FishDex, six objectifs Farm, sessions/finances, Guides et sauvegardes. 20 vues de galerie, variantes 96/120/144/192 DPI hors écran ; aucune validation physique multi-DPI ou de jeu.
+- Deux corrections produit : recommandations et curseur commun actualisés au retour de l’inventaire et à péremption, Guides absents/invalides traités localement sans perte de favoris. Quatre diagnostics historiques adaptés aux sections repliées et aux huit cartes, assertions métier conservées. Rejeu du titre OCR inchangé : 100/150/200 % positifs, 75 % négatif ; fenêtre entière non validée. Fermeture native des échecs toujours non raccordée ; 5 600 simulations QTE réutilisées, contrôleur inchangé.
+- Migration synthétique : égalité de chaque ligne héritée hors ajout de version, 26 tables, stock Normal/Shiny et inconnus préservés, OpeningBalance sans nouvelle capture. Arrêts brutaux après DDL/avant commit, nouvelle destination après échec, refus destination/source incompatible et espace simulé insuffisant ; source conservée. Concurrence sérialisée. Sauvegardes/restaurations v1/v2 après migration : toutes lignes conservées, seule époque v2 renouvelée.
+- Les 42 copies protégées sont intactes par SHA-256 et SQLite/FK. La base personnelle reste active et évolutive ; aucune restauration pour annuler ses changements. Erreur d’agrégation Python tuple/liste corrigée puis contrôles réexécutés ; rapport candidat conservé.
+- Cycle Inno **réussi** avec identité unique : neuf, réinstallation, mise à niveau 1.0.57 → 1.0.58, v1 sans migration silencieuse, migration explicite sur copie puis v2, désinstallation. Réglages, profils et fichier non géré conservés. EXE/processus personnels conservés, zéro processus de test abandonné. Normal Setup compilé, non exécuté sur l’identité personnelle.
+- ZIP : **49 fichiers autorisés**, toutes empreintes conformes après extraction, ressources Guides 25/10. Démarrage hors dossier de développement, réouvertures v1/v2, persistance et sauvegardes réussis. Aucun profil/base/capture/cache privé dans les paquets. EXE et Setup **non signés**.
+- CPU stabilisé comparatif sur même fixture, 16 cœurs logiques : inventaire final ~5,2 ms CPU/s à la première ouverture puis 0 à la réouverture ; pas de régression significative identifiée sur les pages comparables. Guides complémentaire après 5 s : ~0,019 % CPU machine moyen, maximum fenêtre ~0,095 %. Seuil, 15 mesures : 22,82 ms moyens / 32,24 ms maximum, Dispatcher/layout inclus. Mémoire privée v1 ~97 → 193 → 171 Mio (stabilisée/navigation/retour), essai court sans preuve d’absence de fuite. Pics initiaux et conditions conservés dans le rapport, aucun gain réel en jeu revendiqué.
+
+Paquets : dist/FishaoCompanion-1.0.58-Windows-x64.zip et dist/FishaoCompanion-Setup-1.0.58-Windows-x64.exe. Empreintes complètes dans docs/PHASE6_DELIVERY.md et TestResults/phase6/delivery.json. Galerie : outputs/phase6-1.0.58/index.html. Procédure future : docs/PERSONAL_UPGRADE.md ; capacités : docs/COMPATIBILITY_V1_V2.md.
+
+Installation réellement lue : **1.0.55.0 / v1**, conservée. Aucun jeu, migration/restauration/installation personnelle, suppression de sauvegarde, commit, push ni publication distante. Un essai UI Automation natif a expiré sans interaction validée ; il n’est pas compté dans les réussites. Les essais auxiliaires du banc WPF sont conservés séparément et la version corrigée réussit.
+
+## Consolidation supplémentaire 1.0.61 — 06/12/2026
+Délai simulé configurable et invalidation de demande consolidés ; worker libéré après annulation. Compilation réussie, 58 tests ciblés réussis, rejeu privé et contrôle WPF isolé réussis. Transport natif absent, aucune installation personnelle. Voir docs/ESCAPED_CONSOLIDATION.md et .tools/escaped161-private.
+
+
+58 tests en 575 ms ; 21 assertions WPF isolées. Rejeu OCR : canne 75/100/150/200 % positives ; compétences 100/200 % positives, 75/150 % refusées. Preuves replay.json et ui.json privées. Aucun benchmark de latence ni essai réel. La suite globale n'est pas répétée : changement limité à la porte des échecs et au lancement du worker ; tests de fermeture réussie inclus dans le filtre.
+
+
+Livraison locale vérifiée : publication autonome 1.0.61, ZIP extrait 51 fichiers autorisés avec SHA-256 conformes, EXE extrait : 21 contrôles WPF réussis. Setup compilé, non exécuté ; manifeste dist/escaped-consolidation-1.0.61/SHA256.json. Installation personnelle non modifiée. Autorisation utilisateur ultérieure : tests directs en jeu utiles à la détection via contrôle PC ; aucun essai réel effectué dans cette livraison, aucune extension à des lancers automatiques ni installation.
+

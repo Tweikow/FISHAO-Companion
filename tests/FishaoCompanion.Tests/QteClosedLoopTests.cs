@@ -15,16 +15,18 @@ public class QteClosedLoopTests(ITestOutputHelper output)
     {
         public QteDirection? Held;
         public int Changes;
+        public int Commands;
+        public int Redundant;
         public int Reversals;
         private QteDirection? lastDirection;
-        public void Press(QteDirection direction){if(Held!=direction)Changes++;if(lastDirection!=null&&lastDirection!=direction)Reversals++;lastDirection=direction;Held=direction;}
-        public void Release(QteDirection direction){if(Held==direction)Held=null;}
-        public void Synchronize(QteDirection? direction)=>Held=direction;
+        public void Press(QteDirection direction){Commands++;if(Held==direction)Redundant++;if(Held!=direction)Changes++;if(lastDirection!=null&&lastDirection!=direction)Reversals++;lastDirection=direction;Held=direction;}
+        public void Release(QteDirection direction){Commands++;if(Held!=direction)Redundant++;if(Held==direction)Held=null;}
+        public void Synchronize(QteDirection? direction){Commands++;if(Held==direction)Redundant++;Held=direction;}
     }
     private sealed record Scenario(string Name,double Green,double Noise,double Authority,bool Jitter=false,bool Drops=false,bool Edge=false);
     private sealed record Trace(int Ms,double Position,double Drift,string? Held,double Progress);
     private sealed record Result(string Scenario,int Seed,string Logic,int Cadence,bool Win,string End,int DurationMs,double InZone,int Exits,int Recoveries,int LostFrames,int Changes,double MaxAgeMs,
-        double FinalPosition,double FinalDrift,int MaxExcursionMs,double MaxAbsDrift,int Reversals,Trace[] FailureTail);
+        double FinalPosition,double FinalDrift,int MaxExcursionMs,double MaxAbsDrift,int Reversals,int Commands,int Redundant,Trace[] FailureTail);
     private static Result Run(Scenario s,int seed,bool modern,int cadence)
     {
         var emitter=new Emitter();var next=new FishingQteController(emitter);var old=new QteBaselineController(emitter);
@@ -66,7 +68,12 @@ public class QteClosedLoopTests(ITestOutputHelper output)
         }
         return Finish(false,"timeout",30000);
         Result Finish(bool win,string end,int t)=>new(s.Name,seed,modern?"new":"1.0.38",cadence,win,end,t,total==0?0:inside/(double)total,exits,recoveries,lost,emitter.Changes,maxAge,
-            p,drift,Math.Max(maxExcursion,outsideSince==0?0:t-outsideSince),maxDrift,emitter.Reversals,win?[]:tail.ToArray());
+            p,drift,Math.Max(maxExcursion,outsideSince==0?0:t-outsideSince),maxDrift,emitter.Reversals,emitter.Commands,emitter.Redundant,win?[]:tail.ToArray());
+    }
+    [Fact]public void FixedSeedProducesTheSameOfflineTrace()
+    {
+        var scenario=new Scenario("delays and losses",.18,.005,.006,Jitter:true,Drops:true);
+        Assert.Equal(JsonSerializer.Serialize(Run(scenario,42,true,16)),JsonSerializer.Serialize(Run(scenario,42,true,16)));
     }
     [Fact]public void CompareOldAndNewWithIdenticalDisturbancesAndReportEveryFailure()
     {
@@ -75,7 +82,7 @@ public class QteClosedLoopTests(ITestOutputHelper output)
             new("beyond control authority",.08,.018,.002,Jitter:true,Drops:true)];
         var results=new List<Result>();
         foreach(var s in cases)for(int seed=1;seed<=200;seed++)foreach(int cadence in new[]{62,16})foreach(bool modern in new[]{false,true})results.Add(Run(s,seed,modern,cadence));
-        var summaries=results.GroupBy(r=>new{Cohort=r.Seed<=40?"development 1-40":r.Seed<=120?"validation 41-120":"holdout 121-200",r.Logic,r.Cadence}).Select(g=>new{g.Key,Trials=g.Count(),Wins=g.Count(r=>r.Win),InZone=g.Average(r=>r.InZone),Exits=g.Sum(r=>r.Exits),Recoveries=g.Sum(r=>r.Recoveries),LostFrames=g.Sum(r=>r.LostFrames),Changes=g.Sum(r=>r.Changes),Reversals=g.Sum(r=>r.Reversals),MaxAgeMs=g.Max(r=>r.MaxAgeMs),MaxExcursionMs=g.Max(r=>r.MaxExcursionMs)}).ToArray();
+        var summaries=results.GroupBy(r=>new{Cohort=r.Seed<=40?"development 1-40":r.Seed<=120?"validation 41-120":"holdout 121-200",r.Logic,r.Cadence}).Select(g=>new{g.Key,Trials=g.Count(),Wins=g.Count(r=>r.Win),SimulatedWinRate=g.Count(r=>r.Win)/(double)g.Count(),DurationSeconds=g.Sum(r=>r.DurationMs)/1000d,Commands=g.Sum(r=>r.Commands),CommandsPerSecond=g.Sum(r=>r.Commands)/(g.Sum(r=>r.DurationMs)/1000d),RedundantCommands=g.Sum(r=>r.Redundant),InZone=g.Average(r=>r.InZone),Exits=g.Sum(r=>r.Exits),Recoveries=g.Sum(r=>r.Recoveries),LostFrames=g.Sum(r=>r.LostFrames),Changes=g.Sum(r=>r.Changes),Reversals=g.Sum(r=>r.Reversals),MaxAgeMs=g.Max(r=>r.MaxAgeMs),MaxExcursionMs=g.Max(r=>r.MaxExcursionMs)}).ToArray();
         string report=JsonSerializer.Serialize(new{Model="Approximate 35ms position-input and damped stochastic drift, NOT a real-game win rate",Limitations="No rendering/transport latency model, exact fish physics, or manual interference. Includes host stop watchdogs. Nominal 16ms/62ms acquisitions and 3-94ms delivery ages. Parameters chosen for stress testing, not fish rarity.",Scenarios=cases,Summaries=summaries,Results=results},new JsonSerializerOptions{WriteIndented=true});
         output.WriteLine(JsonSerializer.Serialize(summaries));
         string? path=Environment.GetEnvironmentVariable("FISHAO_QTE_REPORT");if(path!=null)File.WriteAllText(path,report);

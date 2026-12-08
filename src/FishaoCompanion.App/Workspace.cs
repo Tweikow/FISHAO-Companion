@@ -11,6 +11,9 @@ public partial class Workspace : ObservableObject,IDisposable
     public WikiSync Sync { get; }
     private readonly SemaphoreSlim marketUpdate=new(1,1);
     private readonly CancellationTokenSource marketLifetime=new();
+    private int inventorySyncActive;
+    internal bool TryBeginInventorySync()=>Interlocked.CompareExchange(ref inventorySyncActive,1,0)==0;
+    internal void EndInventorySync()=>Interlocked.Exchange(ref inventorySyncActive,0);
     private int pendingDataOperations;
     internal bool HasPendingDataOperations=>Volatile.Read(ref pendingDataOperations)!=0||Busy;
     internal IDisposable BeginDataOperation(){Interlocked.Increment(ref pendingDataOperations);return new DataOperation(()=>Interlocked.Decrement(ref pendingDataOperations));}

@@ -30,4 +30,8 @@ L’image fournie est un titre recadré : un OCR positif ne prouve pas le contex
 
 ## Validation et livraison
 
-Tests ciblés intermédiaires : 60 réussis. Vérifications WPF et OCR, suite complète et empreintes des paquets : état final dans TEST_REPORT.md. Les anciennes vérifications de barre de navigation horizontale ne décrivent plus la référence graphique officielle ; le diagnostic de phase 3 couvre les huit cartes et la poignée.
+Tests ciblés intermédiaires : 60 réussis ; suite complète : 2 778 réussis. Le paquet autonome passe 36 contrôles WPF, la réouverture avec état déplié et le smoke v1 ; dix captures synthétiques inspectées, dont les six objectifs Farm. Tests métier de l’enregistrement d’échec sur v1 et v2. ZIP/Setup 1.0.55 préparés sans installation ; empreintes dans TestResults/phase3-delivery.json.
+
+Premier rejeu réel du titre fourni : OCR « THE FISH ESCAPO! » puis « THE FISH ESCAPEDI », initialement rejetés. La seconde forme précise (point d’exclamation lu I) est désormais admise et couverte par les tests ; ESCAPO reste rejeté. Le fichier temporaire a disparu avant le rejeu final : aucune réussite finale multiscale d’image n’est annoncée. Le diagnostic final ne fournit donc que les contrôles WPF, sans FailureImageReplay. Aucun contexte complet ni essai de jeu validé. Avertissements NU1900 : métadonnées d’audit NuGet inaccessibles sur cette compilation, pas un audit réussi.
+
+Les anciennes vérifications de barre de navigation horizontale ne décrivent plus la référence graphique officielle ; le diagnostic de phase 3 couvre les huit cartes et la poignée.
