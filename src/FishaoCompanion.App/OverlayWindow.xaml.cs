@@ -22,7 +22,7 @@ public partial class OverlayWindow : Window
     private readonly LiveLevelMonitor levelMonitor=new();
     private readonly bool levelServices;
     private bool maintenanceRestored;
-    internal void RequireRestoreMaintenance(){if(levelServices)throw new InvalidOperationException("Restauration refusée pendant les services de pêche. Fermez normalement le Companion puis ouvrez-le avec --maintenance : capture, OCR, ventes, niveau, QTE et réseau restent arrêtés. Les prises déjà en attente sont conservées sur disque.");if(model.HasPendingDataOperations)throw new InvalidOperationException("Une lecture, OCR ou synchronisation est encore en cours. Terminez-la ou annulez-la avant la restauration.");}
+    internal void RequireRestoreMaintenance(){if(levelServices)throw new InvalidOperationException("Restauration refusée pendant les services de pêche. Fermez normalement le Companion puis ouvrez-le avec --maintenance : capture, OCR, niveau, QTE et réseau restent arrêtés. Les prises déjà en attente sont conservées sur disque.");if(model.HasPendingDataOperations)throw new InvalidOperationException("Une lecture, OCR ou synchronisation est encore en cours. Terminez-la ou annulez-la avant la restauration.");}
     internal void FinishMaintenanceRestore(bool showMessage=true){RequireRestoreMaintenance();maintenanceRestored=true;ready=false;model.Reload();if(showMessage)Ui.Message(this,"Base SQLite restaurée et vérifiée. Le Companion va se fermer pour préserver les paramètres restaurés. Relancez-le normalement pour reprendre les services. Les fichiers annexes n’ont pas été remplacés.","Restauration terminée",MessageBoxButton.OK,MessageBoxImage.Information);Close();}
     internal Func<CancellationToken,Task<LevelObservation?>>? FarmLevelReader;
     internal async Task<LevelObservation?> VerifyFarmLevel(CancellationToken token)
@@ -37,7 +37,6 @@ public partial class OverlayWindow : Window
         token.ThrowIfCancellationRequested();
         return Valid()?result:null;
     }
-    private readonly LiveManualSaleMonitor saleMonitor=new();
     private readonly LiveFishingQteMonitor qteMonitor=new();
     private string recognitionStatus="Connexion automatique au jeu…";
     private readonly CancellationTokenSource lifetime=new();
@@ -77,18 +76,15 @@ public partial class OverlayWindow : Window
                 qteMonitor.SetEnabled(AutoQteCheck.IsChecked==true);
             }catch(Exception ex){StopAutoQte();AutoQteCheck.IsEnabled=false;QteHint.Text="Auto-QTE indisponible : "+ex.Message;}
             LiveServicesStarted=true;
-            monitor.Failures.Accepted=(id,utc,title,context)=>Dispatcher.Invoke(()=>{if(!ready||!monitor.Failures.Enabled)return;var session=model.StartSession(utc);bool recorded=model.Store.RecordEscapedResult(id,utc,session.Id,title,context);monitor.Failures.Diagnostics.Record(DateTimeOffset.UtcNow,recorded);if(recorded)model.Reload();});
             if(Compliance.LiveOcrAuthorized)monitor.Start(()=>model.Fish,model.Store.Get<string?>("ocr-last-panel",null),item=>Dispatcher.Invoke(()=>{if(!ready)return false;model.RecordAutomatic(item);return true;}),message=>Dispatcher.BeginInvoke(()=>{if(!ready)return;recognitionStatus=message;if(native?.IsClickThrough!=true)OverlayStatus.Text=message;SessionBadge.Text=message.StartsWith("En ")?"EN VEILLE":"AUTO ACTIF";}),()=>!calibratingCatch&&autoCloseCatch,model.Store,ConfirmCatchName);
             levelMonitor.Start(value=>Dispatcher.Invoke(()=>{if(ready)model.RecordObservedLevel(value);}),message=>model.Store.Log("level-visual-error",message),new System.Windows.Interop.WindowInteropHelper(this).Handle);
-            try{saleMonitor.Start(()=>model.Fish,(sale,valid)=>{Dispatcher.Invoke(()=>ApplyObservedManualSale(sale,valid));},message=>Dispatcher.BeginInvoke(()=>{if(ready){model.Store.Set("john-last-issue",new ManualSaleIssue(DateTimeOffset.UtcNow,message));model.Store.Log("manual-sale-issue",message);model.Status=message;OverlayStatus.Text=message;}}),model.Store.Get("manual-sale-diagnostics",false)?(kind,data)=>model.Store.Log("sale-"+kind,System.Text.Json.JsonSerializer.Serialize(data)):null,pending=>model.Store.SaveUnresolvedSale(pending),System.IO.Path.Combine(model.Store.Root,"sale-review"));}
-            catch(Exception ex){model.Status="Observation des ventes indisponible : "+ex.Message;}
             _=MaintainPrices();
         };
         Closing+=async(_,e)=>{
             if(finishingClose)return;
             ending=true;while(dialogs.Count>0)dialogs[^1].Close();
             var bounds=maintenanceRestored?CurrentBounds():SaveOverlayGeometry();
-            ready=false;qteMonitor.Dispose();lifetime.Cancel();portraitCancellation?.Cancel();portraits.Dispose();monitor.Dispose();levelMonitor.Dispose();saleMonitor.Dispose();tools?.Dispose();
+            ready=false;qteMonitor.Dispose();lifetime.Cancel();portraitCancellation?.Cancel();portraits.Dispose();monitor.Dispose();levelMonitor.Dispose();tools?.Dispose();
             native?.Dispose();native=null;
             if(!maintenanceRestored){double scale=OverlayDisplay.Scale(new System.Windows.Interop.WindowInteropHelper(this).Handle);model.Store.Set("overlay-position-pixels",new[]{bounds[2]*scale,bounds[3]*scale});}
             if(!monitor.Completion.IsCompleted){
@@ -113,13 +109,6 @@ public partial class OverlayWindow : Window
         AutoQteCheck.IsChecked=false;model.Store.Set("fishing-auto-qte",false);
     }
     private void StopQteClick(object sender,RoutedEventArgs e)=>StopAutoQte();
-    private bool ApplyObservedManualSale(ObservedManualSale sale,Func<bool> valid)
-    {
-        if(!ready||!valid()){model.Store.SaveUnresolvedSale(new(sale,"Contexte perdu avant enregistrement"));return false;}
-        try{if(!model.Store.RecordObservedSale(sale))return false;}
-        catch(Exception ex){model.Store.SaveUnresolvedSale(new(sale,ex.Message));throw;}
-        model.Reload();model.Status=$"Vente observée : {sale.Quantity} × {model.Name(sale.FishId)} · "+(sale.UnitPrice is long price?$"{checked(price*sale.Quantity):N0} FB":"montant inconnu");OverlayStatus.Text=model.Status;return true;
-    }
     private async Task<FishNameChoice?> ConfirmCatchName(CatchNameQuestion question,CancellationToken token)
     {
         // Wait for an existing form instead of replacing its content.
@@ -229,6 +218,8 @@ public partial class OverlayWindow : Window
         if(target=="FishDex"){OpenFishDexPanel();return;}
         if(target=="Inventaire"){OpenInventoryPanel();return;}
         if(target=="Marché"){OpenMarketPanel();return;}
+        if(target=="Jardin"){OpenGardenPanel();return;}
+        if(target=="Farm"||target=="Optimiseur"){OpenFarmPanel();return;}
         tools??=new ToolsView(model,this);tools.Navigate(target);OpenPage("Outils",tools,false,760);
     }
     private void CaptureClick(object sender,RoutedEventArgs e)=>Safe(()=>{

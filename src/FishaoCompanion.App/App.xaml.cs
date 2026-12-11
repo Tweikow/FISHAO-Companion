@@ -16,11 +16,8 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException+=OnUnhandled;
         try {
             string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FishaoCompanion");
-            if(e.Args.Contains("--escaped-consolidation-checks")){await EscapedConsolidationChecks(e.Args);return;}
-            if(e.Args.Contains("--escaped-checks")){await EscapedChecks(e.Args);return;}
             if(e.Args.Contains("--phase6-profile-check")){await Phase6ProfileCheck(e.Args);return;}
             if(e.Args.Contains("--phase6-checks")){await Phase6Checks(e.Args);return;}
-            if(e.Args.Contains("--phase5-checks")){await Phase5Checks(e.Args);return;}
             if(e.Args.Contains("--phase4-checks")){await Phase4Checks(e.Args);return;}
             if(e.Args.Contains("--phase3-checks")){await Phase3Checks(e.Args);return;}
             if(e.Args.Contains("--phase2-checks")){await Phase2Checks(e.Args);return;}
@@ -39,7 +36,6 @@ public partial class App : System.Windows.Application
             if(e.Args.Contains("--farm-level-checks")){await FarmLevelChecks(e.Args);return;}
             if(e.Args.Contains("--fishdex-checks")){await FishDexChecks(e.Args);return;}
             if(e.Args.Contains("--inventory-market-checks")){await InventoryMarketChecks(e.Args);return;}
-            if(e.Args.Contains("--manual-sale-checks")){await ManualSaleChecks(e.Args);return;}
             if(e.Args.Contains("--smoke-test")){SmokeTest(e.Args);Shutdown();return;}
             if(e.Args.Contains("--farm-evaluate")){
                 int output=Array.IndexOf(e.Args,"--report");var seed=Exchange.ReadJson(Path.Combine(AppContext.BaseDirectory,"assets","seed.json"));
@@ -182,7 +178,7 @@ public partial class App : System.Windows.Application
         var item=new Catch(Guid.NewGuid().ToString(),session.Id,fish.Id,Variant.Normal,fish.MinCm??1,"Manuel","Manuel",DateTimeOffset.UtcNow,10,2,1);
         store.AddCatch(item,new(Guid.NewGuid().ToString(),session.Id,"Manuel","Manuel",true,2,1,60,DateTimeOffset.UtcNow,item.Id));
         store.Set("smoke",42);var reopened=new Store(root);if(reopened.Read<Catch>("Catches").Length!=1||reopened.Get("smoke",0)!=42)throw new Exception("Persistance échouée.");
-        string backup=reopened.Backup();reopened.DisposeCatch(item.Id,8,"Vente manuelle");reopened.Restore(backup);
+        string backup=reopened.Backup();reopened.RemoveInventory([item.Id]);reopened.Restore(backup);
         if(!reopened.Read<Catch>("Catches").Single().Held)throw new Exception("Restauration échouée.");
         var report=new{Success=true,Fish=store.Read<Fish>("Fish").Length,Prices=store.Read<Price>("Prices").Length,Persistence=true,BackupRestore=true,Root=root};
         int output=Array.IndexOf(args,"--report");if(output>=0&&output+1<args.Length)File.WriteAllText(args[output+1],JsonSerializer.Serialize(report,Store.Json));

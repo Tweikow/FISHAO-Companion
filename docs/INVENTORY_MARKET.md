@@ -1,4 +1,8 @@
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
 # Inventaire : historique des prix et accès au Marché — 1.0.42
+
+> Archive historique : depuis la 1.0.71 le module de vente est retiré. Les anciens parcours et tests de reconnaissance des ventes ne sont plus applicables. Voir [Journal du stock](STOCK_HISTORY.md).
 
 ## Architecture auditée
 
@@ -96,3 +100,12 @@ Ancienne version personnelle 1.0.39 arrêtée normalement. Sauvegarde SQLite coh
 EXE installé 1.0.42.0 identique par SHA-256 au paquet : `BB72740DB7A16C13D1DF1A716E8D108D4B351B1DDA4222AAC39C6575AC7B2712`. Toutes les tables et tous les réglages sont identiques à la sauvegarde, avant et après relance ; Auto-QTE conserve `true`. Aucune restauration d’ancien profil, aucun stock réécrit pour le test, aucune entrée de jeu de test envoyée.
 
 Preuves : `TestResults/inventory-market-personal-install.json`, `inventory-market-personal-preservation.json`, `inventory-market-after-launch.json`, `inventory-market-running.json`. Setup conservé : `dist/FishaoCompanion-Setup-1.0.42-Windows-x64.exe` (SHA-256 `776EF34090F3B07379E0AE696B9ACC761F31B8D46D58ED378F4D282A7783B68D`). Les limitations NU1900 et DPI des contrôles précédents restent applicables. Aucun commit, push ni publication distante.
+
+
+## Mise à jour active — 1.0.76 (préparée)
+
+Le scan conserve le contrôle de toutes les pages et la validation finale. Si la sélection est confirmée mais la quantité ou l’identité est incertaine, ou si le lot est déjà lu, la confirmation permet de choisir l’espèce, la variante et la quantité. Un doublon reste interdit ; annuler conserve le stock. `InventoryScanRecovery` valide la saisie et le lot ; `InventoryGameSync` conserve le parcours et `FishNameConfirmation` affiche la récupération. Aucun changement Farm dans ce correctif.
+
+
+## Suivi 1.0.77 — 10 décembre 2026
+La 1.0.76 est installée : 10 réussites, 1 échec (scan complet), 8 non testés. Guppy, page 1/2, quantité 1 : « L’onglet Fish ou sa disposition n’est pas reconnu. Aucun changement effectué. » Les contrôles de sélection, de pagination, de quantité et de complétude restent obligatoires. La 1.0.77 prépare une relecture OCR ciblée du libellé Fish, une invalidation du cache après refus, une reprise du contrôle avant navigation et des messages distincts. La cause exacte en jeu n’est pas confirmée ; compilation, tests et validation restent à faire. Politique Farm inchangée, prévue en 1.0.78.

@@ -56,7 +56,7 @@ public partial class OverlayWindow
         Check(inventory.GroupedRows.Single(r=>r.FishId==capture.FishId&&r.Variant==capture.Variant).UnitPrice==replaced.Value,"Inventaire visible actualisé après changement de prix");
         var history=model.History(capture.FishId,capture.Variant);history[0]=history[0] with{Value=long.MaxValue};
         Check(model.History(capture.FishId,capture.Variant)[0].Value!=long.MaxValue,"Historique retourné indépendant du cache");
-        model.Store.DisposeCatch(capture.Id,0,"Diagnostic isolé");model.Reload();await Idle();
+        model.Store.RemoveInventory([capture.Id]);model.Reload();await Idle();
         Check((inventory.GroupedRows.SingleOrDefault(r=>r.FishId==capture.FishId&&r.Variant==capture.Variant)?.Quantity??0)==quantity-1,"Inventaire actualisé après variation du stock");
         ShowHome();await Idle();OpenInventoryPanel();await Idle();
         int detachedBuilds=inventory.RefreshCount;model.Reload();await Idle();Check(inventory.RefreshCount==detachedBuilds,"Vue Inventaire déchargée désabonnée des notifications");

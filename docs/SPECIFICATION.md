@@ -1,3 +1,5 @@
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
 # FISHAO COMPANION — APPLICATION WINDOWS INTELLIGENTE
 
 ## 1. Mission principale

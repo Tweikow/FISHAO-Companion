@@ -14,6 +14,7 @@ public sealed class OverlayDialog : Window
     private Action? restore;
     private bool? result;
     private bool active;
+    internal FrameworkElement? FixedActions {get;set;}
     internal OverlayDialog(Window? owner,string title,StackPanel body,double width)
     {
         Owner=owner;Title=title;Width=width;Height=690;this.body=body;host=owner as OverlayWindow;ShowInTaskbar=false;

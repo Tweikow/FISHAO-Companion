@@ -13,7 +13,7 @@ Chaque utilisateur possède son propre inventaire et ses propres réglages.
 Seuls le catalogue et les prix publics fournis avec l'application sont inclus.
 Les prix nécessitent des actualisations ; leur date est affichée dans l'overlay.
 Les captures visuelles dépendent de la langue et de la présentation du jeu.
-La lecture a été calibrée sur le client anglais ; consulter les guides inclus.
+La lecture a été calibrée sur le client anglais ; consulter la documentation technique.
 
 Désinstallation : Paramètres Windows > Applications > FISHAO Companion.
 Les données personnelles sont conservées dans :

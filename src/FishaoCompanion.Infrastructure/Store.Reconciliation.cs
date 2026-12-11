@@ -8,7 +8,7 @@ public sealed partial class Store
     public sealed record SyncDifference(string FishId,Variant Variant,int Before,int Observed,int Delta);
     public SyncDifference[] SynchronizationDifferences(string operationId)
     {
-        using var operation=EnterProfile();using var c=Open();if(!IsJournal(c))return [];
+        using var operation=EnterProfile();using var c=Open();if(!IsJournal(c))return ReadLegacyStockEntries(c).FirstOrDefault(x=>x.Sync?.Id==operationId)?.Differences??[];
         using var q=c.CreateCommand();q.CommandText="SELECT e.PayloadJson,s.EventId FROM SyncOperations s JOIN BusinessEvents b ON b.Id=s.EventId JOIN EvidenceSources e ON e.Id=b.EvidenceId WHERE s.Id=$id";q.Parameters.AddWithValue("$id",operationId);
         string payload,eventId;using(var r=q.ExecuteReader()){if(!r.Read())return [];payload=r.GetString(0);eventId=r.GetString(1);}
         using var json=System.Text.Json.JsonDocument.Parse(payload);var before=json.RootElement.GetProperty("Before").EnumerateArray().ToDictionary(x=>(x.GetProperty("FishId").GetString()!,Enum.Parse<Variant>(x.GetProperty("Variant").GetString()!)),x=>x.GetProperty("Quantity").GetInt32());
@@ -18,7 +18,7 @@ public sealed partial class Store
     public sealed record SyncHistoryRow(string Id,DateTimeOffset Utc,string Coverage,string Status,string? EventId,int Pages,int Differences);
     public SyncHistoryRow[] Synchronizations()
     {
-        using var operation=EnterProfile();using var c=Open();if(!IsJournal(c))return [];using var q=c.CreateCommand();q.CommandText="SELECT s.Id,s.ObservedUtc,s.Coverage,s.Status,s.EventId,(SELECT COUNT(*) FROM SyncPages WHERE OperationId=s.Id),(SELECT COUNT(*) FROM StockMovements WHERE EventId=s.EventId) FROM SyncOperations s ORDER BY s.ObservedUtc DESC";using var r=q.ExecuteReader();var rows=new List<SyncHistoryRow>();while(r.Read())rows.Add(new(r.GetString(0),DateTimeOffset.Parse(r.GetString(1)),r.GetString(2),r.GetString(3),r.IsDBNull(4)?null:r.GetString(4),r.GetInt32(5),r.GetInt32(6)));return rows.ToArray();
+        using var operation=EnterProfile();using var c=Open();if(!IsJournal(c))return ReadLegacyStockEntries(c).Where(x=>x.Sync!=null).Select(x=>x.Sync!).OrderByDescending(x=>x.Utc).ToArray();using var q=c.CreateCommand();q.CommandText="SELECT s.Id,s.ObservedUtc,s.Coverage,s.Status,s.EventId,(SELECT COUNT(*) FROM SyncPages WHERE OperationId=s.Id),(SELECT COUNT(*) FROM StockMovements WHERE EventId=s.EventId) FROM SyncOperations s ORDER BY s.ObservedUtc DESC";using var r=q.ExecuteReader();var rows=new List<SyncHistoryRow>();while(r.Read())rows.Add(new(r.GetString(0),DateTimeOffset.Parse(r.GetString(1)),r.GetString(2),r.GetString(3),r.IsDBNull(4)?null:r.GetString(4),r.GetInt32(5),r.GetInt32(6)));return rows.ToArray();
     }
     public string ReconcileInventory(InventorySnapshot snapshot,bool partial,InventoryStamp basis)
     {

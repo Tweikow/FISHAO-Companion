@@ -1,6 +1,7 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using FishaoCompanion.Core;
 
 namespace FishaoCompanion.App;
 
@@ -73,19 +74,23 @@ public partial class OverlayWindow
         farm.SortFishByHeader("Price.Value");model.Reload();var fishPrices=farm.VisibleFish.Select(f=>f.Price!.Value).ToArray();
         if(!fishPrices.SequenceEqual(fishPrices.Order())||!farm.BestPlanDisplayed)throw new InvalidOperationException("Tri Farm perdu au rechargement.");
         farm.SortFishByHeader("Price.Value");if(!farm.VisibleFish.Select(f=>f.Price!.Value).SequenceEqual(fishPrices.OrderDescending()))throw new InvalidOperationException("Tri décroissant Farm incorrect.");Check("Farm : tri numérique conservé");
-        int farmCasts=model.Store.Get("farm-casts",100),farmLine=model.Store.Get("farm-line-level",0);
+        int farmCasts=farm.EstimatedCasts,farmLine=model.Store.Get("farm-line-level",0);
+        farm.SetEstimatedCasts(150);farm.SetLineLevel(4);
+        if(model.Store.Get("farm-casts",100)!=150||model.Store.Get("farm-line-level",0)!=4||farm.Plans.Any(p=>p.Casts!=150||p.LineCm!=70))throw new InvalidOperationException("Filtres directs Farm non appliqués.");
+        farm.SetEstimatedCasts(0);if(farm.EstimatedCasts!=150)throw new InvalidOperationException("Saisie invalide acceptée.");
+        farm.SetEstimatedCasts(farmCasts);farm.SetLineLevel(farmLine);
         foreach(bool apply in new[]{false,true}){
-            Exception? optionsError=null;
+            var previous=model.Store.Get("farm-budget-v1",new FarmBudget(MaxFishcoins:50));Exception? optionsError=null;
             _=Dispatcher.BeginInvoke(()=>{try{
                 Check("Options Farm intégrées");if(dialogs.Count!=1)throw new InvalidOperationException("Options hors overlay.");
                 var content=(StackPanel)((ScrollViewer)PageHost.Content).Content;
-                content.Children.OfType<TextBox>().Single().Text="150";content.Children.OfType<ComboBox>().Single().SelectedIndex=4;
+                content.Children.OfType<TextBox>().First().Text="75";
                 var buttons=content.Children.OfType<WrapPanel>().Single().Children.OfType<Button>();buttons.Single(b=>b.Content?.ToString()==(apply?"Appliquer":"Annuler")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             }catch(Exception ex){optionsError=ex;if(dialogs.Count>0)dialogs[^1].Close();}});
             farm.ShowOptions();if(optionsError!=null)throw new InvalidOperationException("Options Farm incorrectes.",optionsError);
-            if(model.Store.Get("farm-casts",100)!=(apply?150:farmCasts))throw new InvalidOperationException("Annulation ou application des coûts perdue.");
+            if(model.Store.Get("farm-budget-v1",new FarmBudget(MaxFishcoins:50)).SuccessRate!=(apply ? .75 : previous.SuccessRate))throw new InvalidOperationException("Annulation ou application des coûts perdue.");
+            model.Store.Set("farm-budget-v1",previous);model.Reload();
         }
-        model.Store.Set("farm-casts",farmCasts);model.Store.Set("farm-line-level",farmLine);model.Reload();
         double farmWidth=Width,farmHeight=Height;Width=700;Height=800;await Dispatcher.InvokeAsync(UpdateLayout,DispatcherPriority.Loaded);
         if(!farm.CardsStacked)throw new InvalidOperationException("Farm ne s’adapte pas à une petite fenêtre.");Check("Farm : disposition étroite");Width=farmWidth;Height=farmHeight;await Dispatcher.InvokeAsync(UpdateLayout,DispatcherPriority.Loaded);
         farm.SelectBait("Dough");if(farm.Plans.Length==0||farm.Plans.Any(p=>p.Bait.Name!="Dough"||p.CostFc!=0))throw new InvalidOperationException("Filtre Dough ou budget FC incorrect.");Check("Farm : filtre appât et coûts");
@@ -144,7 +149,7 @@ public partial class OverlayWindow
         var selectionTable=inventory.SelectionTable;
         if(selectionTable.SelectionMode!=DataGridSelectionMode.Extended||selectionTable.SelectionUnit!=DataGridSelectionUnit.FullRow)throw new InvalidOperationException("Sélection étendue de lignes inactive.");
         selectionTable.SelectedItem=inventory.GroupedRows.Single(r=>r.Captures[0].Variant==Core.Variant.Normal);
-        if(inventory.SelectedCaptureIds.Length!=12||!inventory.CanSellSelection)throw new InvalidOperationException("Une ligne sélectionnée n’est pas utilisée par les actions.");
+        if(inventory.SelectedCaptureIds.Length!=12)throw new InvalidOperationException("Une ligne sélectionnée n’est pas utilisée par les actions.");
         selectionTable.SelectedItems.Add(inventory.GroupedRows.Single(r=>r.Captures[0].Variant==Core.Variant.Shiny));
         if(inventory.SelectedCaptureIds.Length!=15)throw new InvalidOperationException("La sélection multiple ignore un lot.");
         model.Reload();if(inventory.SelectedCaptureIds.Length!=15||selectionTable.SelectedItems.Count!=2)throw new InvalidOperationException("La sélection visuelle se perd à l’actualisation.");
@@ -169,26 +174,10 @@ public partial class OverlayWindow
         var unknown=new InventoryItem{Captures=[sample],Name="Test",VariantLabel="Normal"};
         if(unknown.MarketPercent!="—"||unknown.MarketColor.ToString()!="#FFA8B9CA")throw new InvalidOperationException("Variation absente affichée comme une valeur connue.");
         model.Store.ReplaceInventory(new("ui-reset-"+Guid.NewGuid().ToString("N"),DateTimeOffset.UtcNow,[new(1,1,[new(importedFish.Id,Core.Variant.Normal,2)])]));model.Reload();
-        model.Store.ReplaceInventory(new("ui-multisale-"+Guid.NewGuid().ToString("N"),DateTimeOffset.UtcNow,[new(1,1,[new(importedFish.Id,Core.Variant.Normal,2),new(importedFish.Id,Core.Variant.Shiny,3)])]));model.Reload();
-        foreach(bool acceptSale in new[]{false,true}){
-            foreach(var selectedLot in inventory.GroupedRows)selectedLot.IsSelected=true;
-            if(!inventory.CanSellSelection||inventory.SelectedCaptureIds.Length!=5)throw new InvalidOperationException("Vente multi-lots indisponible.");
-            int stockBefore=model.Inventory.Length,salesBefore=model.Sales.Length;long expectedSale=inventory.GroupedRows.Sum(r=>r.Price!.Value);Exception? saleError=null;
-            _=Dispatcher.BeginInvoke(()=>{
-                try{
-                    Check(acceptSale?"Vente calculée confirmée":"Vente calculée annulée");
-                    var saleBody=(StackPanel)((ScrollViewer)PageHost.Content).Content;
-                    var buttons=saleBody.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().ToArray();
-                    if(buttons.Length!=2||saleBody.Children.OfType<TextBox>().Any())throw new InvalidOperationException("La vente demande encore une saisie.");
-                    buttons.Single(b=>b.Content.ToString()==(acceptSale?"Confirmer la vente":"Annuler")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                }catch(Exception error){saleError=error;if(dialogs.Count>0)dialogs[^1].Close();}
-            });
-            inventory.BeginSale();if(saleError!=null)throw new InvalidOperationException("Confirmation de vente incorrecte.",saleError);
-            if(!acceptSale&&(model.Inventory.Length!=stockBefore||model.Sales.Length!=salesBefore))throw new InvalidOperationException("Annuler a modifié le registre.");
-            if(acceptSale&&(model.Inventory.Length!=0||model.Sales.Skip(salesBefore).Sum(s=>s.Revenue)!=expectedSale))throw new InvalidOperationException("Vente calculée incorrecte.");
-        }
-        model.Store.ReplaceInventory(new("ui-postsale-"+Guid.NewGuid().ToString("N"),DateTimeOffset.UtcNow,[new(1,1,[new(importedFish.Id,Core.Variant.Normal,2)])]));model.Reload();
-        Check("Lots inventaire et pourcentages marché");
+        var management=Descendants(inventory).OfType<Expander>().Single(x=>x.Header?.ToString()=="Gestion du stock et historique");bool wasExpanded=management.IsExpanded;management.IsExpanded=true;inventory.UpdateLayout();
+        if(Descendants(inventory).OfType<Button>().Any(b=>b.Content?.ToString() is "Vendre la sélection" or "Ventes à vérifier" or "Corriger la dernière vente détectée"))throw new InvalidOperationException("Une action de vente retirée reste visible.");
+        management.IsExpanded=wasExpanded;
+        Check("Lots inventaire et pourcentages marché · aucune action de vente");
         await Dispatcher.InvokeAsync(()=>{},DispatcherPriority.Loaded);inventory.VerifyRowTheme();Check("Thème sombre des lignes inventaire");
         var question=new InventoryNameQuestion(new(new byte[1000*700*4],1000,700),new(1,1,null,1,[],Quantity:2),new(500,100,1),0);
         var visualBefore=InventoryVisualKey.From(question.Frame,question.Layout);
@@ -280,7 +269,7 @@ public partial class OverlayWindow
         if(model.Store.Get("catch-auto-close",true)==closeBefore)throw new InvalidOperationException("Préférence fermeture non enregistrée.");CloseCatchCheck.IsChecked=closeBefore;Check("Paramètres : fermeture configurable");
         double settingsWidth=Width;Width=700;UpdateLayout();
         if(Grid.GetRow(FishingSettingsCard)!=1||Grid.GetColumn(FishingSettingsCard)!=0)throw new InvalidOperationException("Paramètres étroits non empilés.");Check("Paramètres : cartes empilées");Width=settingsWidth;UpdateLayout();ShowHome();
-        foreach(string page in new[]{"Tableau de bord","Marché","FishDex","Optimiseur","Zones","Appâts","Équipements","Inventaire","Progression","Calendrier","Statistiques","Assistant","Alertes","Paramètres"}){OpenTools(page);Check(page);ShowHome();}
+        foreach(string page in new[]{"Marché","FishDex","Farm","Zones","Appâts","Équipements","Inventaire","Progression","Statistiques","Alertes","Paramètres"}){OpenTools(page);Check(page);ShowHome();}
         OpenTools("FishDex");
         var body=Ui.Column(Ui.Text("Formulaire de test, sans modification de données."));var dialog=Ui.Dialog(this,"Formulaire intégré",body);Exception? error=null;
         _=Dispatcher.BeginInvoke(()=>{

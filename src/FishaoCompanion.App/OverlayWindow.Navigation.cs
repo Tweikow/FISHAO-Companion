@@ -41,7 +41,7 @@ public partial class OverlayWindow
         }finally{fittingDisplay=false;}
     }
     private double[] CurrentBounds()=>NavigationBounds(new[]{(double)GetAnimationBaseValue(WidthProperty),(double)GetAnimationBaseValue(HeightProperty),Left,Top});
-    private string? PageSizeKey()=>ReferenceEquals(currentPage.View,SettingsContent)?"settings":currentPage.View switch {ProfileView=>"profile",DiagnosticsView=>"diagnostics",InventoryView=>"inventory",MarketView or MarketFishView=>"market",FarmView=>"farm",FishDexView=>"fishdex",_=>null};
+    private string? PageSizeKey()=>ReferenceEquals(currentPage.View,SettingsContent)?"settings":currentPage.View switch {ProfileView=>"profile",DiagnosticsView=>"diagnostics",InventoryView=>"inventory",MarketView or MarketFishView=>"market",FarmView {IsGarden:true}=>"garden",FarmView=>"farm",FishDexView=>"fishdex",_=>null};
     private void PersistViewGeometry()
     {
         if(!ready)return;
@@ -101,7 +101,7 @@ public partial class OverlayWindow
     }
     internal Action PresentDialog(OverlayDialog dialog,string title,StackPanel body,double width)
     {
-        dialogs.Add(dialog);OverlaySettingsButton.IsEnabled=PinButton.IsEnabled=false;FishingShortcut.IsEnabled=InventoryShortcut.IsEnabled=MarketShortcut.IsEnabled=FishDexShortcut.IsEnabled=FarmShortcut.IsEnabled=StatisticsShortcut.IsEnabled=false;OpenPage(title,body,true,Math.Max(440,width));
+        dialogs.Add(dialog);OverlaySettingsButton.IsEnabled=PinButton.IsEnabled=false;FishingShortcut.IsEnabled=InventoryShortcut.IsEnabled=MarketShortcut.IsEnabled=FishDexShortcut.IsEnabled=FarmShortcut.IsEnabled=StatisticsShortcut.IsEnabled=false;if(dialog.FixedActions is {} actions){var layout=new DockPanel();DockPanel.SetDock(actions,Dock.Top);layout.Children.Add(actions);layout.Children.Add(new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});OpenPage(title,layout,false,Math.Max(440,width));}else OpenPage(title,body,true,Math.Max(440,width));
         return ()=>{dialogs.Remove(dialog);OverlaySettingsButton.IsEnabled=PinButton.IsEnabled=dialogs.Count==0;FishingShortcut.IsEnabled=InventoryShortcut.IsEnabled=MarketShortcut.IsEnabled=FishDexShortcut.IsEnabled=FarmShortcut.IsEnabled=StatisticsShortcut.IsEnabled=dialogs.Count==0;if(!ending&&pageHistory.Count>0)RenderPage(pageHistory.Pop());};
     }
     internal void ShowHome()
@@ -122,6 +122,7 @@ public partial class OverlayWindow
     internal void OpenStatisticsPanel()=>OpenPage("Statistiques",new StatisticsView(this,model),false,1100,900);
     private void FarmClick(object sender,RoutedEventArgs e)=>OpenFarmPanel();
     internal void OpenPlayerSettings(){RefreshCatchCalibrationHint();OpenPage("Paramètres",SettingsContent,true,CatalogueWidth,740);}
+    internal void OpenGardenPanel()=>OpenPage("Jardin",new FarmView(this,model,true),false,CatalogueWidth,CatalogueHeight);
     internal void OpenFarmPanel()=>OpenPage("Farm du jour",new FarmView(this,model),false,CatalogueWidth,CatalogueHeight);
     internal void OpenMarketPanel()=>OpenPage("Marché",new MarketView(this,model),false,CatalogueWidth,CatalogueHeight);
     internal void OpenInventoryPanel()=>OpenPage("Mon inventaire",new InventoryView(this,model),false,CatalogueWidth,CatalogueHeight);

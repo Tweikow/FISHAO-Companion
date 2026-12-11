@@ -1,4 +1,4 @@
-﻿param([string]$OutputDirectory="")
+param([string]$OutputDirectory="")
 . "$PSScriptRoot/env.ps1"
 $publishDirectory = if ($OutputDirectory) { [System.IO.Path]::GetFullPath($OutputDirectory) } else { Join-Path $projectRoot 'dist' }
 & $script:dotnet publish "$projectRoot/src/FishaoCompanion.App" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false "-p:PathMap=$projectRoot=/_/src" -m:1 -o $publishDirectory
@@ -10,7 +10,7 @@ Copy-Item -LiteralPath "$projectRoot/docs/SPECIFICATION.md" -Destination $docume
 Copy-Item -LiteralPath "$projectRoot/docs/DATA_SAFETY.md" -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/CAPTURE_QTE.md", "$projectRoot/docs/QTE_RELIABILITY.md", "$projectRoot/docs/CAPTURE_PERFORMANCE.md", "$projectRoot/docs/CAPTURE_READINESS.md" -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/INVENTORY_MARKET.md", "$projectRoot/docs/MARKET_ERGONOMICS.md" -Destination $documentation -Force
-Copy-Item -LiteralPath "$projectRoot/docs/MARKET_INVENTORY_FARM.md", "$projectRoot/docs/MANUAL_SALES.md" -Destination $documentation -Force
+Copy-Item -LiteralPath "$projectRoot/docs/MARKET_INVENTORY_FARM.md", "$projectRoot/docs/STOCK_HISTORY.md" -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/FISHDEX.md" -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/FARM_LEVEL.md" -Destination $documentation -Force
 Copy-Item -LiteralPath "$projectRoot/docs/SALES_QTE_STABILITY.md" -Destination $documentation -Force

@@ -1,3 +1,5 @@
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
 # Phase 3 — Farm, accueil et résultats échappés — 1.0.55
 
 Phase 2 acceptée sur copies. Développement ciblé ; aucune migration/installation/restauration personnelle, suppression de sauvegarde ou action de jeu. Aucun changement du contrôleur QTE. Les quatorze tables v1 et les douze extensions v2 existantes sont réutilisées.

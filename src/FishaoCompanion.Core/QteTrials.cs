@@ -42,14 +42,3 @@ public sealed class QteTrialTracker
         Results.Add(result);return result;
     }
 }
-
-public static class QteOutcomeEvidence
-{
-    public static bool IsEscape(string text)
-    {
-        string normalized=Search.Normalize(text);
-        return normalized.Contains("fishescaped",StringComparison.Ordinal)
-            &&(normalized.Contains("itescaped",StringComparison.Ordinal)||normalized.Contains("fishwasreallystrong",StringComparison.Ordinal))
-            &&(normalized.Contains("anotherrod",StringComparison.Ordinal)||normalized.Contains("fishingline",StringComparison.Ordinal)||normalized.Contains("upgradeline",StringComparison.Ordinal));
-    }
-}

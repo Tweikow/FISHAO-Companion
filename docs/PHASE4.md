@@ -1,3 +1,5 @@
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
 # Phase 4 — Inventaire, Profil et diagnostics — 1.0.56
 
 Développement isolé demandé le 05/12/2026. Aucune installation, migration ou restauration personnelle ; aucune action de jeu, suppression de sauvegarde, publication ou opération Git d’écriture. Les changements préexistants de phase 3 sont conservés. Copie des sources et documents avant intervention dans `.tools/phase4-source-before` ; image OCR dans `.tools/phase4-private`, hors Git et paquets.

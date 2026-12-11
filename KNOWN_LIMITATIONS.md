@@ -1,75 +1,57 @@
-# Limites connues — version initiale
+> État courant 1.0.81 : correctif préparé, validation Windows en attente. Voir la section 1.0.81 en fin de document.
 
-## Acquisition 1.0.41 — 04/12/2026
+## Suivi 1.0.80 — Jardin (préparé, non validé)
+Version 1.0.79 : correctif budget préparé, résultats de compilation et essais non communiqués. 1.0.78 : 23/24, scanner intermittent. 1.0.80 ajoute Jardin : gestion manuelle persistante par identifiant dans les paramètres SQLite (`garden-species-v1`), indépendante du stock ; catalogue Home Backyard uniquement, une entrée par espèce, ajout multiple et retrait. Présentation Farm commune, prix actuels et maximum observé, équipements et coûts. Le catalogue local contient 83 espèces et des probabilités Home Backyard publiées par catégorie. Simulation provisoire : seules les espèces ajoutées sont retenues, sans redistribution des probabilités absentes. Aucune preuve que ces probabilités décrivent un jardin personnalisé. Comparaison avec les autres zones et inclusion désactivable (`garden-include-v1`, défaut activé) ; classement en FB, dépenses FC distinctes. Les boosters et paramètres Farm sont partagés. Pas de migration ni modification du scanner, captures, Auto-QTE, ventes ou échecs. La validation des probabilités réelles reste prévue en 1.0.81. Tests .NET/WPF et jeu non exécutés ici.
 
-Le filtre de qualité n'est pas une preuve OCR de chaque champ. La variante précoce perd une taille au rejeu et reste désactivée. Dix-sept prises admises sont enregistrées, une taille inconnue dans le bloc à confirmation ; pas de dénominateur indépendant de tous les poissons pêchés ni de preuve de zéro perte sur des milliers de prises. La mesure par opacité estime le quasi-retour au fond, pas la disparition complète ou le prochain lancer. Le client prévoit délai 250 ms puis fondu 250 ms ; les objectifs de visibilité totale sous 250 ms et de réduction 50–67 % ne sont pas démontrés. Fréquences élevées, DPI/espèces/charge et sessions prolongées restent à valider. Voir docs/CAPTURE_READINESS.md.
+# Limites actuelles
 
-## État 1.0.35 — 03/12/2026
+| ID | Anomalie | Priorité | État / preuve |
+|---|---|---|---|
+| BUG-001 | Ventes intermittentes | P0 | Clos par suppression 1.0.71 |
+| BUG-002 | Anciennes ventes invisibles | P0 | Corrigé 1.0.69, lecture historique conservée |
+| BUG-003 | Faux positifs et espèces manquantes au scan | P0 | Corrigé sur échantillon 1.0.66–68 ; distinct de BUG-012 |
+| BUG-004 | Niveau non reconnu dans Farm | P1 | Ouvert, HUD visible mais non reconnu |
+| BUG-005 | Compteur explicite des échecs absent | P2 | À requalifier après suppression : ne pas afficher de taux automatique non fiable |
+| BUG-006 | Overlay minuscule au lancement | P1 | Ouvert |
+| BUG-007 | Confirmations répétitives | P1 | Corrigé 1.0.67–68 sur échantillon |
+| BUG-008 | Ambiguïté BETTA / Marine Betta | P1 | Corrigé 1.0.68, 10/10 tests utilisateur |
+| BUG-009 | Blocage Windows/souris lors des ventes | P0 | Disparu sur essais 1.0.71 ; cause système exacte non profilée |
+| BUG-010 | Diminution de stock non visible comme synchronisation | P1 | Ouvert, test 1.0.71 échoué |
+| BUG-011 | Historique des synchronisations inaccessible | P1 | Ouvert, test 1.0.71 échoué |
+| BUG-012 | Scan interrompu sur Red Bellied Pacu | P1 | Ouvert : Red Bellied Pacu, page 2/2, fiche 3, quantité 1 ; scan refonctionne après vente selon utilisateur. 1.0.76 prépare une récupération générique, cause exacte inconnue ; à tester |
+| BUG-013 | Fermeture automatique des poissons échappés | P1 | Clos sur essais 1.0.75 : B/C ignorées, captures conservées |
+| BUG-014 | Blocage Guppy | P1 | Corrigé sur les essais 1.0.77 |
+| BUG-015 | Classement appâts FC à efficacité équivalente | P1 | Validée sur les essais 1.0.78 |
+| BUG-016 | Taille de capture absente | P1 | Ouvert, Mad Barb |
+| BUG-017 | Budget FC excessif | P1 | 1.0.79 préparée |
+| BUG-018 | Énergie obsolète possible | P1 | À vérifier |
+| TECH-001 | Quatre avertissements xUnit2031 dans JournalTests.cs | P3 | Ouvert, lignes 32/33/38/42 du journal 1.0.74 |
 
-Après correction du moteur OCR disponible, du chiffre 1, du curseur de saisie et des boutons au survol, une vente manuelle réelle Blue Striped Grunt ×1 à 6 FB a été reconnue et enregistrée une seule fois sur le profil de test. 2 317 tests métier, 17 contrôles UI ciblés, huit essais numériques Windows OCR et trois références passent. Les sections antérieures ou notes « reprise en cours » ci-dessous sont historiques.
+Les priorités sont de travail, non des mesures de gravité universelles. Un bug clos sur échantillon n'est pas une garantie exhaustive.
 
-La validation native porte sur le poste actuel, le client anglais et un cas représentatif ; elle ne garantit pas chaque espèce, Shiny, langue ou DPI. Les lectures ambiguës et confirmations trop brèves conservent le stock. Les ventes faites pendant les anciens essais ratés n’ont pas été appliquées rétroactivement au profil personnel ; utiliser la synchronisation d’inventaire pour remettre son stock à jour.
-
-## Ventes manuelles observées — 03/12/2026
-
-Évolution locale décrite dans [MANUAL_SALES](docs/MANUAL_SALES.md). Essais sur les trois images de référence et profil isolé ; aucune validation d’une vente réelle avec ce code. Anglais, noms exacts et boutons visibles requis ; autres langues/DPI et variantes Shiny natives non validés. Confirmation fermée trop vite, transition illisible ou perte de premier plan : vente éventuellement manquée, stock conservé. Aucune attente rejouée au redémarrage. Correction du dernier lot seulement, refusée après resynchronisation du stock. Aucun changement de la version installée.
-
-Mise à jour de l'interface : tous les écrans produit et confirmations sont intégrés à la fenêtre overlay. Les fenêtres natives de choix de fichiers et les erreurs de démarrage avant création du panneau restent système. L'interface unifiée a été vérifiée sur ce PC (20 scénarios WPF, contrôle visuel inventaire/retour) ; DPI variés et autres configurations d'écran restent à valider.
-
-Cette livraison ne couvre pas tout le cahier des charges de 44 sections.
-
-- Catalogue complété : 615 espèces détaillées et 615 espèces avec prix normal/Shiny. Les horaires, saisons et conditions spéciales restent incomplets.
-- Historique réel initial : une seule journée. Aucune recommandation robuste avant accumulation d'observations.
-- Fuseau serveur et heure de renouvellement non vérifiés. Journées groupées par observation UTC, non par date économique certaine.
-- Conditions horaires, saisons et règles spéciales des fiches non collectées : disponibilité inconnue, pas de faux statut « disponible ».
-- Optimisation descriptive zone/appât, sans modèle probabiliste officiel ni segmentation équipement/boosters/saison ; XP inconnue conservée comme inconnue. Pas d'optimisation avancée de missions/collections.
-- Profil, budgets et notes disponibles ; suivi structuré complet des missions, collections, événements, reproduction, arbres et activités non implémenté.
-- Calendrier hebdomadaire du marché seulement, pas de calendrier saisonnier exhaustif.
-- Inventaire individuel et sorties disponibles ; correction complète/annulation des captures et fusion des exports personnels non implémentées. Une sauvegarde SQLite permet une restauration complète.
-- Overlay principal : transparence, dimensions et visibilité des cartes configurables. Ordre des cartes non réorganisable, thème unique ; modes spécialisés poisson ciblé/optimisation non livrés.
-- Alertes de seuil locales seulement, sans notification système ni surveillance après fermeture ; suppression/édition des règles non livrée.
-- OCR automatique calibré sur le panneau anglais réel : Bluegill 15 cm validé, anti-doublon vérifié sur quatre lectures. Les langues, Shiny et configurations d'affichage supplémentaires restent à valider. Panneau lisible et jeu au premier plan nécessaires ; une image vérifiée ou deux lectures pour une correspondance approximative. Pas de promesse de détection si le panneau est fermé trop vite, tronqué ou masqué.
-- Overlay sans bordure, premier plan, mode traversant, icône de récupération et raccourcis fixes Ctrl+Alt+F8/F9 implémentés. Le dernier poisson et l'inventaire sont désormais alimentés automatiquement par les captures observées. Les poissons antérieurs au lancement et les ventes ne sont pas récupérés par lecture d'inventaire complète.
-- Pas d'illustrations de poissons redistribuées : droits non établis.
-- Tests multi-écran, DPI variés, plein écran, persistance sur longue durée et performances en parallèle d'une session prolongée non effectués.
-- Les comparaisons et graphiques portent uniquement sur les observations réellement importées/saisies. La marge estimée est partielle si des prix manquent.
-
-Les boutons indisponibles dans l'interface sont désactivés avec explication. Les fonctions avancées absentes ne sont pas présentées comme opérationnelles.
-
-Synchronisation Fish : lecture d’une fiche et du compteur validée sur ce client ; parcours complet par bouton, client réellement multipage, variantes Shiny et DPI/langues différents non validés. Lecture ambiguë/vide : stock conservé. Les tailles individuelles ne figurent pas dans les fiches agrégées du jeu et restent inconnues après import. Le total est calculé sur les derniers prix wiki, pas un prix de vente garanti.
-
-Marché : une seule journée de prix réels actuellement disponible. Les min/max indiquent des extrêmes observés, pas des records historiques exhaustifs du serveur. Aucun taux de capture chiffré n’a été trouvé dans le wiki public ; les multiplicateurs de rareté ne sont pas convertis en pourcentages. Horaires, saisons et XP absents du catalogue local restent signalés comme inconnus ; lien vers chaque fiche officielle. Les mises à jour du site peuvent être momentanément refusées (403) : conservation des relevés.
-
-Farm 1.0.17 : classement limité aux 1–3 étoiles Dough et aux lieux explicitement documentés. Les probabilités arrondies, horaires, saisons et cannes sont un instantané public au 01/12/2026. Aucune mesure de cadence, d’échecs ou de coûts. Pas de déduction du niveau ni de l’équipement possédé : filtre et prérequis affichés. Une canne conseillée est une heuristique de confort avec un fil adapté, pas une obligation du jeu. L’actualisation à 01 h nécessite l’application ouverte ; sinon rattrapage au lancement, sous réserve d’accès à la source.
-
-1.0.18 : lecture de l’étoile calibrée sur le client anglais fourni, limitée au jeu au premier plan et à un HUD visible. Trois observations ne constituent pas une garantie OCR universelle. Farm reste limité aux 1–3 étoiles, aux chances et accès documentés ; coûts de matériel neuf par lots, pas de déduction du stock déjà possédé, pas de calcul mesuré de cadence/échecs/énergie. FC non convertis en FB. Tournois et déblocages spécifiques non confirmés exclus. Le bouton de récupération utilise un petit HWND possédé uniquement pour rester cliquable malgré WS_EX_TRANSPARENT ; toutes les pages restent dans l’overlay.
+Les captures brèves peuvent être manquées ; les tests sur un seul poste ne couvrent pas toutes les résolutions et espèces. Après retrait des échecs automatiques, aucun taux de réussite automatique global fiable. Le journal v1 ne reconstruit pas les anciennes opérations absentes.
 
 
-## Farm 1.0.30
-Le classement est une projection nette sur les poissons 1–3 étoiles, aux probabilités publiques arrondies. Taux de réussite déclaré, aucune performance par minute promise. Stock de matériel existant non déduit (lots neufs). Les poissons de taille maximale au-dessus de la moyenne canne/ligne ne sont pas valorisés : choix prudent, pas impossibilité du jeu. Déblocages individuels de poissons non confirmés exclus. Nombre de voyages et énergie disponibles déclarés, pas observés. Pass Palm actif déclaré par date ; accès spéciaux confirmés dans Options. Bonus de chance/puissance, variation de temps et stock de matériel restant non modélisés. Les tarifs d’accès/énergie sont ceux vérifiés le 02/12/2026 et ne sont pas resynchronisés automatiquement.
+## Historique de préparation 1.0.77 — 10 décembre 2026
+La 1.0.76 est installée : 10 réussites, 1 échec (scan complet), 8 non testés. Guppy, page 1/2, quantité 1 : « L’onglet Fish ou sa disposition n’est pas reconnu. Aucun changement effectué. » Les contrôles de sélection, de pagination, de quantité et de complétude restent obligatoires. La 1.0.77 prépare une relecture OCR ciblée du libellé Fish, une invalidation du cache après refus, une reprise du contrôle avant navigation et des messages distincts. La cause exacte en jeu n’est pas confirmée ; compilation, tests et validation restent à faire. Politique Farm inchangée, prévue en 1.0.78.
+
+Note de suivi : l’ancien identifiant BUG-014 consacré aux appâts est réindexé BUG-015 pour correspondre au registre communiqué ; BUG-014 désigne Guppy.
 
 
-### Essai natif du 03/12/2026
-Les essais initiaux réels n’ont pas retiré de stock : échecs de moteur OCR anglais indisponible, validation du rectangle du 1, masque du bouton éclairci. Ces défauts sont corrigés dans les sources, avec 84 tests ciblés réussis ; la validation d’un enregistrement réel après correction reste en attente. Le client observé reste anglais, moteur Windows en-US prioritaire avec repli du profil fr-FR désormais partagé avec l’inventaire. Les ventes réalisées pendant les essais ne sont pas automatiquement rattrapées dans le profil personnel installé ; resynchroniser son stock par la fonction existante.
+## Suivi 1.0.78 — 10 décembre 2026
+1.0.77 installée et validée en jeu : 17/17 (six navigation, six fiabilité, cinq non-régression). Guppy reconnu et dépassé, deux scans complets successifs, pagination, espèces/quantités, mémoire, validation et annulation correctes ; captures, fermeture, Auto-QTE, fluidité et suppression des ventes/échecs confirmées. Red Bellied Pacu non retesté. Nombre de tests .NET de 1.0.77 non communiqué. 1.0.78 préparée : appâts gratuits/FB prioritaires à catégorie/efficacité identiques ; alternative FC explicite si admissible ; cannes inchangées. Cases Luck II, radar bleu et Magic Watch, simulation déclarative et couverture réglable ; pas d’activation, achat ni renouvellement automatique. Compilation, tests .NET et validation en jeu de 1.0.78 restent à faire.
+
+## Suivi 1.0.79 — 10 décembre 2026
+1.0.78 installée et testée : 23/24 (économie 7/7, boosts 9/9, non-régression 7/8). Seul échec de la campagne : synchronisation, Guppy page 2/2 quantité 1 ; motif non affiché. BUG-014 réouvert ; Pacu non retesté. Niveau 74 visible mais saisi manuellement (BUG-004), taille Mad Barb absente (BUG-016), énergie potentiellement ancienne (BUG-018, à vérifier). Appâts imposés : Worms 10 361,83 FB nets / Grasshoppers 17 861,83 FB nets, 805,2 captures chacun, plan Grasshoppers 129 FC au total (BUG-017). Gains déclarés 10–15 FC/jour. Le classement automatique FB est validé sur les essais. Correction syntaxique locale du test FarmBoostPolicyTests (RadarWaitSeconds=4), nombre final de tests .NET non communiqué.
+1.0.79 préparée : plafond FC visible et persistant via farm-budget-v1, défaut 15 FC si absent/illimité ; un plafond explicite existant est conservé. Gains quotidiens indicatifs modifiables (défaut 15 FC, farm-daily-fc-v1). Coût total du plan, alternatives et choix imposés bornés ; motif de dépassement si aucun plan admissible mais candidats hors plafond. Pas de conversion FB/FC, boosts supposés déjà disponibles et hors achats. Scanner, captures, Auto-QTE, chances et cannes inchangés. Compilation, tests .NET et jeu à valider.
 
 
-## Calendrier et Auto-QTE — évolution locale 03/12/2026
+## Suivi 1.0.80 — correctif visuel Jardin (10 décembre 2026)
+1.0.80 installée selon capture utilisateur ; sélection des espèces illisible (fond clair et texte blanc). Correctif préparé : fond sombre opaque, texte clair, survol, sélection et focus contrastés, style local au sélecteur. Aucun changement de logique, de données ou de probabilités. Compilation et vérification visuelle sous Windows à effectuer ; campagne 1.0.80 non communiquée.
 
-Version 1.0.39 installée le 04/12 : [mesures et limites du nouveau pilotage](docs/QTE_RELIABILITY.md). Les simulations ne prouvent pas les victoires en jeu. Le modèle nominal d’impulsion/dérive et le masque vert restent approximatifs ; le cas étroit de stress échoue encore et une régression existe à cadence lente. La cadence précise et les délais de capture sont vérifiés dans une fenêtre synthétique, avec émetteur factice ; consommation du clavier et retard de présentation du client non mesurés. Objectif « tous les QTE » non validé. L’accord des tests est acquis ; aucun QTE observé pendant les 351,7 s de diagnostic réel autorisé, donc aucun nouveau taux réel mesuré.
-
-Repères calibrés sur les images et le client anglais fournis ; aucune fiabilité universelle annoncée. Le détecteur de QTE refuse les images ambiguës, périmées, jauges incomplètes ou panels multiples ; domaine de largeur de jauge 110–599 pixels. Une capture cliente supérieure à 6000×4000 est refusée pour borner les ressources. Aucun service QTE actif sur les profils de test. Transport WM_KEYDOWN/UP adressé au jeu : fonctionnement réel sous AIR à vérifier avec accord. Aucune pêche automatique de test effectuée. Les panneaux inconnus de l’ancienne file sont conservés sans confirmation ; calendriers prouvés déplacés vers rejected-panels sans destruction.
-
-
-### Actualisation après essai réel du 03/12/2026
-Transport directionnel AIR validé sur une phase réelle autorisée, avec capture réussie et tous les relâchements observés. Zone verte mesurée et corrections adaptatives, maintien de touche confirmé jusqu’à 563 ms. Les limites antérieures « transport encore à valider » sont levées pour ce client/cas uniquement ; aucun test réel identifié sur poisson rare/gros à zone très étroite.
-
-
-### Entrées manuelles — correctif 1.0.38
-Un key-up physique pouvait effacer le maintien dans AIR alors que le contrôleur le croyait actif. Resynchronisation des quatre directions locales à chaque lecture valide ; les autres entrées ne sont pas bloquées. Boutons appuyés/survolés acceptés. Tests de continuité simulés et relecture d’images réussis ; aucun nouveau taux de victoire réel annoncé pour ce correctif. Les actions qui ferment/masquent le QTE et l’arrêt volontaire restent naturellement hors phase pilotable.
-
-
-## Capture rapide 1.0.40
-Voir docs/CAPTURE_PERFORMANCE.md. Les tests de conservation à 50–500 ms commencent après acquisition ; aucune garantie universelle de détection d’une fiche visible 50 ms. Trois absences arment la prochaine génération ; un intervalle jamais observé ne peut être reconstruit. File finie sans éviction, message en saturation ; une fermeture manuelle malgré refus ou une panne disque persistante suivie d’un arrêt forcé peut perdre une image non sauvegardée. GPU et session de plusieurs heures non mesurés. Les percentiles de quelques prises ne sont pas des garanties de queue.
-
-
-La cohorte précise donne un envoi Échap vers 20 ms mais une première absence visuelle vers 323 ms. Le client local prévoit 250 ms d’attente et 250 ms de fondu. L’objectif de baisse de 50–67 % de la visibilité n’est pas prouvé. Les 14 lots admis conservés ne prouvent pas qu’aucune popup n’a échappé à la détection.
+## 1.0.81 — Farm / Jardin compact et retrait des Guides
+- 1.0.80 affichage : 10/10 tests utilisateur réussis (fond, texte, survol, sélection simple/multiple, recherche, conservation de sélection, ajout, annulation, défilement).
+- 1.0.81 préparée : résultats en tête, raretés sur une ligne, budget compact, options à deux colonnes et actions fixes, niveau discret dans Farm uniquement, tableaux resserrés et comparaison graphique indicative du Jardin.
+- Guides retirés du menu, du code, du catalogue distribué et des tests dédiés ; données de pêche et documentation historique conservées.
+- Probabilités Jardin toujours filtrées sans redistribution : modèle non calibré. Aucun nouveau coefficient.
+- Compilation WPF, tests automatisés et rendu Windows non exécutés ici. Validation 1.0.79 complète non communiquée ; scanner Guppy, niveau/énergie et tailles restent ouverts.

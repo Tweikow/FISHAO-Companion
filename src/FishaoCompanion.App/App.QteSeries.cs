@@ -27,13 +27,12 @@ public partial class App
             while(timer.Elapsed.TotalSeconds<seconds&&tracker.Results.Count<target&&!overlay.QteTrialState().Stopped){
                 await Task.Delay(40);
                 var sample=overlay.LatestQteSample;if(sample==null||sample.Ms==lastSample)continue;lastSample=sample.Ms;
-                bool result=false,escape=false;
+                bool result=false;
                 if(tracker.Active&&sample.Reading==null&&sample.Foreground){
                     var frame=GameVisualCapture.CaptureResultRegion(GameVisualCapture.FindGame());
                     result=frame!=null&&ResultPanelVisual.IsCaptureResult(frame.Bgra,frame.Width,frame.Height);
-                    if(!result&&frame!=null)escape=QteOutcomeEvidence.IsEscape(await LiveCatchMonitor.RecognizePixels(InventoryVisualReader.Engine(),frame));
                 }
-                if(tracker.Observe(sample.Reading,sample.Foreground,result,sample.Ms,escape)!=null)Save(false);
+                if(tracker.Observe(sample.Reading,sample.Foreground,result,sample.Ms)!=null)Save(false);
             }
         }catch(Exception ex){issues.Add(ex.ToString());}
         finally{

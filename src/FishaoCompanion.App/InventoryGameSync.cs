@@ -1,10 +1,9 @@
 using System.Runtime.InteropServices;
 using FishaoCompanion.Core;
-using FishaoCompanion.Infrastructure;
 
 namespace FishaoCompanion.App;
 
-internal sealed record InventoryNameQuestion(CapturedPixels Frame,InventoryScreen Screen,InventoryLayout Layout,int Slot);
+internal sealed record InventoryNameQuestion(CapturedPixels Frame,InventoryScreen Screen,InventoryLayout Layout,int Slot,string Reason="",InventoryStack[]? AlreadyRead=null);
 
 // The sole game-input exception: observed Fish cards and inventory page arrows only.
 internal sealed class InventoryGameSync
@@ -13,15 +12,15 @@ internal sealed class InventoryGameSync
     private readonly CancellationToken token;
     private readonly Action<string> progress;
     private readonly Windows.Media.Ocr.OcrEngine engine=InventoryVisualReader.Engine();
+    private readonly InventoryVisualConfirmation[] memory;
+    private readonly List<InventoryVisualConfirmation> learned=new();
+    public InventoryVisualConfirmation[] Learned=>learned.ToArray();
     private nint game;
     private bool focusSettled;
     private (CapturedPixels Frame,InventoryScreen Screen,InventoryLayout Layout)? cached;
     public long ElapsedMs { get; private set; }
     public int ReadCount { get; private set; }
-    private readonly Func<InventoryNameQuestion,Task<Fish?>>? resolve;
-    private readonly Store? visualStore;
-    private InventoryVisualConfirmation[] visualMemory;
-    private readonly Dictionary<(int Page,int Slot),(Fish Fish,int Quantity,Variant Variant,string Image)> confirmed=[];
+    private readonly Func<InventoryNameQuestion,Task<InventoryStack?>>? resolve;
     private async Task<CapturedPixels> WaitForFrame()
     {
         token.ThrowIfCancellationRequested();
@@ -44,18 +43,20 @@ internal sealed class InventoryGameSync
             await Task.Delay(100,token);
         }
     }
-    public InventoryGameSync(Fish[] fish,CancellationToken token,Action<string> progress,Func<InventoryNameQuestion,Task<Fish?>>? resolve=null,Store? visualStore=null){this.fish=fish;this.token=token;this.progress=progress;this.resolve=resolve;this.visualStore=visualStore;visualMemory=visualStore?.Get("inventory-confirmed-visuals-v1",Array.Empty<InventoryVisualConfirmation>())??[];}
+    public InventoryGameSync(Fish[] fish,CancellationToken token,Action<string> progress,Func<InventoryNameQuestion,Task<InventoryStack?>>? resolve=null,InventoryVisualConfirmation[]? memory=null){this.fish=fish;this.token=token;this.progress=progress;this.resolve=resolve;this.memory=memory??[];}
     private async Task<(CapturedPixels Frame,InventoryScreen Screen,InventoryLayout Layout)> Read(bool thorough=false)
     {
         for(int attempt=0;;attempt++){
             token.ThrowIfCancellationRequested();
             var frame=await WaitForFrame();
-            var anchors=cached is { } prior&&InventoryVisualReader.SamePanel(prior.Frame,frame,prior.Layout)?InventoryVisualReader.Anchors(prior.Screen,prior.Layout):null;
-            var words=await InventoryVisualReader.Words(engine,frame,thorough,anchors);ReadCount++;
+            var anchors=attempt==0&&cached is { } prior&&InventoryVisualReader.SamePanel(prior.Frame,frame,prior.Layout)?InventoryVisualReader.Anchors(prior.Screen,prior.Layout):null;
             try{
+                var words=await InventoryVisualReader.Words(engine,frame,thorough||attempt>0,anchors);ReadCount++;
                 var (screen,layout)=InventoryVisualReader.Parse(frame,words,fish);
                 token.ThrowIfCancellationRequested();cached=(frame,screen,layout);return(frame,screen,layout);
-            }catch(InvalidOperationException)when(attempt<5){
+            }catch(InvalidOperationException ex)when(attempt<5){
+                cached=null; // Never retry with the structural OCR that just failed.
+                progress($"Nouvelle lecture du panneau ({attempt+1}/5) · {ex.Message}");
                 // Restoring or resizing the client can briefly expose a partially drawn panel.
                 // Retry observation only; no input is allowed until all panel guards pass again.
                 await Task.Delay(180,token);
@@ -64,6 +65,7 @@ internal sealed class InventoryGameSync
     }
     public async Task<InventorySnapshot> Scan(Action<InventorySnapshot>? pageVerified=null)
     {
+        learned.Clear();
         progress("Ouvrez Fish dans le jeu et cliquez dans sa fenêtre. Lecture en attente pendant 30 secondes…");
         var watch=System.Diagnostics.Stopwatch.StartNew();
         var initial=await Read();int total=initial.Screen.TotalPages;
@@ -76,44 +78,46 @@ internal sealed class InventoryGameSync
             for(int slot=0;slot<slots;slot++){
                 progress($"Lecture et vérification · page {page}/{total} · fiche {slot+1}/{slots}. Gardez le jeu au premier plan.");
                 await Navigate(current.Screen,slot,null);
-                var gate=new InventoryReadingGate();InventoryStack? accepted=null;
-                var evidence=new Queue<(string[] Headers,string[] Descriptions)>();int? lastQuantity=null;int stableQuantity=0;Variant lastVariant=Variant.Normal;
+                var gate=new InventoryReadingGate(3);InventoryStack? accepted=null;
+                int stableSelection=0;
+                var previous=rows.Concat(pages.SelectMany(p=>p.Stacks)).ToArray();
                 for(int attempt=0;attempt<8;attempt++){
-                    if(attempt==4){progress($"Relecture renforcée · page {page}/{total}, fiche {slot+1}…");await Navigate(current.Screen,slot,null);evidence.Clear();gate=new();}
+                    if(attempt==4){progress($"Relecture renforcée · page {page}/{total}, fiche {slot+1}…");await Navigate(current.Screen,slot,null);stableSelection=0;gate=new(3);}
                     current=await Read(thorough:attempt>=2);
                     if(current.Screen.Page!=page||current.Screen.TotalPages!=total||current.Screen.Slots!=slots)throw new InvalidOperationException("La page ou la grille a changé. Aucun changement local.");
-                    if(current.Screen.SelectedSlot!=slot){gate=new();evidence.Clear();stableQuantity=0;await Task.Delay(80,token);continue;}
+                    if(current.Screen.SelectedSlot!=slot){gate=new(3);stableSelection=0;await Task.Delay(80,token);continue;}
                     var screen=current.Screen;
-                    if(screen.Quantity!=lastQuantity||screen.Variant!=lastVariant){evidence.Clear();stableQuantity=0;}
-                    lastQuantity=screen.Quantity;lastVariant=screen.Variant;if(lastQuantity.HasValue)stableQuantity++;
-                    if(screen.Identity?.Conflict==true)evidence.Clear();
-                    else evidence.Enqueue((screen.Headers??[],screen.Descriptions??[]));
-                    while(evidence.Count>3)evidence.Dequeue();
-                    var identity=screen.Identity?.Conflict==true?screen.Identity:InventoryRecognition.Analyze(evidence.SelectMany(e=>e.Headers),evidence.SelectMany(e=>e.Descriptions),fish);
-                    var selected=identity?.Fish is Fish found&&screen.Quantity is int amount?new InventoryStack(found.Id,screen.Variant,amount):null;
-                    if(selected==null&&visualMemory.Length>0&&screen.Quantity is int rememberedQuantity){
-                        var remembered=InventoryVisualMemory.ResolvePositions(visualMemory,InventoryVisualKey.Positions(current.Frame,current.Layout),screen.Variant,fish);
-                        if(remembered!=null)selected=new(remembered.Id,screen.Variant,rememberedQuantity);
+                    stableSelection++;
+                    // Keep the three-frame gate for both strict OCR and safe memory.
+                    var selected=InventoryRecognition.StrictStack(screen.Headers??[],screen.Descriptions??[],fish,screen.Variant,screen.Quantity);
+                    if(selected==null&&memory.Length>0){
+                        try{selected=InventorySafeMemory.Recall(memory,InventoryVisualKey.Positions(current.Frame,current.Layout),screen.Headers??[],screen.Descriptions??[],fish,screen.Variant,screen.Quantity);}
+                        catch(InvalidOperationException){/* Unreadable fingerprint: require OCR or manual confirmation. */}
                     }
-                    // An explicit choice remains valid during immediate verification only while
-                    // the same thumbnail, page/slot, quantity and variant are unchanged.
-                    if(screen.Quantity is int q&&confirmed.TryGetValue((page,slot),out var prior)&&q==prior.Quantity&&screen.Variant==prior.Variant&&Fingerprint(current.Frame,current.Layout)==prior.Image)
-                        selected=new(prior.Fish.Id,prior.Variant,q);
                     if(gate.Observe(selected)){accepted=selected;break;}
                     await Task.Delay(35,token);
                 }
-                if(accepted==null&&resolve!=null&&current.Screen.SelectedSlot==slot&&stableQuantity>=2&&current.Screen.Quantity is int quantity){
-                    progress($"Une fiche à confirmer · page {page}/{total}, fiche {slot+1}. La lecture reprendra ensuite.");
-                    var choice=await resolve(new(current.Frame,current.Screen,current.Layout,slot));token.ThrowIfCancellationRequested();
+                // Do not skip a physical slot or merge two stacks on uncertain OCR.
+                bool duplicate=accepted!=null&&InventoryScanRecovery.IsDuplicate(accepted,previous);
+                if((accepted==null||duplicate)&&resolve!=null&&current.Screen.SelectedSlot==slot&&stableSelection>=2){
+                    string reason=duplicate?"Espèce et variante déjà lues : vérifiez cette fiche sans modifier les précédentes.":
+                        current.Screen.Quantity==null?"Quantité illisible : recopiez la quantité visible dans le jeu.":"Lectures non concordantes : vérifiez le nom, la variante et la quantité.";
+                    progress($"Confirmation requise · page {page}/{total}, fiche {slot+1} : {reason}");
+                    var choice=await resolve(new(current.Frame,current.Screen,current.Layout,slot,reason,previous));token.ThrowIfCancellationRequested();
                     if(choice==null)throw new OperationCanceledException("Confirmation annulée.");
-                    if(!fish.Any(f=>f.Id==choice.Id))throw new InvalidOperationException("Poisson hors catalogue.");
-                    confirmed[(page,slot)]=(choice,quantity,current.Screen.Variant,Fingerprint(current.Frame,current.Layout));
-                    var visualKey=InventoryVisualKey.From(current.Frame,current.Layout);
-                    visualMemory=visualMemory.Where(c=>c.Thumbnail!=visualKey.Thumbnail||c.Title!=visualKey.Title||c.Variant!=current.Screen.Variant).Append(new(choice.Id,current.Screen.Variant,visualKey.Thumbnail,visualKey.Title,DateTimeOffset.UtcNow)).TakeLast(2048).ToArray();
-                    visualStore?.Set("inventory-confirmed-visuals-v1",visualMemory);
-                    accepted=new(choice.Id,current.Screen.Variant,quantity);
+                    if(!InventoryScanRecovery.IsValid(choice,previous,fish))throw new InvalidOperationException($"Page {page}/{total}, fiche {slot+1} : confirmation invalide ou doublon. Stock conservé.");
+                    accepted=choice;
+                    // Only the identity is learned, never the entered quantity. Existing final review
+                    // and unchanged-stock check still gate persistence of these confirmations.
+                    try{
+                        var key=InventoryVisualKey.From(current.Frame,current.Layout);
+                        learned.Add(new(choice.FishId,choice.Variant,key.Thumbnail,key.Title,DateTimeOffset.UtcNow));
+                    }catch(InvalidOperationException){/* No usable fingerprint; do not memorize. */}
                 }
-                if(accepted==null)throw new InvalidOperationException($"Page {page}/{total}, fiche {slot+1} : lecture encore incertaine après plusieurs essais. {current.Screen.Issue} L’inventaire local est conservé.");
+                if(accepted==null||!InventoryScanRecovery.IsValid(accepted,previous,fish)){
+                    string reason=stableSelection<2?"La sélection de la fiche n’a pas été confirmée sur deux images.":duplicate?"Espèce et variante déjà lues.":"Lecture encore incertaine après plusieurs essais.";
+                    throw new InvalidOperationException($"Page {page}/{total}, fiche {slot+1} : {reason} {current.Screen.Issue} L’inventaire local est conservé.");
+                }
                 rows.Add(accepted);
             }
             pages.Add(new(page,total,rows.ToArray()));
@@ -123,25 +127,22 @@ internal sealed class InventoryGameSync
         var observed=new InventorySnapshot(Guid.NewGuid().ToString("N"),DateTimeOffset.UtcNow,pages.ToArray());
         observed.Validate(fish);ElapsedMs=watch.ElapsedMilliseconds;return observed;
     }
-    private static string Fingerprint(CapturedPixels frame,InventoryLayout layout)
-    {
-        int x=(int)(layout.X-195*layout.Scale),y=(int)(layout.Y+62*layout.Scale),size=(int)(60*layout.Scale);
-        var pixels=new List<byte>();
-        for(int row=0;row<size;row+=2)for(int col=0;col<size;col+=2){
-            int px=x+col,py=y+row;if(px<0||py<0||px>=frame.Width||py>=frame.Height)throw new InvalidOperationException("Vignette hors image.");
-            int p=(py*frame.Width+px)*4;pixels.Add((byte)(frame.Bgra[p]>>4));pixels.Add((byte)(frame.Bgra[p+1]>>4));pixels.Add((byte)(frame.Bgra[p+2]>>4));
-        }
-        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels.ToArray()));
-    }
     private async Task Navigate(InventoryScreen screen,int? slot,bool? next)
     {
         while(true){
         token.ThrowIfCancellationRequested();
         // Revalidate immediately before every input. Never click outside the observed Fish panel.
         var frame=await WaitForFrame();
-        var fresh=cached is { } prior&&InventoryVisualReader.SamePanel(prior.Frame,frame,prior.Layout)
-            ?(Frame:frame,Screen:InventoryVisualReader.Parse(frame,prior.Screen.Words,fish).Screen,Layout:prior.Layout)
-            :await Read();
+        (CapturedPixels Frame,InventoryScreen Screen,InventoryLayout Layout) fresh;
+        if(cached is { } prior&&InventoryVisualReader.SamePanel(prior.Frame,frame,prior.Layout)){
+            try{
+                var parsed=InventoryVisualReader.Parse(frame,prior.Screen.Words,fish);
+                fresh=(frame,parsed.Screen,parsed.Layout);
+            }catch(InvalidOperationException){
+                cached=null;
+                fresh=await Read(thorough:true);
+            }
+        }else fresh=await Read();
         if(fresh.Screen.Page!=screen.Page||fresh.Screen.TotalPages!=screen.TotalPages)
             throw new InvalidOperationException("La page a changé pendant la pause. Relancez la lecture ; inventaire local conservé.");
         if(slot is int index&&(index<0||index>=fresh.Screen.Slots))throw new InvalidOperationException("Fiche absente.");
@@ -158,7 +159,7 @@ internal sealed class InventoryGameSync
         if(!GameVisualCapture.IsForegroundGame(game))continue;
         var inputs=new[]{new Input{Type=0,Mouse=new MouseInput{Flags=2}},new Input{Type=0,Mouse=new MouseInput{Flags=4}}};
         if(SendInput(2,inputs,Marshal.SizeOf<Input>())!=2)throw new InvalidOperationException("Clic de consultation non envoyé.");
-        await Task.Delay(65,token);
+        await Task.Delay(180,token);
         return;
         }
     }

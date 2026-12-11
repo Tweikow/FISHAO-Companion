@@ -20,10 +20,9 @@ public partial class App
             int input=Array.IndexOf(args,"--images");
             int escapedImage=Array.IndexOf(args,"--escape-image");
             if(escapedImage>=0){
-                var escaped=Load(args[escapedImage+1]);var text=await LiveCatchMonitor.RecognizePixels(InventoryVisualReader.Engine(),escaped);
-                Check(QteOutcomeEvidence.IsEscape(text),"Image utilisateur THE FISH ESCAPED : échec explicite confirmé");
+                var escaped=Load(args[escapedImage+1]);
                 Check(!ResultPanelVisual.IsCaptureResult(escaped.Bgra,escaped.Width,escaped.Height),"Panneau d’échec : aucune capture créée");
-                images.Add(new{Kind="Escape",Text=text,Loss=true});
+                images.Add(new{Kind="NonCapture",Rejected=true});
             }
             if(input>=0){
                 var calendar=Load(args[input+1]);var qte=Load(args[input+2]);

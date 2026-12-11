@@ -29,10 +29,6 @@ public class CoreTests
     [Theory][InlineData(23,true)][InlineData(1,true)][InlineData(13,false)][InlineData(6,false)]
     public void OvernightIntervals(int hour,bool available){var time=new DateTimeOffset(2026,11,30,hour,0,0,TimeSpan.Zero);Assert.Equal(available?Availability.Available:Availability.Unavailable,AvailabilityRules.Evaluate(Fish(true,start:22,end:6),Area(),new(),time));}
     [Fact] public void SeasonalWindowCrossesYear(){var time=new DateTimeOffset(2027,1,1,0,0,0,TimeSpan.Zero);Assert.Equal(Availability.Available,AvailabilityRules.Evaluate(Fish(true,[11,12,1]),Area(),new(),time));}
-    [Fact] public void SimulationCountsFixedCostsOnceAndKeepsCurrenciesSeparate(){var result=Simulator.Calculate(new(100,.5,10,2,1,1,1,1,1,100,60,12));Assert.Equal(500,result.Gross);Assert.Equal(600,result.Costs);Assert.Equal(-100,result.Net);Assert.Equal(12,result.Fishcoins);Assert.Equal(100,result.Xp);Assert.Equal(.6,result.BreakEvenRate);}
-    [Fact] public void SimulationZeroPriceHasNoBreakeven()=>Assert.Null(Simulator.Calculate(new(10,0,0,0,0,0,0,0,0,0,10)).BreakEvenRate);
-    [Fact] public void SimulationRejectsInvalidRate()=>Assert.Throws<ArgumentException>(()=>Simulator.Calculate(new(10,1.1,1,0,0,0,0,0,0,0,10)));
-    [Fact] public void SimulationRejectsZeroDuration()=>Assert.Throws<ArgumentException>(()=>Simulator.Calculate(new(10,1,1,0,0,0,0,0,0,0,0)));
     [Fact] public void PersistentPanelIsRecordedOnceButIdenticalNextPanelIsAllowed(){var p=new PanelState();Assert.False(p.Observe(true,false,true));Assert.True(p.Observe(true,true,true));Assert.False(p.Observe(true,true,true));Assert.False(p.Observe(false,false,false));Assert.True(p.Observe(true,true,true));}
     [Fact] public void UnvalidatedPanelIsNeverRecorded()=>Assert.False(new PanelState().Observe(true,true,false));
     [Fact] public void AuthorizedVisualRecognitionNeverNeedsGameAutomation(){Assert.True(Compliance.LiveOcrAuthorized);Assert.True(Compliance.GameOverlayAuthorized);}
