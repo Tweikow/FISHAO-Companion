@@ -1,4 +1,6 @@
-﻿# Sources et collecte — vérification du 30 novembre 2026
+> Mise à jour 1.0.78 (préparée) : voir [Farm et boosts](docs/FARM_BOOSTS.md). Les descriptions antérieures du classement et de la vente sont historiques.
+
+# Sources et collecte — vérification du 30 novembre 2026
 
 Complément du même jour : les 24 liens publics de filtre de zones `/wiki/fish?area=...`, présents dans le sélecteur de la page officielle, ont été collectés séquentiellement avec 1,5 seconde d'espacement. Fusion par identifiant officiel : **615 espèces détaillées**. Le HTML public du marché contient aussi la carte numérique complète de prix dans son contenu d'hydratation : elle est parsée sans exécuter de script, donnant **1 230 prix**. Aucune API privée ni ressource du client n'est utilisée. Les 100 lignes initiales des tables ne limitent donc plus le référentiel livré.
 
@@ -61,3 +63,7 @@ Sources primaires : https://www.fishao.net/wiki/guides/trips-and-characters (Pal
 
 ## Guides — revue du 05/12/2026
 Les pages publiques de guides et missions ont été consultées pour les synthèses originales de assets/guides.json. Références et divergences : docs/GUIDE_SOURCES.md. Les anciennes dates de collecte des catalogues et prix ne sont pas renouvelées.
+
+
+## Suivi 1.0.78 — 10 décembre 2026
+1.0.77 installée et validée en jeu : 17/17 (six navigation, six fiabilité, cinq non-régression). Guppy reconnu et dépassé, deux scans complets successifs, pagination, espèces/quantités, mémoire, validation et annulation correctes ; captures, fermeture, Auto-QTE, fluidité et suppression des ventes/échecs confirmées. Red Bellied Pacu non retesté. Nombre de tests .NET de 1.0.77 non communiqué. 1.0.78 préparée : appâts gratuits/FB prioritaires à catégorie/efficacité identiques ; alternative FC explicite si admissible ; cannes inchangées. Cases Luck II, radar bleu et Magic Watch, simulation déclarative et couverture réglable ; pas d’activation, achat ni renouvellement automatique. Compilation, tests .NET et validation en jeu de 1.0.78 restent à faire.

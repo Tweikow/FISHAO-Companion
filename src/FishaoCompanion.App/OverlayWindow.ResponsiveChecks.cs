@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -145,8 +145,8 @@ public partial class OverlayWindow
         model.SaveProfile(originalProfile with{Level=200});await Settle();Check(farm.BestPlanDisplayed,"Meilleur plan non réactualisé.");
         Exception? farmOptionsError=null;
         _=Dispatcher.BeginInvoke(()=>{try{
-            var panel=(StackPanel)((ScrollViewer)PageHost.Content).Content;
-            var fields=panel.Children.OfType<TextBox>().ToArray();fields[0].Text="100";fields[1].Text="80";fields[2].Text="20";fields[3].Text="50";fields[4].Text="2";panel.Children.OfType<DatePicker>().Single().SelectedDate=new DateTime(2026,12,20);
+            var panel=(DockPanel)PageHost.Content;
+            var fields=Descendants(panel).OfType<TextBox>().ToArray();fields[0].Text="80";fields[1].Text="20";fields[2].Text="2";fields[3].Text="50";Descendants(panel).OfType<DatePicker>().Single().SelectedDate=new DateTime(2026,12,20);
             Descendants(panel).OfType<Button>().Single(b=>b.Content?.ToString()=="Appliquer").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }catch(Exception ex){farmOptionsError=ex;if(dialogs.Count>0)dialogs[^1].Close();}});
         farm.ShowOptions();await Settle();
@@ -154,7 +154,7 @@ public partial class OverlayWindow
         Check(farmOptionsError==null&&farmBudget.SuccessRate==.8&&farmBudget.AvailableEnergy==20&&farmBudget.MaxFishcoins==50&&farmBudget.Visits==2,"Options Farm non enregistrées.");
         Check(farmBudget.PalmPassUntil?.ToLocalTime().Date==new DateTime(2026,12,21),"Fin exclusive du pass incorrecte.");
         bool passDateStable=false;_=Dispatcher.BeginInvoke(()=>{
-            var panel=(StackPanel)((ScrollViewer)PageHost.Content).Content;passDateStable=panel.Children.OfType<DatePicker>().Single().SelectedDate==new DateTime(2026,12,20);
+            var panel=(DockPanel)PageHost.Content;passDateStable=Descendants(panel).OfType<DatePicker>().Single().SelectedDate==new DateTime(2026,12,20);
             Descendants(panel).OfType<Button>().Single(b=>b.Content?.ToString()=="Annuler").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         });farm.ShowOptions();Check(passDateStable,"Le formulaire prolonge le pass à chaque ouverture.");
         Check(farm.Plans.All(p=>p.SuccessRate==.8)&&farm.BestPlanDisplayed,"Options non appliquées au classement.");

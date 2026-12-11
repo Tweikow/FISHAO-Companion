@@ -69,4 +69,17 @@ public class FarmPlannerTests
         var cherry=data.Baits.Single(b=>b.Name=="Cherry");
         Assert.Equal(79,cherry.Fishbucks);Assert.Equal(1,cherry.Fishcoins);
     }
+    [Fact]
+    public void SessionLengthRecalculatesBestBaitAndWholePackCosts()
+    {
+        var data=D() with {Chances=[new("1","a","a","Area","dough",.1,"source"),new("1","a","a","Area","insects",.9,"source")]};
+        FarmPlan[] Rank(int casts)=>FarmPlanner.Rank([F()],[P()],[A],data,new(17),Now,casts:casts);
+        var shortSession=Rank(1).First();var longSession=Rank(20).First();
+        Assert.Equal("Dough",shortSession.Bait.Name);
+        Assert.Equal("Worms",longSession.Bait.Name);
+        Assert.Equal(150,longSession.BaitCostFb);
+        Assert.Equal(300,Rank(21).Single(p=>p.Bait.Name=="Worms").BaitCostFb);
+        Assert.Equal(20,longSession.Casts);
+        Assert.Equal(111,longSession.Net,8);
+    }
 }

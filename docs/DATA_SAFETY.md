@@ -1,3 +1,5 @@
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
 # Protection des données — 1.0.55
 
 La version 1.0.55 conserve les profils SQLite v1 et prend en charge le journal v2 sur copie explicitement migrée. Aucun profil n’est migré automatiquement. La bannière, l’inventaire et les réglages existants sont conservés. Le déploiement des cartes sous la bannière possède ses propres préférences, distinctes de la géométrie compacte.

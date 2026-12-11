@@ -54,7 +54,8 @@ public partial class OverlayWindow
         Item("Inventaire",OpenInventoryPanel,currentPage.View is InventoryView);
         Item("Marché",OpenMarketPanel,currentPage.View is MarketView or MarketFishView);
         Item("FishDex",OpenFishDexPanel,currentPage.View is FishDexView);
-        Item("Farm",OpenFarmPanel,currentPage.View is FarmView);
+        Item("Farm",OpenFarmPanel,currentPage.View is FarmView {IsGarden:false});
+        Item("Jardin",OpenGardenPanel,currentPage.View is FarmView {IsGarden:true});
         Item("Statistiques",OpenStatisticsPanel,currentPage.View is StatisticsView);
         HeaderMenuButton.ContextMenu=menu;menu.IsOpen=true;
     }

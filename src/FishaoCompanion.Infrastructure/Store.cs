@@ -118,6 +118,7 @@ public sealed partial class Store
         InsertAttempt(c,tx,attempt);
         if(recognizedSignature!=null)Execute(c,tx,"INSERT INTO Settings VALUES($k,$j) ON CONFLICT(Key) DO UPDATE SET Json=excluded.Json",("$k","ocr-last-panel"),("$j",Serialize(recognizedSignature)));
         JournalChanges(c,tx,"Catch","catch/"+item.Id,item.Origin=="Manual"?"Manual":"Visual",item.Utc);
+        if(item.Held)SaveLegacyStockEvent(c,tx,"Catch",item.Origin=="Manual"?"Manual":"Visual",item.Utc,[(item.FishId,item.Variant,1)]);
         TouchFishingSession(c,tx,item.SessionId,item.Utc);
         tx.Commit();
     }
@@ -126,59 +127,21 @@ public sealed partial class Store
         Execute(c,tx,"INSERT INTO Attempts VALUES($id,$s,$catch,$j)",("$id",a.Id),("$s",a.SessionId),("$catch",a.CatchId),("$j",Serialize(a)));
     }
     public void AddFailure(Attempt a) {using var operation=EnterProfile(); if(a.Success||a.CatchId!=null) throw new InvalidDataException("Un échec ne peut pas référencer une capture."); using var c = Open(); using var tx=c.BeginTransaction();InsertAttempt(c,tx,a);TouchFishingSession(c,tx,a.SessionId,a.Utc);tx.Commit(); }
-    public void DisposeCatch(string catchId,long revenue,string kind)=>DisposeInventory([catchId],revenue,kind);
-    public void DisposeInventory(IEnumerable<string> catchIds,long revenue,string kind)
-    {using var operation=EnterProfile();
-        if(revenue<0)throw new InvalidDataException("Revenu négatif.");
-        var ids=catchIds.Distinct().ToArray();if(ids.Length==0)throw new InvalidDataException("Aucun poisson sélectionné.");
-        using var c=Open();using var tx=BeginStockTransaction(c);
-        // Split the actual batch revenue exactly, including the integer remainder. Atomic on failure.
-        for(int index=0;index<ids.Length;index++){
-            using var cmd=c.CreateCommand();cmd.Transaction=tx;cmd.CommandText="SELECT Json FROM Catches WHERE Id=$id AND Held=1";cmd.Parameters.AddWithValue("$id",ids[index]);
-            if(cmd.ExecuteScalar() is not string json)throw new InvalidOperationException("Poisson déjà sorti de l'inventaire.");
-            var item=JsonSerializer.Deserialize<Catch>(json,Json)! with{Held=false};
-            var sale=new Sale(Guid.NewGuid().ToString(),item.Id,revenue/ids.Length+(index<revenue%ids.Length?1:0),DateTimeOffset.UtcNow,kind);
-            WriteSale(c,tx,item,sale);
-        }
-        JournalChanges(c,tx,kind.Contains("Vente",StringComparison.OrdinalIgnoreCase)?"Sale":"Removal","sale/"+Guid.NewGuid(),"Manual",DateTimeOffset.UtcNow,ReadSales(c,tx,ids));
-        tx.Commit();
-    }
-    public long DisposeInventoryAtPrices(IEnumerable<(string CatchId,Price Price)> quoted)
-    {using var operation=EnterProfile();
-        var rows=quoted.ToArray();
-        if(rows.Length==0||rows.Select(r=>r.CatchId).Distinct().Count()!=rows.Length||rows.Any(r=>r.Price==null))throw new InvalidDataException("Sélection de vente invalide.");
-        long total=rows.Sum(r=>r.Price.Value);
-        using var c=Open();using var tx=BeginStockTransaction(c);var checkedPrices=new Dictionary<(string,Variant),Price>();
-        foreach(var row in rows){
-            using var cmd=c.CreateCommand();cmd.Transaction=tx;cmd.CommandText="SELECT Json FROM Catches WHERE Id=$id AND Held=1";cmd.Parameters.AddWithValue("$id",row.CatchId);
-            if(cmd.ExecuteScalar() is not string json)throw new InvalidOperationException("L’inventaire a changé. Actualisez la sélection.");
-            var item=JsonSerializer.Deserialize<Catch>(json,Json)!;
-            if(row.Price.FishId!=item.FishId||row.Price.Variant!=item.Variant)throw new InvalidDataException("Le prix ne correspond pas au poisson sélectionné.");
-            var key=(item.FishId,item.Variant);
-            if(!checkedPrices.TryGetValue(key,out var current)){
-                using var priceCommand=c.CreateCommand();priceCommand.Transaction=tx;priceCommand.CommandText="SELECT Json FROM Prices WHERE FishId=$f AND Variant=$v ORDER BY Day DESC LIMIT 1";
-                priceCommand.Parameters.AddWithValue("$f",item.FishId);priceCommand.Parameters.AddWithValue("$v",item.Variant.ToString());
-                current=priceCommand.ExecuteScalar() is string priceJson?JsonSerializer.Deserialize<Price>(priceJson,Json)!:throw new InvalidOperationException("Prix wiki indisponible. Actualisez les prix.");checkedPrices[key]=current;
-            }
-            if(current!=row.Price)throw new InvalidOperationException("Les prix ont changé. Vérifiez le nouveau total avant de confirmer.");
-            var sale=new Sale(Guid.NewGuid().ToString(),item.Id,row.Price.Value,DateTimeOffset.UtcNow,"Vente déclarée au prix wiki",row.Price.Source,row.Price.ObservedUtc);
-            WriteSale(c,tx,item,sale);
-        }
-        JournalChanges(c,tx,"Sale","sale/"+Guid.NewGuid(),"Manual",DateTimeOffset.UtcNow,ReadSales(c,tx,rows.Select(x=>x.CatchId)));
-        tx.Commit();return total;
-    }
     public int RemoveInventory(IEnumerable<string> catchIds)
     {using var operation=EnterProfile();
         var ids=catchIds.Distinct().ToArray();if(ids.Length==0)return 0;
         using var c=Open();using var tx=BeginStockTransaction(c);
+        var removed=new List<Catch>();
         foreach(var id in ids){
             using var cmd=c.CreateCommand();cmd.Transaction=tx;cmd.CommandText="SELECT Json FROM Catches WHERE Id=$id AND Held=1";cmd.Parameters.AddWithValue("$id",id);
             if(cmd.ExecuteScalar() is not string json)throw new InvalidOperationException("L'inventaire a changé. Actualisez la liste avant de réessayer.");
             var item=JsonSerializer.Deserialize<Catch>(json,Json)! with{Held=false};
+            removed.Add(item);
             Execute(c,tx,"UPDATE Catches SET Held=0,Json=$j WHERE Id=$id",("$j",Serialize(item)),("$id",id));
         }
         Execute(c,tx,"INSERT INTO Settings VALUES('inventory-last-removal',$j) ON CONFLICT(Key) DO UPDATE SET Json=excluded.Json",("$j",Serialize(ids)));
         JournalChanges(c,tx,"Removal","removal/"+Guid.NewGuid(),"Manual",DateTimeOffset.UtcNow);
+        SaveLegacyStockEvent(c,tx,"Removal","Manual",DateTimeOffset.UtcNow,removed.Select(x=>(x.FishId,x.Variant,-1)));
         tx.Commit();return ids.Length;
     }
     public void ReplaceInventory(InventorySnapshot snapshot)
@@ -203,6 +166,7 @@ public sealed partial class Store
         }
         Execute(c,tx,"DELETE FROM Settings WHERE Key='inventory-last-removal'");
         foreach(var (key,json) in new[]{("inventory-snapshot-id",Serialize(snapshot.Id)),("inventory-snapshot",Serialize(snapshot))})Execute(c,tx,"INSERT INTO Settings VALUES($k,$j) ON CONFLICT(Key) DO UPDATE SET Json=excluded.Json",("$k",key),("$j",json));
+        SaveLegacySync(c,tx,snapshot,held.ToArray(),rows);
         tx.Commit();
     }
     public int UndoInventoryRemoval()
@@ -211,11 +175,13 @@ public sealed partial class Store
         using var c=Open();using var tx=BeginStockTransaction(c);using var last=c.CreateCommand();last.Transaction=tx;last.CommandText="SELECT Json FROM Settings WHERE Key='inventory-last-removal'";
         if(last.ExecuteScalar() is not string data)return 0;
         var ids=JsonSerializer.Deserialize<string[]>(data,Json)!;
+        var restored=new List<Catch>();
         foreach(var id in ids){
             using var cmd=c.CreateCommand();cmd.Transaction=tx;cmd.CommandText="SELECT Json FROM Catches WHERE Id=$id AND Held=0 AND NOT EXISTS(SELECT 1 FROM Sales WHERE CatchId=$id)";cmd.Parameters.AddWithValue("$id",id);
             if(cmd.ExecuteScalar() is not string json)throw new InvalidOperationException("Ce retrait ne peut plus être annulé car le registre a changé.");
-            var item=JsonSerializer.Deserialize<Catch>(json,Json)! with{Held=true};Execute(c,tx,"UPDATE Catches SET Held=1,Json=$j WHERE Id=$id",("$j",Serialize(item)),("$id",id));
+            var item=JsonSerializer.Deserialize<Catch>(json,Json)! with{Held=true};restored.Add(item);Execute(c,tx,"UPDATE Catches SET Held=1,Json=$j WHERE Id=$id",("$j",Serialize(item)),("$id",id));
         }
+        SaveLegacyStockEvent(c,tx,"Compensation","Manual",DateTimeOffset.UtcNow,restored.Select(x=>(x.FishId,x.Variant,1)));
         Execute(c,tx,"DELETE FROM Settings WHERE Key='inventory-last-removal'");tx.Commit();return ids.Length;
     }
     public DataBundle Export() => new(1,Read<Fish>("Fish"),Read<Area>("Areas"),Read<Gear>("Gear"),Read<Price>("Prices"));

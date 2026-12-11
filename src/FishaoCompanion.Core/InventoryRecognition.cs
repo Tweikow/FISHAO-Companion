@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 
 namespace FishaoCompanion.Core;
 
@@ -6,10 +6,13 @@ public sealed record InventoryIdentity(Fish? Fish,string Evidence,Fish[] Candida
 public static class InventoryRecognition
 {
     public static Fish? ResolveName(IEnumerable<string> headers,string description,IEnumerable<Fish> catalogue)=>Analyze(headers,[description],catalogue).Fish;
-    public static InventoryIdentity Analyze(IEnumerable<string> headers,IEnumerable<string> descriptions,IEnumerable<Fish> catalogue)
+    public static InventoryIdentity Analyze(IEnumerable<string> headers,IEnumerable<string> descriptions,IEnumerable<Fish> catalogue,string? expectedFishId=null)
     {
         var fish=catalogue.ToArray();var readings=headers.Select(WithoutParentheticalAnnotations).Select(Search.Normalize).Where(s=>s.Length>0).ToArray();var names=readings.Distinct().ToArray();
         var indexed=fish.Select(f=>(Fish:f,Name:Search.Normalize(f.Name),Words:Words(f.Name))).ToArray();
+        // A partial word shared by several species is not a reliable identity vote.
+        var sharedWords=indexed.SelectMany(e=>e.Words.Split(' ',StringSplitOptions.RemoveEmptyEntries).Distinct().Select(w=>(Word:w,Id:e.Fish.Id)))
+            .GroupBy(e=>e.Word).Where(g=>g.Select(e=>e.Id).Distinct().Count()>1).Select(g=>g.Key).ToHashSet(StringComparer.Ordinal);
         var lookup=indexed.GroupBy(f=>f.Name).ToDictionary(g=>g.Key,g=>g.Select(f=>f.Fish).ToArray());
         var bodies=descriptions.Where(d=>!string.IsNullOrWhiteSpace(d)).Select(Words).Distinct().ToArray();
         var subjects=new List<Fish>();var mentioned=new List<Fish>();var subjectReadings=new Dictionary<string,int>();
@@ -37,6 +40,7 @@ public static class InventoryRecognition
                 if(exact.Length!=1)return Result(null,"Nom partagé par plusieurs identifiants.",true);
                 votes.Add((exact[0],true));continue;
             }
+            if(sharedWords.Contains(name))continue;
             var corrected=Forms(name).Where(lookup.ContainsKey).SelectMany(form=>lookup[form]).DistinctBy(f=>f.Id).ToArray();
             if(corrected.Length==1){votes.Add((corrected[0],false));continue;}
             if(corrected.Length>1)continue;
@@ -46,6 +50,7 @@ public static class InventoryRecognition
         }
         if(subjectFish.Length>1||votes.Select(v=>v.Fish.Id).Distinct().Count()>1)return Result(null,"Titre ou description contradictoires : nouvelle lecture nécessaire.",true);
         if(subjectFish.Length==1&&votes.Any(v=>v.Fish.Id!=subjectFish[0].Id))return Result(null,"Le titre et la description désignent des poissons différents.",true);
+        if(expectedFishId!=null&&(votes.Any(v=>v.Fish.Id!=expectedFishId)||subjectFish.Any(f=>f.Id!=expectedFishId)))return Result(null,"Lecture incompatible avec le nom mémorisé.",true);
         var exactVote=votes.FirstOrDefault(v=>v.Exact);
         if(exactVote.Fish!=null)return Result(exactVote.Fish,"Nom exact du catalogue.");
         bool Compatible(Fish candidate)=>names.Any(n=>n.Length>=Search.Normalize(candidate.Name).Length*2/3&&Search.Distance(n,candidate.Name)<=Math.Max(2,Search.Normalize(candidate.Name).Length/3+1));
@@ -61,7 +66,7 @@ public static class InventoryRecognition
         if(names.Length>=2&&votes.Count==names.Length&&votes.Select(v=>v.Fish.Id).Distinct().Count()==1)return Result(votes[0].Fish,"Plusieurs rendus indépendants concordants.");
         // A complete, distinctive final word can identify a single catalogue species even
         // when the common prefix was dropped (European Anchovy -> ANCHOVY).
-        foreach(string name in names.Where(n=>n.Length>=5&&readings.Count(r=>r==n)>=2)){
+        foreach(string name in names.Where(n=>n.Length>=5&&!sharedWords.Contains(n)&&readings.Count(r=>r==n)>=2)){
             var endings=indexed.Where(f=>f.Name!=name&&Search.Normalize(Regex.Matches(f.Fish.Name,@"[\p{L}\p{N}]+")[^1].Value)==name).ToArray();
             if(endings.Length==1&&votes.All(v=>v.Fish.Id==endings[0].Fish.Id)&&subjectFish.All(f=>f.Id==endings[0].Fish.Id))return Result(endings[0].Fish,"Mot distinctif complet confirmé par plusieurs rendus.");
         }
@@ -71,6 +76,16 @@ public static class InventoryRecognition
             var candidates=found!=null?new[]{found}:fish.OrderByDescending(f=>subjects.Any(s=>s.Id==f.Id)).ThenBy(f=>names.Length==0?int.MaxValue:names.Min(n=>Search.Distance(n,f.Name))).ThenBy(f=>f.Name).Take(5).ToArray();
             return new(found,evidence,candidates,conflict);
         }
+    }
+    // Stock replacement requires stronger evidence than suggestions or search.
+    public static InventoryStack? StrictStack(IEnumerable<string> headers,IEnumerable<string> descriptions,IEnumerable<Fish> catalogue,Variant variant,int? quantity)
+    {
+        if(quantity is not int count||count is <1 or >100000||variant is not (Variant.Normal or Variant.Shiny))return null;
+        var fish=catalogue.ToArray();var names=headers.ToArray();var identity=Analyze(names,descriptions,fish);
+        if(identity.Conflict||identity.Fish is not Fish found)return null;
+        string name=Search.Normalize(found.Name);
+        if(!names.Select(WithoutParentheticalAnnotations).Select(Search.Normalize).Any(n=>n==name))return null;
+        return new(found.Id,variant,count);
     }
     // Quest/NPC annotations belong to the title decoration, never to the species.
     // Keep this local to inventory titles: parentheses in zones/descriptions remain meaningful.
@@ -98,12 +113,14 @@ public static class InventoryRecognition
 }
 public sealed class InventoryReadingGate
 {
+    private readonly int required;
+    public InventoryReadingGate(int required=2){if(required<2)throw new ArgumentOutOfRangeException(nameof(required));this.required=required;}
     private InventoryStack? candidate;
     private int stable;
     public bool Observe(InventoryStack? reading)
     {
         if(reading==null){candidate=null;stable=0;return false;}
         if(candidate!=reading){candidate=reading;stable=1;}else stable++;
-        return stable>=2;
+        return stable>=required;
     }
 }

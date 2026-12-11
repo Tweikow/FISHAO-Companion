@@ -40,11 +40,11 @@ public sealed partial class Store
         File.Move(copy+".verification.json",copy+".v1.verification.json");
         _=VerifyDatabase(copy);return new Store(destinationRoot);
     }
-    private static string CreateEvent(SqliteConnection c,SqliteTransaction tx,string kind,string key,string origin,DateTimeOffset utc,string reference,object payload,string? observationId=null,string? sessionId=null)
+    private static string CreateEvent(SqliteConnection c,SqliteTransaction tx,string kind,string key,string origin,DateTimeOffset utc,string reference,object payload,string? sessionId=null)
     {
         string id=Guid.NewGuid().ToString("N"),evidence=Guid.NewGuid().ToString("N");
         Execute(c,tx,"INSERT INTO EvidenceSources VALUES($id,$kind,$utc,$ref,$json)",("$id",evidence),("$kind",origin),("$utc",DateTimeOffset.UtcNow.ToString("O")),("$ref",reference+"/"+id),("$json",Serialize(payload)));
-        Execute(c,tx,"INSERT INTO BusinessEvents(Id,IdempotencyKey,Kind,EffectiveUtc,RecordedUtc,EvidenceId,SaleObservationId,SessionId) VALUES($id,$key,$kind,$utc,$recorded,$evidence,$observation,$session)",("$id",id),("$key",key),("$kind",kind),("$utc",utc.ToUniversalTime().ToString("O")),("$recorded",DateTimeOffset.UtcNow.ToString("O")),("$evidence",evidence),("$observation",observationId),("$session",sessionId));return id;
+        Execute(c,tx,"INSERT INTO BusinessEvents(Id,IdempotencyKey,Kind,EffectiveUtc,RecordedUtc,EvidenceId,SessionId) VALUES($id,$key,$kind,$utc,$recorded,$evidence,$session)",("$id",id),("$key",key),("$kind",kind),("$utc",utc.ToUniversalTime().ToString("O")),("$recorded",DateTimeOffset.UtcNow.ToString("O")),("$evidence",evidence),("$session",sessionId));return id;
     }
     private static void InsertMovement(SqliteConnection c,SqliteTransaction tx,string eventId,string fishId,Variant variant,int delta,string? compensates=null)=>Execute(c,tx,"INSERT INTO StockMovements VALUES($id,$event,$fish,$variant,$delta,$comp)",("$id",Guid.NewGuid().ToString("N")),("$event",eventId),("$fish",fishId),("$variant",variant.ToString()),("$delta",delta),("$comp",compensates));
     private static Dictionary<(string FishId,Variant Variant),int> HeldStock(SqliteConnection c,SqliteTransaction tx)
@@ -69,23 +69,15 @@ public sealed partial class Store
     {
         var tx=c.BeginTransaction();try{if(IsJournal(c))ValidateJournal(c,tx);return tx;}catch{tx.Dispose();throw;}
     }
-    private static Sale[] ReadSales(SqliteConnection c,SqliteTransaction tx,IEnumerable<string> catchIds)
-    {
-        var ids=catchIds.ToHashSet();using var q=c.CreateCommand();q.Transaction=tx;q.CommandText="SELECT Json FROM Sales";using var r=q.ExecuteReader();var result=new List<Sale>();while(r.Read()){var sale=JsonSerializer.Deserialize<Sale>(r.GetString(0),Json)!;if(ids.Contains(sale.CatchId))result.Add(sale);}return result.ToArray();
-    }
-    private static string? JournalChanges(SqliteConnection c,SqliteTransaction tx,string kind,string key,string origin,DateTimeOffset utc,Sale[]? sales=null)
+    private static string? JournalChanges(SqliteConnection c,SqliteTransaction tx,string kind,string key,string origin,DateTimeOffset utc)
     {
         if(!IsJournal(c))return null;
         var stock=HeldStock(c,tx);var ledger=LedgerStock(c,tx);
         var deltas=stock.Keys.Union(ledger.Keys).Select(k=>(Key:k,Delta:stock.GetValueOrDefault(k)-ledger.GetValueOrDefault(k))).Where(x=>x.Delta!=0).ToArray();
         if(deltas.Length==0)return null;
         if(deltas.Any(x=>x.Key.Variant is not (Variant.Normal or Variant.Shiny)))throw new InvalidDataException("Variante ambiguë : stock et journal conservés.");
-        string id=CreateEvent(c,tx,kind,key,origin,utc,origin,new{Sales=sales??[]},key.StartsWith("observed-sale/",StringComparison.Ordinal)?key[14..]:null);
+        string id=CreateEvent(c,tx,kind,key,origin,utc,origin,new{Kind=kind});
         foreach(var row in deltas)InsertMovement(c,tx,id,row.Key.FishId,row.Key.Variant,row.Delta);
-        if(kind=="Sale"&&sales is {Length:>0}){
-            bool known=sales.All(x=>x.RevenueKnown&&!x.Kind.Contains("wiki",StringComparison.OrdinalIgnoreCase));
-            Execute(c,tx,"INSERT INTO FinancialTransactions(Id,EventId,LineKey,Currency,Direction,Category,Amount,AmountQuality) VALUES($id,$event,'total','FB','In','Sale',$amount,$quality)",("$id",Guid.NewGuid().ToString("N")),("$event",id),("$amount",known?sales.Sum(x=>x.Revenue):(long?)null),("$quality",known?"Known":"Unknown"));
-        }
         Execute(c,tx,"UPDATE InventoryRevision SET Revision=Revision+1 WHERE Id=1");
         Execute(c,tx,"INSERT INTO Settings VALUES($key,$json) ON CONFLICT(Key) DO UPDATE SET Json=excluded.Json",("$key","journal-last-"+kind),("$json",Serialize(id)));
         return id;
@@ -112,7 +104,7 @@ public sealed partial class Store
         )
         SELECT e.PayloadJson FROM EvidenceSources e JOIN BusinessEvents b ON b.EvidenceId=e.Id
         WHERE b.Id IN (SELECT Root FROM chain GROUP BY Root HAVING SUM(CASE WHEN Depth%2=0 THEN 1 ELSE -1 END)=0)
-        """;using var r=q.ExecuteReader();var excluded=new HashSet<string>();while(r.Read()){using var doc=JsonDocument.Parse(r.GetString(0));foreach(var sale in doc.RootElement.GetProperty("Sales").EnumerateArray())excluded.Add(sale.GetProperty("Id").GetString()!);}return sales.Where(x=>!excluded.Contains(x.Id)).ToArray();
+        """;using var r=q.ExecuteReader();var excluded=new HashSet<string>();while(r.Read()){using var doc=JsonDocument.Parse(r.GetString(0));if(doc.RootElement.TryGetProperty("Sales",out var historicalSales))foreach(var sale in historicalSales.EnumerateArray())excluded.Add(sale.GetProperty("Id").GetString()!);}return sales.Where(x=>!excluded.Contains(x.Id)).ToArray();
     }
     private static void AdjustHeld(SqliteConnection c,SqliteTransaction tx,string fishId,Variant variant,int delta,string sessionId,DateTimeOffset utc)
     {

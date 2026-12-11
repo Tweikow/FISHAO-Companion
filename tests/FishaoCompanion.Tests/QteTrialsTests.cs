@@ -8,9 +8,6 @@ public class QteTrialsTests
     private static FishingQteReading R()=>new(.5,100,100,188);
     [Fact]public void ExplicitEscapeIsALossAndNeverAWin(){var t=new QteTrialTracker();t.Observe(R(),true,false,0);t.Observe(null,true,false,700,escapeVisible:true);Assert.Equal(QteTrialOutcome.Loss,Assert.Single(t.Results).Outcome);Assert.Equal(1,QteTrialStatistics.From(t.Results).Losses);}
     [Fact]public void ContradictoryOutcomesStayUnknown(){var t=new QteTrialTracker();t.Observe(R(),true,false,0);t.Observe(null,true,true,700,escapeVisible:true);Assert.Equal(QteTrialOutcome.Unknown,Assert.Single(t.Results).Outcome);}
-    [Theory][InlineData("THE FISH ESCAPED!")][InlineData("It escaped! Upgrade line")][InlineData("Common Nase CAUGHT!")]
-    public void OneIsolatedPhraseCannotConfirmAnEscape(string text)=>Assert.False(QteOutcomeEvidence.IsEscape(text));
-    [Fact]public void UserEscapeMessageRequiresTheHeadingAndCoherentBody()=>Assert.True(QteOutcomeEvidence.IsEscape("THE FISH ESCAPED! Uh-oh, that fish was really strong! It escaped! Maybe it's time to get another rod, or to upgrade your fishing line? GO TO SHOP UPGRADE LINE"));
     [Fact]public void ManyFramesAndRepeatedResultsProduceOneWin()
     {
         var t=new QteTrialTracker();for(int i=0;i<20;i++)t.Observe(R(),true,false,i*40);

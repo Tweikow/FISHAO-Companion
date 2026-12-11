@@ -34,23 +34,6 @@ public partial class ToolsView
         var panel=Column(Text("Une tentative sans capture est une observation distincte."),Text("Zone"),area,Text("Appât"),bait,Text("Coût total (FB)"),cost,Text("Énergie consommée (0 en tournoi si applicable)"),energy,Text("Durée en secondes (0 = inconnue)"),duration);var dialog=Dialog(this,"Enregistrer un échec",panel);
         panel.Children.Add(Button("Enregistrer",()=>Safe(()=>{long c=Integer(cost.Text,"Coût");int e=(int)Integer(energy.Text,"Énergie",0,100000);double sec=(double)Number(duration.Text,"Durée",0,1000000);model.StartSession();model.Store.AddFailure(new(Guid.NewGuid().ToString(),model.CurrentSession!.Id,area.SelectedItem!.ToString()!,bait.Text,false,c,e,sec,DateTimeOffset.UtcNow));model.Reload();dialog.Close();Navigate(page);}),true));dialog.ShowDialog();
     }
-    private void SaleForm(string id)
-    {
-        var item=model.Catches.Single(c=>c.Id==id);var value=Input();var kind=Select(["Vente manuelle","Échange","Utilisation","Correction d'inventaire"]);
-        var panel=Column(Text(model.Name(item.FishId),22,bold:true),Text("Revenu effectivement reçu (FB, 0 si aucun)"),value,Text("Motif de sortie"),kind,Text("Cette action modifie seulement votre registre personnel. Aucun ordre n'est envoyé au jeu.",12,"#A8B9CA"));var dialog=Dialog(this,"Déclarer une sortie",panel);
-        panel.Children.Add(Button("Confirmer la sortie du registre",()=>Safe(()=>{long revenue=Integer(value.Text,"Revenu");if(!Confirm($"Sortir ce poisson de l'inventaire déclaré et enregistrer {revenue:N0} FB encaissés ?"))return;model.Store.DisposeCatch(id,revenue,kind.SelectedItem!.ToString()!);model.Reload();dialog.Close();Navigate("Inventaire");}),true));dialog.ShowDialog();
-    }
-    private void SimulationForm()
-    {
-        string[] labels=["Nombre de lancers","Taux de réussite saisi (%)","Valeur moyenne d'une capture (FB)","XP moyenne par capture","Appât par lancer (FB)","Usure canne par lancer (FB)","Énergie par lancer (FB)","Booster amorti par lancer (FB)","Radar amorti par lancer (FB)","Frais fixes de session (FB)","Durée de session (minutes)","Fishcoins dépensés (séparés)"];
-        var fields=labels.Select((_,i)=>Input(i==0?"100":i==10?"60":"0")).ToArray();var panel=Column(Text("Toutes les hypothèses ci-dessous sont saisies manuellement. Aucun taux n'est déduit de la rareté. Les résultats ne sont pas des prévisions garanties.",13,"#FFD873"));
-        for(int i=0;i<labels.Length;i++){panel.Children.Add(Text(labels[i]));panel.Children.Add(fields[i]);}
-        var results=new StackPanel();var dialog=Dialog(this,"Simulateur de session",panel,600);
-        panel.Children.Add(Button("Calculer et ajouter à la comparaison",()=>Safe(()=>{
-            double[] v=fields.Select((f,i)=>(double)Number(f.Text,labels[i],0,1000000000)).ToArray();int casts=(int)Integer(fields[0].Text,labels[0],1,1000000);var result=Simulator.Calculate(new(casts,v[1]/100,v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9],v[10],v[11]));
-            results.Children.Add(Card(Text($"Scénario {results.Children.Count+1}",19,bold:true),Text($"{casts} lancers · réussite saisie {v[1]:N1} % · {v[10]} minutes",12,"#A8B9CA"),Text($"Captures attendues : {result.Captures:N1}\nRevenu brut : {result.Gross:N1} FB\nCoûts : {result.Costs:N1} FB\nBénéfice net : {result.Net:N1} FB\nNet par heure : {result.PerHour:N1} FB\nNet par énergie (hypothèse 1/lancer) : {result.PerEnergy:N2} FB\nXP : {result.Xp:N1}\nSeuil de réussite : {(result.BreakEvenRate is double rate?$"{rate*100:N1} %":"non défini")}\nFishcoins : {result.Fishcoins:N0}, non convertis",14,"#64DED4"),Text("Incertitude non quantifiée : aucune distribution vérifiée n'est disponible.",12,"#A8B9CA")));
-        }),true));panel.Children.Add(results);dialog.ShowDialog();
-    }
     private void AlertForm()
     {
         var fish=FishSelector();var variant=Select(["Normale","Shiny"]);var above=Select(["Supérieur ou égal","Inférieur ou égal"]);var threshold=Input();var body=Column(Text("Espèce"),fish,Text("Variante"),variant,Text("Condition"),above,Text("Seuil Fishbucks"),threshold);var dialog=Dialog(this,"Créer une alerte locale",body);

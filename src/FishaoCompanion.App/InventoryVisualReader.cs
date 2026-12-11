@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices.WindowsRuntime;
+using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 using FishaoCompanion.Core;
@@ -23,7 +23,9 @@ internal static class InventoryVisualReader
         using var bitmap=SoftwareBitmap.CreateCopyFromBuffer(frame.Bgra.AsBuffer(),BitmapPixelFormat.Bgra8,frame.Width,frame.Height,BitmapAlphaMode.Premultiplied);
         var result=anchors==null?await engine.RecognizeAsync(bitmap):null;
         Diagnostics="";var words=(anchors??result!.Lines.SelectMany(l=>l.Words).Select(w=>new InventoryWord(w.Text,w.BoundingRect.X,w.BoundingRect.Y,w.BoundingRect.Width,w.BoundingRect.Height)).ToArray()).ToList();
-        var title=words.SingleOrDefault(w=>Search.Normalize(w.Text)=="inventory"||w.Source=="VisualAnchor");
+        var titleCandidates=words.Where(w=>Search.Normalize(w.Text)=="inventory"||w.Source=="VisualAnchor").ToArray();
+        if(titleCandidates.Length>1)return words.ToArray(); // Ambiguous panel: Parse rejects and Read retries.
+        var title=titleCandidates.SingleOrDefault();
         if(title==null&&frame.Width*2<=OcrEngine.MaxImageDimension&&frame.Height*2<=OcrEngine.MaxImageDimension){
             int enlargedWidth=frame.Width*2,enlargedHeight=frame.Height*2;var enlargedPixels=new byte[enlargedWidth*enlargedHeight*4];
             for(int row=0;row<enlargedHeight;row++)for(int col=0;col<enlargedWidth;col++)Buffer.BlockCopy(frame.Bgra,((row/2)*frame.Width+col/2)*4,enlargedPixels,(row*enlargedWidth+col)*4,4);
@@ -49,6 +51,13 @@ internal static class InventoryVisualReader
         }
         if(title==null)return words.ToArray();
         double x=title.X+title.Width/2,y=title.Y+title.Height/2,scale=frame.Width/1000d;
+        // Full-frame OCR can omit the active tab when the selected fish description changes.
+        // Read only the observed sidebar region as a fallback; never fabricate the word Fish.
+        bool HasFishTab()=>words.Any(w=>InventoryPanelReadPolicy.IsFishTabWord(Search.Normalize(w.Text),w.X,w.Y,w.Width,w.Height,x,y,scale));
+        if(!HasFishTab()){
+            words.AddRange(await ReadExtra(engine,frame,x,y,scale,-370,140,-200,220,"FishTabRaw",false));
+            if(!HasFishTab())words.AddRange(await ReadExtra(engine,frame,x,y,scale,-370,140,-200,220,"FishTabContrast",true));
+        }
         foreach(var (left,top,right,bottom,mode) in new[]{(-125,38,205,100,0),(235,55,320,98,1),(225,450,285,495,2)}){
             if(anchors!=null&&mode==2)continue;
             int cx=(int)(x+left*scale),cy=(int)(y+top*scale),cw=(int)((right-left)*scale),ch=(int)((bottom-top)*scale),factor=3;
@@ -135,8 +144,12 @@ internal static class InventoryVisualReader
         bool Near(InventoryWord w,double left,double top,double right,double bottom)=>w.X>=x+left*scale&&w.X+w.Width<=x+right*scale&&w.Y>=y+top*scale&&w.Y+w.Height<=y+bottom*scale;
         bool Pixel(double rx,double ry,Func<byte,byte,byte,bool> test){int px=(int)(x+rx*scale),py=(int)(y+ry*scale);if(px<0||py<0||px>=frame.Width||py>=frame.Height)return false;int p=(py*frame.Width+px)*4;return test(frame.Bgra[p+2],frame.Bgra[p+1],frame.Bgra[p]);}
         // Both the Fish tab and pale inventory panel must match the observed client layout.
-        if(!words.Any(w=>Search.Normalize(w.Text)=="fish"&&Near(w,-370,140,-200,220))||!Pixel(-325,182,(r,g,b)=>r>220&&g>75&&g<190&&b<60)||!Pixel(325,490,(r,g,b)=>r>220&&g>210&&b>170))
-            throw new InvalidOperationException("L’onglet Fish ou sa disposition n’est pas reconnu. Aucun changement effectué.");
+        if(!words.Any(w=>InventoryPanelReadPolicy.IsFishTabWord(Search.Normalize(w.Text),w.X,w.Y,w.Width,w.Height,x,y,scale)))
+            throw new InvalidOperationException("Onglet Fish : libellé OCR absent dans la zone attendue. Aucun changement effectué.");
+        if(!Pixel(-325,182,(r,g,b)=>r>220&&g>75&&g<190&&b<60))
+            throw new InvalidOperationException("Onglet Fish : couleur orange de sélection non confirmée. Aucun changement effectué.");
+        if(!Pixel(325,490,(r,g,b)=>r>220&&g>210&&b>170))
+            throw new InvalidOperationException("Inventaire : fond clair du panneau non confirmé. Aucun changement effectué.");
         string footer=string.Join(" ",words.Where(w=>Near(w,225,450,290,500)).OrderBy(w=>w.X).Select(w=>w.Text));
         var pageMatch=Regex.Match(footer,@"^\s*(\d+)\s*(?:of|/)\s*(\d+)\s*$",RegexOptions.IgnoreCase);
         if(!pageMatch.Success||!int.TryParse(pageMatch.Groups[1].Value,out int page)||!int.TryParse(pageMatch.Groups[2].Value,out int total)||page<1||page>total||total>100)

@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup><ProjectReference Include="../../src/FishaoCompanion.Infrastructure/FishaoCompanion.Infrastructure.csproj" /></ItemGroup>
-</Project>
+<ItemGroup><Compile Include="../../tests/FishaoCompanion.Tests/HistoricalSaleFixture.cs" Link="HistoricalSaleFixture.cs" /></ItemGroup></Project>

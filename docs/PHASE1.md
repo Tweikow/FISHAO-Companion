@@ -1,4 +1,8 @@
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
 # Phase 1 — ventes et inventaire, 1.0.53
+
+> Archive historique : depuis la 1.0.71 le module de vente est retiré. Les anciens parcours et tests de reconnaissance des ventes ne sont plus applicables. Voir [Journal du stock](STOCK_HISTORY.md).
 
 Le développement utilise les fondations 1.0.52. Le profil personnel reste v1 ; aucune migration, installation, restauration personnelle, suppression de sauvegarde ou action de jeu n’est autorisée pour cette livraison.
 

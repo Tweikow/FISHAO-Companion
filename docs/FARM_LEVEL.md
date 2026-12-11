@@ -1,4 +1,6 @@
-﻿# Niveau du joueur dans Farm — 1.0.49
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
+# Niveau du joueur dans Farm — 1.0.49
 
 ## Audit et cause
 

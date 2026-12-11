@@ -86,7 +86,7 @@ internal sealed partial class InventoryView : UserControl
     private (string Id,Variant Variant)? focusedFish;
     private readonly System.Windows.Controls.Button resetFocus;
     private readonly TextBlock total=Text("",15,"#FFD873",true),selection=Text("",13,"#A8B9CA");
-    private readonly System.Windows.Controls.Button delete,clear,undo,sell;
+    private readonly System.Windows.Controls.Button delete,clear,undo;
     private InventoryItem[] items=[];
     private InventorySort sortSpec;
     private bool syncingSelection;
@@ -172,49 +172,11 @@ internal sealed partial class InventoryView : UserControl
         delete=Button("Supprimer la sélection",()=>Remove(false));delete.Background=Color("#68404D");
         clear=Button("Vider l’inventaire",()=>Remove(true));clear.Background=Color("#4C303B");clear.ToolTip="Retire les poissons du registre après confirmation. L’historique est conservé.";
         undo=Button("Annuler le dernier retrait",()=>Run(()=>{model.Store.UndoInventoryRemoval();model.Reload();}));
-        sell=Button("Vendre la sélection",Sale);sell.ToolTip="Le total est calculé automatiquement aux derniers prix wiki des poissons sélectionnés.";
-        var undoSale=Button("Corriger la dernière vente détectée",()=>Run(()=>{
-            if(Ui.Message(this,"Rétablir les poissons de la dernière vente détectée dans le Companion ? Cette correction ne modifie pas le jeu.","Corriger une détection",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-            int restored=model.Store.UndoObservedSale();model.Reload();model.Status=restored>0?$"{restored} poisson(s) rétabli(s) dans le Companion.":"Aucune vente détectée à corriger.";
-        }));
-        var footer=Column(displayedTotal,detailsPanel,new Expander{Header="Gestion du stock et historique",Content=Column(selection,Row(delete,clear,sell,undo),Row(undoSale,Button("Ventes à vérifier",ReviewSales),Button("Journal et synchronisations",()=>owner.OpenPage("Journal",new InventoryLedgerView(owner,model),false,1100,900))))});
+        var footer=Column(displayedTotal,detailsPanel,new Expander{Header="Gestion du stock et historique",Content=Column(Text("Après vos ventes dans le jeu, synchronisez l’inventaire. Aucun revenu n’est déduit des écarts de stock.",12,"#A8B9CA"),selection,Row(delete,clear,undo),Row(Button("Journal et synchronisations",()=>owner.OpenPage("Journal",new InventoryLedgerView(owner,model),false,1100,900))))});
         Grid.SetRow(footer,3);root.Children.Add(footer);
         historyPeriod.SelectionChanged+=(_,_)=>{model.Store.Set("inventory-history-period",historyPeriod.SelectedIndex);RefreshRows();};
         table.SelectionChanged+=RowsSelected;
         Loaded+=(_,_)=>{model.PropertyChanged-=ModelChanged;model.PropertyChanged+=ModelChanged;RefreshRows();};Unloaded+=(_,_)=>{model.PropertyChanged-=ModelChanged;if(!confirmingName)syncCancellation?.Cancel();};RefreshRows();
-    }
-    private void ReviewSales()
-    {
-        var pending=model.Store.UnresolvedSales();var panel=Column(Text("Ces ventes n’ont pas été déduites. Confirmez uniquement les ventes réellement terminées dans le jeu.",12,"#A8B9CA"));
-        if(model.Store.Get<ManualSaleIssue?>("john-last-issue",null) is {} issue)panel.Children.Add(Text($"Dernier signalement · {issue.Utc.ToLocalTime():dd/MM HH:mm}\n{issue.Message}\nSi le poisson ou la quantité n’ont pas été lus : utilisez la synchronisation avec le jeu.",12,"#FFD873"));
-        var dialog=Dialog(HostWindow,"Ventes à vérifier",panel,560);
-        if(pending.Length==0)panel.Children.Add(Text("Aucune vente en attente.",14));
-        foreach(var entry in pending){var sale=entry.Sale;var card=Column(Text($"{model.Name(sale.FishId)} · {sale.Variant} × {sale.Quantity}",15,bold:true),Text($"{sale.Utc.ToLocalTime():dd/MM/yyyy HH:mm} · {entry.Reason}",12,"#A8B9CA"));
-            if(entry.Confirmation!=null)card.Children.Add(Text($"Confirmation lue : {entry.Confirmation}\nNom extrait : {entry.ExtractedName ?? "non identifié"}",12,"#FFD873"));
-            card.Children.Add(Text($"Quantité finale observée : {sale.Quantity} · Variante : {sale.Variant}\nPrix unitaire : {(sale.UnitPrice is {} price?price+" FB":"inconnu")} · Référence : {sale.Id}",11,"#A8B9CA"));
-            foreach(string? evidence in new[]{entry.EvidencePath,entry.ConfirmationEvidencePath}){
-                try{
-                    string privateDirectory=System.IO.Path.GetFullPath(System.IO.Path.Combine(model.Store.Root,"sale-review"))+System.IO.Path.DirectorySeparatorChar;
-                    if(evidence==null||!System.IO.Path.GetFullPath(evidence).StartsWith(privateDirectory,StringComparison.OrdinalIgnoreCase)||!System.IO.File.Exists(evidence))continue;
-                    var bitmap=new System.Windows.Media.Imaging.BitmapImage();bitmap.BeginInit();bitmap.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;bitmap.UriSource=new Uri(System.IO.Path.GetFullPath(evidence));bitmap.DecodePixelWidth=480;bitmap.EndInit();
-                    card.Children.Add(new Image{Source=bitmap,Stretch=Stretch.Uniform,MaxHeight=260,ToolTip="Image privée observée pendant cette vente"});
-                }catch(System.IO.IOException){}catch(NotSupportedException){}
-            }
-            var identity=new ComboBox{ItemsSource=model.Fish.OrderBy(f=>f.Name).ToArray(),DisplayMemberPath=nameof(Fish.Name),SelectedItem=model.Fish.FirstOrDefault(f=>f.Id==sale.FishId),IsTextSearchEnabled=true,MinWidth=220};
-            var variant=new ComboBox{ItemsSource=new[]{Variant.Normal,Variant.Shiny},SelectedItem=sale.Variant,MinWidth=85};
-            var quantity=new TextBox{Text=sale.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture),Width=70};
-            card.Children.Add(Text("Corriger au besoin d’après la vente réellement effectuée :",11,"#A8B9CA"));
-            var suggestions=SaleOcrSuggestions.Rank(entry.ExtractedName,model.Fish);
-            if(suggestions.Length>0){card.Children.Add(Text("Suggestions OCR · à vérifier sur la preuve, sans déduction automatique",11,"#64DED4"));var choices=Row();foreach(var suggestion in suggestions)choices.Children.Add(Button($"{suggestion.Name} · {suggestion.Variant} (écart {suggestion.Distance})",()=>{identity.SelectedItem=model.Fish.Single(f=>f.Id==suggestion.FishId);variant.SelectedItem=suggestion.Variant;}));card.Children.Add(choices);}
-            card.Children.Add(Row(identity,variant,quantity));
-            card.Children.Add(Row(Button("Confirmer la vente",()=>Run(()=>{
-                if(identity.SelectedItem is not Fish chosen||variant.SelectedItem is not Variant selectedVariant||!int.TryParse(quantity.Text,out int count)||count is <1 or >100000)throw new InvalidOperationException("Choisissez un poisson, une variante et une quantité entière entre 1 et 100 000.");
-                var corrected=sale with{FishId=chosen.Id,Variant=selectedVariant,Quantity=count,UnitPrice=chosen.Id==sale.FishId&&selectedVariant==sale.Variant?sale.UnitPrice:null};
-                if(Ui.Message(this,$"Confirmer la vente réelle de {corrected.Quantity} × {chosen.Name} ({corrected.Variant}) ? Cette quantité sera retirée du Companion.","Vente à vérifier",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-                model.Store.RecordObservedSale(corrected);model.Reload();card.IsEnabled=false;
-            })),Button("Écarter",()=>{if(Ui.Message(this,"Écarter cette détection sans modifier le stock ?", "Vente à vérifier",MessageBoxButton.YesNo)==MessageBoxResult.Yes){model.Store.DismissUnresolvedSale(sale.Id);card.IsEnabled=false;}})));panel.Children.Add(Card(card));
-        }
-        panel.Children.Add(Button("Fermer",()=>dialog.Close()));dialog.ShowDialog();
     }
     internal void OpenMarket(InventoryItem item)
     {
@@ -234,7 +196,7 @@ internal sealed partial class InventoryView : UserControl
     {
         if(syncCancellation!=null){syncStatus.Text="Annulez la lecture en cours avant de réinitialiser les confirmations.";return;}
         if(Ui.Message(this,"Oublier les noms que vous avez confirmés ? Vos poissons et leurs historiques sont conservés.","Noms confirmés",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-        model.Store.Set("inventory-confirmed-visuals-v1",Array.Empty<InventoryVisualConfirmation>());model.Store.Set("catch-confirmed-visuals-v1",Array.Empty<CatchVisualConfirmation>());syncStatus.Text="Confirmations oubliées. Vos poissons sont conservés.";
+        model.Store.Set("inventory-confirmed-visuals-v1",Array.Empty<InventoryVisualConfirmation>());model.Store.Set(InventorySafeMemory.StoreKey,Array.Empty<InventoryVisualConfirmation>());model.Store.Set("catch-confirmed-visuals-v1",Array.Empty<CatchVisualConfirmation>());syncStatus.Text="Confirmations oubliées. Vos poissons sont conservés.";
     }
     private async Task Synchronize()
     {
@@ -242,30 +204,63 @@ internal sealed partial class InventoryView : UserControl
         using var operation=model.BeginDataOperation();
         using var cancellation=new CancellationTokenSource(TimeSpan.FromMinutes(15));syncCancellation=cancellation;
         synchronize.IsEnabled=false;cancelSync.Visibility=Visibility.Visible;
-        var basis=model.Store.HasJournal?model.Store.InventoryVersion():null;InventorySnapshot? verifiedPartial=null;
         try{
+            var basis=model.Store.HasJournal?model.Store.InventoryVersion():null;
+            int restoreGeneration=model.Store.RestoreGeneration;
+            var before=model.Store.Read<Catch>("Catches").Where(c=>c.Held).ToArray();
+            void EnsureUnchanged(){
+                if(model.Store.RestoreGeneration!=restoreGeneration||model.Store.HasJournal!=(basis!=null)||
+                    (basis!=null&&model.Store.InventoryVersion()!=basis)||!InventorySyncReview.SameHeld(before,model.Store.Read<Catch>("Catches")))
+                    throw new InvalidOperationException("Stock modifié pendant la lecture ou la validation : relancez la synchronisation.");
+            }
             var catalogue=model.Fish.ToArray();
-            var snapshot=await Task.Run(()=>new InventoryGameSync(catalogue,cancellation.Token,message=>Dispatcher.Invoke(()=>syncStatus.Text=message),question=>Dispatcher.InvokeAsync(()=>ConfirmName(question,cancellation.Token)).Task,model.Store).Scan(pageVerified:snapshot=>verifiedPartial=snapshot),cancellation.Token);
+            var memory=model.Store.Get(InventorySafeMemory.StoreKey,Array.Empty<InventoryVisualConfirmation>());
+            InventoryVisualConfirmation[] learned=[];
+            var snapshot=await Task.Run(async ()=>{
+                var scanner=new InventoryGameSync(catalogue,cancellation.Token,message=>Dispatcher.Invoke(()=>syncStatus.Text=message),question=>Dispatcher.InvokeAsync(()=>ConfirmStack(question,cancellation.Token)).Task,memory);
+                var result=await scanner.Scan();learned=scanner.Learned;return result;
+            },cancellation.Token);
             cancellation.Token.ThrowIfCancellationRequested();
-            if(basis!=null&&model.Store.InventoryVersion()!=basis)throw new InvalidOperationException("Stock modifié pendant la lecture : nouvelle synchronisation nécessaire.");
-            var rows=snapshot.Validate(catalogue);model.Store.Set("inventory-sync-preview",snapshot);HostWindow.Activate();
-            string detail=string.Join("\n",rows.Select(r=>$"{r.Quantity} × {model.Name(r.FishId)}{(r.Variant==Variant.Shiny?" ✦":"")}"));
-            // Release before opening the inline confirmation: the view temporarily unloads for it.
-            syncCancellation=null;
-            if(basis==null&&Ui.Message(this,$"{snapshot.Pages.Length} page(s) vérifiée(s) · {rows.Sum(r=>r.Quantity)} poissons\n\n{detail}\n\nRapprocher l’inventaire de l’overlay avec cette lecture ? L’historique est conservé. Les tailles non affichées restent inconnues.","Inventaire du jeu lu",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes){syncStatus.Text="Lecture terminée, remplacement annulé.";return;}
-            if(basis!=null)model.Store.ReconcileInventory(snapshot,false,basis);else model.Store.ReplaceInventory(snapshot);model.Reload();syncStatus.Text=$"✓ {rows.Sum(r=>r.Quantity)} poissons synchronisés · {DateTime.Now:HH:mm}";
+            var rows=snapshot.Validate(catalogue);EnsureUnchanged();
+            HostWindow.Activate();
+            confirmingName=true;
+            bool approved;
+            try{approved=ReviewInventory(snapshot,rows,before,cancellation.Token);}finally{confirmingName=false;}
+            cancellation.Token.ThrowIfCancellationRequested();
+            if(!approved){syncStatus.Text="Lecture terminée, remplacement annulé.";return;}
+            EnsureUnchanged();
+            if(basis!=null)model.Store.ReconcileInventory(snapshot,false,basis);else model.Store.ReplaceInventory(snapshot);
+            string memoryNotice="";
+            if(learned.Length>0){
+                try{model.Store.Set(InventorySafeMemory.StoreKey,InventorySafeMemory.Merge(memory,learned));memoryNotice=$" · {learned.Length} confirmation(s) mémorisée(s)";}
+                catch(Exception ex){model.Store.Log("inventory-memory-error",ex.Message);memoryNotice=" · mémoire non enregistrée";}
+            }
+            model.Reload();syncStatus.Text=$"✓ {rows.Sum(r=>r.Quantity)} poissons synchronisés · {DateTime.Now:HH:mm}{memoryNotice}";
         }
         catch(OperationCanceledException){syncStatus.Text="Lecture annulée. L’inventaire local est conservé.";}
-        catch(Exception ex){
-            syncStatus.Text=ex.Message;model.Store.Log("inventory-sync-error",ex.Message);
-            if(basis!=null&&verifiedPartial is {} partial&&model.Store.InventoryVersion()==basis){
-                syncCancellation=null;
-                if(Ui.Message(this,$"Lecture interrompue : {partial.Pages.Length}/{partial.Pages[0].TotalPages} page(s) entièrement vérifiée(s).\nRapprocher uniquement les poissons observés ? Les poissons absents de ces pages seront conservés.","Lecture partielle",MessageBoxButton.YesNo)==MessageBoxResult.Yes)Run(()=>{model.Store.ReconcileInventory(partial,true,basis);model.Reload();syncStatus.Text="Lecture partielle rapprochée · poissons non observés conservés.";});
-            }
-        }
+        catch(Exception ex){syncStatus.Text=ex.Message;model.Store.Log("inventory-sync-error",ex.Message);}
         finally{model.EndInventorySync();syncCancellation=null;synchronize.IsEnabled=true;cancelSync.Visibility=Visibility.Collapsed;}
     }
-    internal Fish? ConfirmName(InventoryNameQuestion question,CancellationToken token)
+    private bool ReviewInventory(InventorySnapshot snapshot,InventoryStack[] rows,Catch[] before,CancellationToken token)
+    {
+        var differences=InventorySyncReview.Compare(before,rows);
+        var entries=differences.Select(d=>new {Name=model.Name(d.FishId),Variant=d.Variant.ToString(),d.Before,d.After,Variation=d.Delta.ToString("+0;-0;0")}).ToArray();
+        var grid=Table(entries,("Poisson","Name",0),("Variante","Variant",85),("Avant","Before",65),("Lu","After",65),("Écart","Variation",65));
+        grid.IsReadOnly=true;grid.CanUserAddRows=false;grid.Height=360;
+        var check=new CheckBox{Content="J’ai vérifié les espèces, les variantes et les quantités.",Foreground=Color("#EDF3FA"),Margin=new Thickness(0,8,0,8)};
+        var panel=Column(Text($"{snapshot.Pages.Length} page(s) · {before.Length} poissons avant · {rows.Sum(r=>r.Quantity)} poissons lus",14,bold:true),
+            Text("Les différences apparaissent en premier. Une quantité lue à zéro signifie que l’espèce n’a pas été trouvée. Vérifiez notamment les ajouts et les disparitions ; annulez si une ligne est incorrecte.",12,"#FFD873"),grid,check);
+        var dialog=Dialog(HostWindow,"Vérifier le stock lu",panel,760);bool approved=false;
+        var accept=Button("Valider le stock",()=>{if(check.IsChecked==true){approved=true;dialog.DialogResult=true;}},true);accept.IsEnabled=false;
+        check.Checked+=(_,_)=>accept.IsEnabled=true;check.Unchecked+=(_,_)=>accept.IsEnabled=false;
+        panel.Children.Add(Row(accept,Button("Annuler",()=>dialog.Close())));
+        using var registration=token.Register(()=>Dispatcher.BeginInvoke(()=>dialog.Close()));
+        dialog.ShowDialog();return approved;
+    }
+
+    internal Fish? ConfirmName(InventoryNameQuestion question,CancellationToken token)=>ConfirmStack(question,token) is { } stack?model.Fish.FirstOrDefault(f=>f.Id==stack.FishId):null;
+
+    internal InventoryStack? ConfirmStack(InventoryNameQuestion question,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var screen=question.Screen;var layout=question.Layout;var frame=question.Frame;
@@ -274,8 +269,9 @@ internal sealed partial class InventoryView : UserControl
         var pixels=new byte[checked(width*height*4)];for(int row=0;row<height;row++)Buffer.BlockCopy(frame.Bgra,((y+row)*frame.Width+x)*4,pixels,row*width*4,width*4);
         var image=System.Windows.Media.Imaging.BitmapSource.Create(width,height,96,96,PixelFormats.Bgra32,null,pixels,width*4);
         confirmingName=true;
-        try{return FishNameConfirmation.Show(this,model,image,"Confirmer une fiche","Le nom n’a pas été reconnu automatiquement. Vérifiez le poisson pour poursuivre la synchronisation déjà commencée.",
-            $"Page {screen.Page}/{screen.TotalPages} · fiche {question.Slot+1} · quantité lue : {screen.Quantity}",screen.Identity?.Evidence??"Le nom n’a pas été reconnu automatiquement.",screen.Headers??[],screen.Identity?.Candidates??[],token,variant:screen.Variant)?.Fish;}
+        try{var choice=FishNameConfirmation.Show(this,model,image,"Confirmer une fiche",string.IsNullOrEmpty(question.Reason)?"Vérifiez le poisson, la variante et la quantité pour poursuivre la synchronisation.":question.Reason,
+            $"Page {screen.Page}/{screen.TotalPages} · fiche {question.Slot+1} · quantité lue : {screen.Quantity}",screen.Identity?.Evidence??"Le nom n’a pas été reconnu automatiquement.",screen.Headers??[],screen.Identity?.Candidates??[],token,variant:screen.Variant,rememberChoice:true,memoryMessage:"Seule l’identité pourra être mémorisée après validation complète du stock. Vérifiez aussi la quantité affichée.",confirmInventory:true,inventoryQuantity:screen.Quantity,alreadyRead:question.AlreadyRead);
+            return choice is { Quantity: int quantity }?new(choice.Fish.Id,choice.Variant,quantity):null;}
         finally{confirmingName=false;}
     }
 
@@ -357,27 +353,13 @@ internal sealed partial class InventoryView : UserControl
     private void UpdateSelection()
     {
         var selected=items.Where(i=>i.IsSelected).ToArray();selection.Text=$"{Visible().Count()} lot(s) affiché(s) · {selected.Sum(i=>i.Quantity)} poisson(s) sélectionné(s) · valeur connue de la sélection : {selected.Sum(i=>i.Price??0):N0} FB";
-        delete.IsEnabled=selected.Length>0;clear.IsEnabled=items.Length>0;sell.IsEnabled=selected.Length>0&&selected.All(i=>i.UnitPrice!=null);sell.ToolTip=selected.Any(i=>i.UnitPrice==null)?"Un prix manque dans la sélection. Actualisez les prix du marché.":"Calcul automatique aux derniers prix wiki pour tous les poissons des lots sélectionnés.";undo.IsEnabled=model.Store.Get("inventory-last-removal",Array.Empty<string>()).Length>0;
+        delete.IsEnabled=selected.Length>0;clear.IsEnabled=items.Length>0;undo.IsEnabled=model.Store.Get("inventory-last-removal",Array.Empty<string>()).Length>0;
     }
     private void Remove(bool all)=>Run(()=>{
         var ids=(all?model.Inventory.Select(c=>c.Id):items.Where(i=>i.IsSelected).SelectMany(i=>i.Captures).Select(c=>c.Id)).ToArray();if(ids.Length==0)return;
         string question=all?$"Vider l’inventaire entier ({ids.Length} poissons), y compris ceux masqués par le filtre ?":$"Retirer les {ids.Length} poissons sélectionnés de cet inventaire ?";
         if(Ui.Message(this,question+"\n\nL’historique sera conservé. Vous pourrez annuler ce retrait.","Confirmer le retrait",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
         model.Store.Backup();model.Store.RemoveInventory(ids);model.Reload();
-    });
-    internal bool CanSellSelection=>sell.IsEnabled;
-    internal void BeginSale()=>Sale();
-    private void Sale()=>Run(()=>
-    {
-        var selected=items.Where(i=>i.IsSelected).ToArray();if(selected.Length==0)return;
-        var quote=selected.SelectMany(i=>i.Captures.Select(c=>(CatchId:c.Id,Price:model.Latest(c.FishId,c.Variant)??throw new InvalidOperationException("Un prix manque. Actualisez les prix du marché avant la vente.")))).ToArray();
-        long value=quote.Sum(r=>r.Price.Value);
-        var details=Column();foreach(var item in selected){long unit=quote.First(q=>q.CatchId==item.Captures[0].Id).Price.Value;details.Children.Add(Text($"{item.Quantity} × {item.Name} · {item.VariantLabel}\n{unit:N0} FB / poisson · {checked(unit*item.Quantity):N0} FB",14));}
-        var body=Column(Card(details,Text("TOTAL DE LA VENTE",11,"#A8B9CA"),Text($"{value:N0} FB",30,"#FFD873",true),Text("Calculé aux derniers prix du wiki. La confirmation enregistre la vente dans votre inventaire Companion.",12,"#A8B9CA")));
-        body.MaxWidth=560;body.HorizontalAlignment=HorizontalAlignment.Center;body.Margin=new Thickness(0,12,0,0);
-        var dialog=Dialog(this,"Confirmer la vente",body,600);
-        body.Children.Add(Row(Button("Confirmer la vente",()=>Run(()=>{model.Store.Backup();model.Store.DisposeInventoryAtPrices(quote);dialog.Close();model.Reload();}),true),Button("Annuler",dialog.Close)));
-        dialog.ShowDialog();
     });
     private void Run(Action action){try{action();}catch(Exception ex){Ui.Message(this,ex.Message,"L’opération n’a pas abouti",MessageBoxButton.OK,MessageBoxImage.Information);}}
 }

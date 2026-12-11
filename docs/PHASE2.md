@@ -1,3 +1,5 @@
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
 # Phase 2 — Statistiques, sessions et finances, 1.0.54
 
 Phase 1 acceptée sur son périmètre isolé. Développement fonctionnel sans nouvel audit général, étude visuelle des ventes, migration personnelle ni nouvelle migration de schéma. Les 26 tables v2 existantes sont réutilisées. Profil personnel et installation exclus ; tests v2 sur profils synthétiques isolés.

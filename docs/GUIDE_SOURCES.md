@@ -1,3 +1,5 @@
+> Document de référence antérieur à la consolidation du 10/12/2026. Ses états de version, décisions, autorisations, fonctionnalités supprimées et résultats historiques ne sont pas des consignes actuelles. Voir [PROJECT_STATUS.md](../PROJECT_STATUS.md), [DECISIONS.md](../DECISIONS.md) et [BUG_TRACKER.md](../BUG_TRACKER.md).
+
 # Sources des Guides — 05/12/2026
 
 Revue de code et lecture des sources publiques durant cette phase. Le contexte est le wiki public www.fishao.net ; aucune validation en jeu. Les métadonnées des articles distinguent les données locales de la documentation externe. Les catalogues conservent leurs dates de collecte antérieures ; la date de revue d’un article ne renouvelle pas un prix ni une observation.

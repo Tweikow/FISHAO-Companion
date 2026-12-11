@@ -66,41 +66,6 @@ public static class AvailabilityRules
     }
 }
 
-public record SimulationInput(int Casts, double SuccessRate, double AverageValue, double XpPerCatch,
-    double Bait, double Rod, double Energy, double Booster, double Radar, double Fixed, double Minutes, double Fishcoins = 0);
-public record SimulationResult(double Captures, double Gross, double Costs, double Net, double PerHour, double PerEnergy, double Xp, double? BreakEvenRate, double Fishcoins);
-public static class Simulator
-{
-    public static SimulationResult Calculate(SimulationInput p)
-    {
-        if (p.Casts <= 0 || p.SuccessRate is < 0 or > 1 || p.Minutes <= 0 || new[]{p.AverageValue,p.XpPerCatch,p.Bait,p.Rod,p.Energy,p.Booster,p.Radar,p.Fixed,p.Fishcoins}.Any(x=> !double.IsFinite(x) || x < 0)) throw new ArgumentException("Paramètres de simulation invalides.");
-        var count = p.Casts * p.SuccessRate; var gross = count * p.AverageValue;
-        var costs = p.Casts * (p.Bait + p.Rod + p.Energy + p.Booster + p.Radar) + p.Fixed;
-        return new(count, gross, costs, gross - costs, (gross - costs) * 60 / p.Minutes, (gross - costs) / p.Casts, count * p.XpPerCatch, p.AverageValue == 0 ? null : costs / (p.Casts * p.AverageValue), p.Fishcoins);
-    }
-}
-
-public record Strategy(string Area, string Bait, int Attempts, int Captures, double NetPerCast, double? NetPerHour, double? XpPerCast, double Success, string Confidence);
-public static class Optimizer
-{
-    public static IEnumerable<Strategy> Rank(IEnumerable<Attempt> attempts, IEnumerable<Catch> catches, IEnumerable<Area> areas, Profile profile)
-    {
-        var knownAreas = areas.ToArray(); var catchMap = catches.ToDictionary(c => c.Id);
-        foreach (var group in attempts.GroupBy(a => (a.Area, a.Bait))) {
-            var area = knownAreas.FirstOrDefault(a => a.Name == group.Key.Area);
-            if (area is null || area.Level > profile.Level || (area.RequiresConfirmation && !(profile.UnlockedAreas ?? []).Contains(area.Id))) continue;
-            var rows = group.ToArray();if(rows.Any(a=>!a.CostKnown))continue; var matched = rows.Where(a => a.CatchId != null && catchMap.ContainsKey(a.CatchId)).Select(a => catchMap[a.CatchId!]).ToArray();
-            // Unknown capture prices cannot be treated as zero-valued observations.
-            if (rows.Count(a=>a.Success) != matched.Length || matched.Any(c=>c.ValueAtCatch is null)) continue;
-            double net = matched.Sum(c=>c.ValueAtCatch!.Value) - rows.Sum(a=>a.Cost);
-            double seconds = rows.Sum(a=>a.Seconds);
-            yield return new(area.Name, group.Key.Bait, rows.Length, matched.Length, net / rows.Length,
-                rows.All(a=>a.Seconds>0) && seconds>0 ? net*3600/seconds : null, matched.All(c=>c.Xp!=null)?matched.Sum(c=>c.Xp!.Value)/(double)rows.Length:null,
-                matched.Length/(double)rows.Length, rows.Length<30 ? "Échantillon limité, descriptif uniquement" : "Observations personnelles, conditions déclarées");
-        }
-    }
-}
-
 public sealed class PanelState
 {
     private bool recorded;

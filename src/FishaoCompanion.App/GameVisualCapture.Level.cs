@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 
 namespace FishaoCompanion.App;
 
@@ -27,12 +27,16 @@ internal static partial class GameVisualCapture
     {
         if(clientWidth<300||clientHeight<40||!double.IsFinite(dpi)||dpi<96||dpi>384)return null;
         int width=Math.Min(clientWidth,(int)Math.Min(1300,Math.Ceiling(500*dpi/96))),height=Math.Min((int)(100*dpi/96),clientHeight);
-        return (clientWidth-width,width,height);
+        // FISHAO Reborn places the XP badge just to the right of the
+        // horizontal centre of the client, not at the right window edge.
+        // Leave room on the left for the star and on the right for XP.
+        int x=Math.Clamp(clientWidth/2-(int)Math.Ceiling(100*dpi/96),0,clientWidth-width);
+        return (x,width,height);
     }
     internal static CapturedPixels? CaptureLevelHud(nint game,nint overlay)
     {
         if(game==0||ClientGeometry(game) is not {} geometry)return null;
-        // Physical client pixels; keep the right HUD, never the desktop or a DPI-scaled WPF rectangle.
+        // Physical client pixels; keep the central HUD, never the desktop or a DPI-scaled WPF rectangle.
         if(LevelHudBounds(geometry.Width,geometry.Height,geometry.Dpi) is not {} bounds)return null;
         int width=bounds.Width,height=bounds.Height;
         var context=new CapturedPixels([],width,height,bounds.X,0,game,geometry.Width,geometry.Height,geometry.Dpi,System.Diagnostics.Stopwatch.GetTimestamp());
